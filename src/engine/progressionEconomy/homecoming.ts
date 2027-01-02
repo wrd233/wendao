@@ -35,5 +35,5 @@ export function buildHomecomingSingleAction(s: GameState, report: OfflineSummary
   }
   const gap = goal.gates.find(g => g.current < g.required)
   return wait(gap ? '还差'+Math.ceil(gap.required-gap.current)+(gap.unit ?? '')+gap.label+'，先回山中。' :
-    '这次所得已入账，眼下还没有能确认可做的一步。')
+    '东西收好了。眼下不急，再养一阵。')
 }

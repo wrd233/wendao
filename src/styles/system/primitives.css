@@ -154,29 +154,59 @@
   }
 
   :where([data-ui="v16"]) .wd-hud-chip {
-    padding: var(--wd-space-4) 6px;
+    padding: var(--wd-space-4) 5px;
     min-inline-size: var(--wd-target-min);
   }
 
   :where([data-ui="v16"]) .wd-hud-chip[data-kind="realm"] {
-    flex: 1 1 112px;
-    min-inline-size: 106px;
+    flex: 1 1 78px;
+    min-inline-size: 74px;
   }
 
-  :where([data-ui="v16"]) .wd-hud-chip[data-kind="stones"],
+  :where([data-ui="v16"]) .wd-hud-chip[data-kind="stones"] {
+    flex: 0 1 auto;
+    min-inline-size: 56px;
+    max-inline-size: 102px;
+  }
+
   :where([data-ui="v16"]) .wd-hud-chip[data-kind="essence"] {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     min-inline-size: 48px;
+    max-inline-size: 80px;
   }
 
   :where([data-ui="v16"]) .wd-hud-chip-main {
-    font-size: 12px;
-    gap: 3px;
+    font-size: 11.5px;
+    gap: 2px;
   }
 
   :where([data-ui="v16"]) .wd-hud-chip-sub {
-    font-size: 11px;
+    font-size: 10.5px;
     letter-spacing: -0.02em;
+  }
+}
+
+/* R01 compact Armory header rhythm: Mobile total <= 112px (52+48=100px), Desktop <= 96px (48+46=94px) */
+:where([data-ui="v16"][data-domain="armory"]) .wd-sky-hud {
+  min-block-size: 52px;
+  padding-block: 4px;
+}
+
+:where([data-ui="v16"][data-domain="armory"]) .wd-hud-chip {
+  block-size: 44px;
+  min-block-size: 44px;
+  padding-block: 2px;
+  gap: 1px;
+}
+
+:where([data-ui="v16"][data-domain="armory"]) .wd-hud-chip[data-kind="realm"] {
+  padding-block-end: 4px;
+}
+
+@media (min-width: 1024px) {
+  :where([data-ui="v16"][data-domain="armory"]) .wd-sky-hud {
+    min-block-size: 48px;
+    padding-block: 2px;
   }
 }
 
@@ -372,6 +402,16 @@
   gap: var(--wd-space-8);
   padding: var(--wd-space-8) var(--wd-gutter) 0;
   pointer-events: none;
+}
+
+:where([data-ui="v16"][data-domain="armory"]) .wd-scene-seal-bar {
+  padding-top: 4px;
+}
+
+@media (min-width: 1024px) {
+  :where([data-ui="v16"][data-domain="armory"]) .wd-scene-seal-bar {
+    padding-top: 2px;
+  }
 }
 
 :where([data-ui="v16"]) .wd-scene-seal-bar > * {

@@ -175,7 +175,7 @@ export const DIAGNOSIS = {
    "priority": 61,
    "examId": null,
    "predicate": "directHit",
-   "template": "一次原生来袭使主角气血从{beforeHp}降到{afterHp}，仅凭这次受击不能还原整场败因。",
+   "template": "这一击，气血从{beforeHp}掉到{afterHp}。这一回为何落败，还说不准。",
    "params": [
     "beforeHp",
     "afterHp"
@@ -187,7 +187,7 @@ export const DIAGNOSIS = {
    "priority": 70,
    "examId": null,
    "predicate": "quoteUnavailable",
-   "template": "本场在约{elapsedSeconds}秒时结束，当前无法给出可比较的投资报价。",
+   "template": "本场在约{elapsedSeconds}秒时结束，眼下没法给出可比较的装束推演。",
    "params": [
     "elapsedSeconds"
    ],
@@ -220,7 +220,7 @@ export const DIAGNOSIS = {
    "priority": 73,
    "examId": null,
    "predicate": "quoteContext",
-   "template": "本场在约{elapsedSeconds}秒时结束，当前报价只用于比较配装，不能据此断言战力不足。",
+   "template": "这一战打了约{elapsedSeconds}秒。这份推演能比装束，还看不出你是否力有不逮。",
    "params": [
     "elapsedSeconds"
    ],

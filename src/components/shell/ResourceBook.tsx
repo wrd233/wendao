@@ -103,7 +103,7 @@ export function ResourceBook({ section }: { section?: Section }) {
   const book = accounts(state);
   const rows = section ? book[section] : Object.values(book).flat().filter(([, name]) => name.includes(query.trim()));
   return <div className="resource-book">
-    {!section && <input type="search" aria-label="按原名查灵资" placeholder="按原名查灵资" value={query} onChange={e => search(e.target.value)} />}
+    {!section && <input type="search" aria-label="查找灵资" placeholder="查找灵资" value={query} onChange={e => search(e.target.value)} />}
     {rows.map(([id, name, count, source, usage]) => <div key={id} data-account={id} className="rb-row">
       <button type="button" aria-expanded={expanded === id} onClick={() => expand(expanded === id ? undefined : id)}>
         <span className="rb-name"><RowGlyph id={id} /><span>{name}</span></span>

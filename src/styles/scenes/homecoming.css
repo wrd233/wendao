@@ -1,0 +1,293 @@
+/* Prototype 3 · 出关聚宝归山仪、山中来邀与 0-30 分轻叙事微演出
+   Strictly layered in @layer scenes under :where([data-ui="v16"]), Universe A morning celadon palette. */
+
+@layer scenes {
+  /* === Homecoming SilkScroll & Coffer Ritual === */
+  :where([data-ui="v16"]).wd-homecoming-dialog {
+    --wd-hc-duration: var(--wd-m-unseal);
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-vessel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-items: center;
+    gap: var(--wd-space-12);
+    padding: var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(24, 54, 57, 0.16);
+    background:
+      radial-gradient(ellipse at 22% 18%, rgba(234, 193, 109, 0.42), transparent 58%),
+      linear-gradient(180deg, var(--wd-azure) 0%, var(--wd-sky) 52%, var(--wd-mist) 100%);
+    overflow: hidden;
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-vessel-copy {
+    inline-size: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-4);
+    min-width: 0;
+  }
+
+  @media (min-width: 600px) {
+    :where([data-ui="v16"]) .wd-homecoming-vessel {
+      grid-template-columns: auto minmax(0, 1fr);
+      justify-items: stretch;
+      padding: var(--wd-space-16);
+      gap: var(--wd-space-16);
+    }
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-vessel-art {
+    position: relative;
+    inline-size: 88px;
+    block-size: 88px;
+    flex: none;
+    display: grid;
+    place-items: center;
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-vessel-halo {
+    position: absolute;
+    inset: -8px;
+    border-radius: var(--wd-radius-round);
+    background: radial-gradient(circle, rgba(234, 193, 109, 0.56) 0%, rgba(234, 193, 109, 0) 72%);
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-vessel[data-reveal="animated"] .wd-homecoming-vessel-halo {
+    animation: wd-hc-unseal-rim var(--wd-m-unseal) var(--wd-ease-out) both;
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-vessel-img {
+    position: relative;
+    inline-size: 80px;
+    block-size: 80px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 12px rgba(23, 52, 56, 0.22));
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-vessel[data-reveal="animated"] .wd-homecoming-vessel-img {
+    animation: wd-hc-vessel-lift var(--wd-m-unseal) var(--wd-ease-settle) both;
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-vessel-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-4);
+    min-width: 0;
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-verdict {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-12) var(--wd-space-16);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(21, 97, 84, 0.24);
+    background: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-verdict-kicker {
+    font-size: var(--wd-t1);
+    line-height: var(--wd-lh1);
+    font-weight: var(--wd-weight-strong);
+    color: var(--wd-ochre);
+    letter-spacing: 0.04em;
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-starter {
+    padding: var(--wd-space-8) var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) dashed var(--wd-line-soft);
+    background: rgba(255, 248, 230, 0.72);
+    font-size: var(--wd-t1);
+    line-height: var(--wd-lh2);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-8);
+    inline-size: 100%;
+    flex-wrap: wrap;
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-footer-pair {
+    display: flex;
+    align-items: center;
+    gap: var(--wd-space-8);
+    flex-wrap: wrap;
+    inline-size: 100%;
+    justify-content: space-between;
+  }
+
+  /* Same-surface ledger flip: single return button at bottom on mobile, top-right on desktop */
+  :where([data-ui="v16"]) .wd-homecoming-ledger-shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-ledger-body {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-ledger-back {
+    order: 2;
+    display: flex;
+    justify-content: stretch;
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-ledger-back > .wd-action {
+    inline-size: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    :where([data-ui="v16"]) .wd-homecoming-ledger-back {
+      order: 0;
+      justify-content: flex-end;
+    }
+
+    :where([data-ui="v16"]) .wd-homecoming-ledger-back > .wd-action {
+      inline-size: auto;
+    }
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-ledger-rows {
+    display: grid;
+    gap: var(--wd-space-4);
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-ledger-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-8) var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(138, 128, 103, 0.28);
+    background: var(--wd-silk);
+    font-size: var(--wd-t2);
+    line-height: var(--wd-lh2);
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-ledger-row[data-negative="true"] strong {
+    color: var(--wd-loss);
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-ledger-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wd-space-8);
+    min-width: 0;
+  }
+
+  :where([data-ui="v16"]) .wd-homecoming-ledger-trace {
+    display: block;
+    font-size: var(--wd-t1);
+    line-height: var(--wd-lh1);
+    color: var(--wd-quiet);
+  }
+
+  /* === ActiveInvitation SilkScroll + VoiceStrip === */
+  :where([data-ui="v16"]) .wd-invite-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+  }
+
+  :where([data-ui="v16"]) .wd-invite-voice {
+    pointer-events: auto;
+  }
+
+  :where([data-ui="v16"]) .wd-invite-note {
+    font-size: var(--wd-t2);
+    line-height: var(--wd-lh2);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"]) .wd-invite-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-12);
+    inline-size: 100%;
+    flex-wrap: wrap;
+  }
+
+  :where([data-ui="v16"]) .wd-invite-dismiss-group {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wd-space-8);
+    flex-wrap: wrap;
+  }
+
+  :where([data-ui="v16"]) .wd-invite-dismiss-hint {
+    font-size: var(--wd-t1);
+    line-height: var(--wd-lh1);
+    color: var(--wd-quiet);
+  }
+
+  /* === 0-30 Minute Non-Intrusive Micro Whisper (click-through, 2.8s auto-dismiss) === */
+  :where([data-ui="v16"]).wd-whisper-dock {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--wd-dock-h) + var(--wd-action-h) + var(--wd-space-12) + var(--wd-safe-bottom));
+    transform: translateX(-50%);
+    z-index: var(--wd-z-notice);
+    inline-size: min(calc(100vw - 32px), 440px);
+    pointer-events: none;
+    animation: wd-whisper-enter var(--wd-m-lift) var(--wd-ease-out) both;
+  }
+
+  :where([data-ui="v16"]).wd-whisper-dock .wd-voice-strip,
+  :where([data-ui="v16"]).wd-whisper-dock .wd-voice-bubble,
+  :where([data-ui="v16"]).wd-whisper-dock .wd-voice-portrait {
+    pointer-events: none;
+  }
+
+  @media (min-width: 1024px) {
+    :where([data-ui="v16"]).wd-whisper-dock {
+      bottom: calc(var(--wd-dock-h) + var(--wd-action-h) + var(--wd-space-16));
+    }
+  }
+
+  @keyframes wd-hc-unseal-rim {
+    0% { opacity: 0.2; transform: scale(0.84); }
+    24% { opacity: 1; transform: scale(1.06); }
+    100% { opacity: 0.72; transform: scale(1); }
+  }
+
+  @keyframes wd-hc-vessel-lift {
+    0% { opacity: 0.35; transform: translateY(8px) scale(0.94); }
+    58% { opacity: 1; transform: translateY(-2px) scale(1.02); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes wd-whisper-enter {
+    from { opacity: 0; transform: translate(-50%, 8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-ui="v16"]) .wd-homecoming-vessel[data-reveal="animated"] .wd-homecoming-vessel-halo,
+    :where([data-ui="v16"]) .wd-homecoming-vessel[data-reveal="animated"] .wd-homecoming-vessel-img,
+    :where([data-ui="v16"]).wd-whisper-dock {
+      animation: none;
+    }
+  }
+}

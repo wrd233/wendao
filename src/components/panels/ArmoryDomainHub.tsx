@@ -1,24 +1,24 @@
-import { SceneResources } from '../shell/ResourceBook';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, BookMarked, Flame, Gift, Lock, RotateCcw, Sparkles, Star, Swords, Zap } from 'lucide-react';
+import { BookMarked, Compass, Flame, Sparkles, Star, Swords, Users, Zap } from 'lucide-react';
 import type { ArmorySectionId, GearSubTabId } from '../../data/fiveDomainsContract';
-import { RELIC_MAP } from '../../data/relicsAndTechniques';
-import { readCofferEvolutionView } from '../../engine/cofferEvolutionEngine';
+import type { GuardianId } from '../../data/starGuardians';
 import { evaluateDisclosureNode, isGearSubTabUnlocked } from '../../engine/disclosureEngine';
-import { body23 } from '../../engine/natalCraft/lifetime/core';
-import { readResonanceView } from '../../engine/resonanceEngine';
-import { isSectRelicGifted } from '../../engine/sectLegacyEngine';
-import { computeUxSignals } from '../../engine/uxSignals';
+import { readStarGuardians, starPoolUnlocked } from '../../engine/starGuardians/engine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
-import { RedDotBadge } from '../gameUi';
-import { emitJuiceFly } from '../gameUi/GameJuice';
 import { SceneUiContext, useSceneUi } from '../layout/SceneUi';
+import { Action, OneLine, SceneSeal, type SceneSealRoute } from '../system';
+import { StarCallAltar } from './star/StarCallAltar';
+import { StarGuardianRoster } from './star/StarGuardianRoster';
+import { consumeStarHallTab, requestStarHallTab } from './star/starTabIntent';
+import '../../styles/scenes/armory.css';
 
 const GearPanel = lazy(() => import('./GearPanel').then((m) => ({ default: m.GearPanel })));
 const ForgeHallPanel = lazy(() => import('./ForgeHallPanel').then((m) => ({ default: m.ForgeHallPanel })));
 const RefiningPanel = lazy(() => import('./RefiningPanel').then((m) => ({ default: m.RefiningPanel })));
 const AnnalsHallPanel = lazy(() => import('./AnnalsHallPanel').then((m) => ({ default: m.AnnalsHallPanel })));
 const TalentsPanel = lazy(() => import('./TalentsPanel').then((m) => ({ default: m.TalentsPanel })));
+
+type StarSubTab = 'call' | 'roster' | 'chart' | 'reflection';
 
 interface ArmoryDomainHubProps {
   section: ArmorySectionId;
@@ -29,17 +29,20 @@ interface ArmoryDomainHubProps {
   onReturnMountain?: () => void;
 }
 
-const GEAR_TABS: ReadonlyArray<{
-  id: GearSubTabId;
-  label: string;
-  Icon: typeof Swords;
-  disclosureId: 'gear_enhance_main' | 'gear_forge_star' | 'gear_affix_reforge' | 'gear_annals_bond';
-}> = [
-  { id: 'enhance', label: '锋芒·兵形', Icon: Swords, disclosureId: 'gear_enhance_main' },
-  { id: 'forge', label: '铸剑升星', Icon: Flame, disclosureId: 'gear_forge_star' },
-  { id: 'inscribe', label: '铭纹引雷', Icon: Zap, disclosureId: 'gear_affix_reforge' },
-  { id: 'annals', label: '器传本命', Icon: BookMarked, disclosureId: 'gear_annals_bond' },
-];
+const GEAR_LOCATION: Record<GearSubTabId, string> = {
+  enhance: '锋芒',
+  form: '锋芒',
+  forge: '铸剑',
+  inscribe: '铭纹',
+  annals: '器录',
+};
+
+const STAR_LOCATION: Record<StarSubTab, string> = {
+  call: '请星台',
+  roster: '护道',
+  chart: '星盘',
+  reflection: '映星',
+};
 
 export function ArmoryDomainHub({
   section,
@@ -51,7 +54,31 @@ export function ArmoryDomainHub({
 }: ArmoryDomainHubProps) {
   const state = useGameStore();
   const sceneUi = useSceneUi();
+  const sg = readStarGuardians(state);
   const [lockedNote, setLockedNote] = useState<string | null>(null);
+  const [focusGuardian, setFocusGuardian] = useState<GuardianId | null>(null);
+  const [starTab, setStarTab] = useState<StarSubTab>(() => {
+    const requested = consumeStarHallTab();
+    if (requested) return requested;
+    if (
+      starPoolUnlocked(state, 'standard') &&
+      (Object.keys(sg.owned).length === 0 || state.immortalSeekTokens >= 10 || state.grandTowerScale === 600)
+    ) {
+      return 'call';
+    }
+    return 'chart';
+  });
+
+  useEffect(() => {
+    const requested = consumeStarHallTab();
+    if (requested) setStarTab(requested);
+  }, [section, sceneUi.guide?.anchor]);
+
+  useEffect(() => {
+    if (sceneUi.guide?.system === 'talents' && sceneUi.guide.anchor === 'read-first-ten') {
+      setStarTab('call');
+    }
+  }, [sceneUi.guide]);
 
   useEffect(() => {
     if (!lockedNote) return;
@@ -59,198 +86,196 @@ export function ArmoryDomainHub({
     return () => window.clearTimeout(t);
   }, [lockedNote]);
 
-  const ux = useMemo(() => computeUxSignals(state), [state]);
-  const coffer = useMemo(() => readCofferEvolutionView(state), [state]);
-  const resonance = useMemo(() => readResonanceView(state), [state]);
-  const trialCandidates = useMemo(() => {
-    if (!resonance.unlocked || !state.relicLifetime) return [];
-    const seated = new Set(Object.values(state.relicLifetime.slots));
-    return state.relicLifetime.items
-      .filter((item) =>
-        body23(item) &&
-        item.form === item.species &&
-        RELIC_MAP[item.species]?.slot === 'weapon' &&
-        !seated.has(item.id) &&
-        state.ownedRelics.includes(item.species) &&
-        !isSectRelicGifted(state, item.species),
-      )
-      .slice(0, 3);
-  }, [resonance.unlocked, state]);
-  const donorName = useMemo(() => {
-    if (!resonance.donorId || !state.relicLifetime) return null;
-    const item = state.relicLifetime.items.find((o) => o.id === resonance.donorId);
-    return item ? (RELIC_MAP[item.species]?.name ?? item.species) : null;
-  }, [resonance.donorId, state.relicLifetime]);
   const starDisc = evaluateDisclosureNode(state, 'star_call_altar');
+  const activeGearTab: GearSubTabId = gearTab === 'form' ? 'enhance' : gearTab;
   const firstTenReady =
     state.grandTowerScale === 600 &&
     !state.starterGuardianPicked &&
     (state.realmIndex >= 1 || state.bestTowerWave >= 10);
-  const starUrgent = Boolean(firstTenReady || state.immortalSeekTokens >= 10 || ux.talents.hasRedDot);
-  const gearUrgent = Boolean(ux.gear.hasRedDot || ux.refining.hasRedDot);
 
-  // Normalize 'form' into 'enhance' (both live inside GearPanel)
-  const activeGearTab: GearSubTabId = gearTab === 'form' ? 'enhance' : gearTab;
+  // Consolidate all Armory sub-halls into a SINGLE P03 SceneSeal route directory (05 §7 / R01 <=112px mobile)
+  const sealRoutes = useMemo<SceneSealRoute[]>(() => {
+    const routes: SceneSealRoute[] = [
+      {
+        id: 'gear:enhance',
+        label: '藏剑阁 · 锋芒',
+        subtitle: '主兵佩戴、同槽对比与锋芒推演',
+        icon: <Swords size={15} aria-hidden="true" />,
+      },
+    ];
+
+    const gearSpecs = [
+      { id: 'forge' as const, label: '铸剑升星', subtitle: '炼魄铸兵与星阶突破', icon: <Flame size={15} aria-hidden="true" />, discId: 'gear_forge_star' as const },
+      { id: 'inscribe' as const, label: '铭纹引雷', subtitle: '词条洗练与器纹刻录', icon: <Zap size={15} aria-hidden="true" />, discId: 'gear_affix_reforge' as const },
+      { id: 'annals' as const, label: '器传本命', subtitle: '历世器录与本命道兵', icon: <BookMarked size={15} aria-hidden="true" />, discId: 'gear_annals_bond' as const },
+    ];
+
+    for (const spec of gearSpecs) {
+      const unlocked = isGearSubTabUnlocked(state, spec.id);
+      const disc = evaluateDisclosureNode(state, spec.discId);
+      if (!unlocked && disc.state === 'shrouded') continue;
+      routes.push({
+        id: `gear:${spec.id}`,
+        label: spec.label,
+        subtitle: spec.subtitle,
+        icon: spec.icon,
+        disabled: !unlocked,
+        disabledReason: disc.progressHint,
+      });
+    }
+
+    routes.push({
+      id: 'stars:call',
+      label: '星宫 · 请星台',
+      subtitle: '请星令、双人初缘与保底',
+      icon: <Star size={15} aria-hidden="true" />,
+      badge: firstTenReady ? '首礼' : undefined,
+      disabled: !starDisc.unlocked,
+      disabledReason: starDisc.progressHint,
+    });
+
+    if (starDisc.unlocked) {
+      routes.push(
+        {
+          id: 'stars:roster',
+          label: '星宫 · 护道名册',
+          subtitle: '出战小队、破转与本命仙蛊',
+          icon: <Users size={15} aria-hidden="true" />,
+          badge: `${Object.keys(sg.owned).length}/15`,
+        },
+        {
+          id: 'stars:chart',
+          label: '星宫 · 问道星盘',
+          subtitle: '悟道点、星宿与虚空星孔',
+          icon: <Compass size={15} aria-hidden="true" />,
+          badge: state.talentPoints > 0 ? `${state.talentPoints}点` : undefined,
+        },
+        {
+          id: 'stars:reflection',
+          label: '星宫 · 映星台',
+          subtitle: '星台映照与秘术共鸣',
+          icon: <Sparkles size={15} aria-hidden="true" />,
+        },
+      );
+    }
+
+    return routes;
+  }, [state, sg.owned, starDisc.unlocked, starDisc.progressHint, firstTenReady]);
+
+  const currentRouteId = section === 'stars' ? `stars:${starTab}` : `gear:${activeGearTab}`;
+
+  function handleSelectRoute(routeId: string) {
+    setLockedNote(null);
+    if (routeId.startsWith('gear:')) {
+      const nextTab = routeId.slice('gear:'.length) as GearSubTabId;
+      onChangeGearTab(nextTab);
+      if (section !== 'gear') onChangeSection('gear');
+      return;
+    }
+    if (routeId.startsWith('stars:')) {
+      if (!starDisc.unlocked) {
+        setLockedNote(`请星台尚未开启 · ${starDisc.progressHint}`);
+        return;
+      }
+      const nextStar = routeId.slice('stars:'.length) as StarSubTab;
+      setStarTab(nextStar);
+      if (nextStar === 'chart' || nextStar === 'reflection') {
+        requestStarHallTab(nextStar);
+      }
+      if (section !== 'stars') onChangeSection('stars');
+    }
+  }
+
+  function handleSwitchCoreHall() {
+    if (section === 'gear') {
+      if (!starDisc.unlocked) {
+        setLockedNote(`请星台尚未开启 · ${starDisc.progressHint}`);
+        return;
+      }
+      setStarTab('call');
+      onChangeSection('stars');
+    } else {
+      onChangeGearTab('enhance');
+      onChangeSection('gear');
+    }
+  }
+
+  const loading = (
+    <div style={{ flex: 1, display: 'grid', placeItems: 'center' }} role="status">
+      <span className="wd-t2">开启殿堂…</span>
+    </div>
+  );
 
   return (
-    <section className="fd-domain-hub" aria-label="器阵总台 · 藏剑阁与星宫护道">
-      <div className="fd-subnav">
-        <div className="fd-subnav-tabs" data-local-scroll role="tablist" aria-label="器阵分殿">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={section === 'gear'}
-            data-armory-section="gear"
-            className={`fd-subtab-btn${section === 'gear' ? ' is-active' : ''}`}
-            onClick={() => onChangeSection('gear')}
-          >
-            <Swords size={15} aria-hidden="true" />
-            <span>藏剑阁</span>
-            {gearUrgent && <RedDotBadge show />}
-          </button>
+    <section
+      className="wd-armory-scene"
+      data-ui="v16"
+      data-scene="armory"
+      aria-label="器阵总台 · 藏剑阁与星宫护道"
+    >
+      {/* Single P03 SceneSeal: Title + Route Directory Drawer + Direct Switch to Opposite Core Hall */}
+      <SceneSeal
+        title={section === 'stars' ? '星宫' : '藏剑阁'}
+        location={section === 'stars' ? STAR_LOCATION[starTab] : GEAR_LOCATION[activeGearTab]}
+        routes={sealRoutes}
+        currentRouteId={currentRouteId}
+        onSelectRoute={handleSelectRoute}
+        back={fromMountain && onReturnMountain ? { label: '仙山', onBack: onReturnMountain } : undefined}
+        trailing={
+          <Action
+            tone="secondary"
+            size="compact"
+            icon={section === 'gear' ? <Star size={14} aria-hidden="true" /> : <Swords size={14} aria-hidden="true" />}
+            verb={section === 'gear' ? '请星台' : '藏剑阁'}
+            dataAttrs={
+              section === 'gear'
+                ? { 'data-armory-section': 'stars', 'data-tutorial': 'stars' }
+                : { 'data-armory-section': 'gear' }
+            }
+            onIntent={handleSwitchCoreHall}
+          />
+        }
+      />
 
-          <button
-            type="button"
-            role="tab"
-            aria-selected={section === 'stars'}
-            data-tutorial="stars" data-armory-section="stars"
-            className={`fd-subtab-btn${section === 'stars' ? ' is-active' : ''}${!starDisc.unlocked ? ' is-locked' : ''}`}
-            onClick={() => {
-              if (!starDisc.unlocked) {
-                setLockedNote(`请星台尚未开启 · ${starDisc.progressHint}`);
-                return;
-              }
-              onChangeSection('stars');
-            }}
-          >
-            {starDisc.unlocked ? <Star size={15} aria-hidden="true" /> : <Lock size={14} aria-hidden="true" />}
-            <span>星宫护道</span>
-            {starDisc.unlocked && starUrgent && <RedDotBadge show />}
-          </button>
-          {section === 'stars' && <SceneResources section="talents" label="星盘灵资" compact />}
-          {section === 'gear' && gearTab === 'inscribe' && <SceneResources section="gear" label="洗练石" compact />}
-        </div>
-
-        {fromMountain && onReturnMountain && (
-          <button type="button" className="fd-subnav-return" onClick={onReturnMountain}>
-            <ArrowLeft size={13} aria-hidden="true" />
-            <span>返回仙山</span>
-          </button>
-        )}
-      </div>
-
-      {section === 'gear' && (
-        <div className="fd-gear-subbar" data-local-scroll role="tablist" aria-label="藏剑阁收束四脉">
-          {GEAR_TABS.map(({ id, label, Icon, disclosureId }) => {
-            const unlocked = id === 'enhance' || isGearSubTabUnlocked(state, id);
-            const disc = evaluateDisclosureNode(state, disclosureId);
-            if (!unlocked && disc.state === 'shrouded') return null;
-            const isActive = activeGearTab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                data-gear-subtab={id}
-                className={`fd-gear-pill${isActive ? ' is-active' : ''}${!unlocked ? ' is-locked' : ''}`}
-                onClick={() => {
-                  if (!unlocked) {
-                    setLockedNote(`${label} · ${disc.progressHint}`);
-                    return;
-                  }
-                  setLockedNote(null);
-                  onChangeGearTab(id);
-                }}
-              >
-                {unlocked ? <Icon size={13} aria-hidden="true" /> : <Lock size={12} aria-hidden="true" />}
-                <span>{label}</span>
-              </button>
-            );
-          })}
-          {(coffer.starterEssence > 0 || coffer.starterReforge > 0) && (
-            <button
-              type="button"
-              className="fd-starter-pill"
-              data-v13="armory-coffer-starter"
-              onClick={() => {
-                if (state.claimCofferStarter()) emitJuiceFly({ kind: 'stones', count: 6 });
-              }}
-            >
-              <Gift size={12} aria-hidden="true" />
-              <span>
-                领初备 {coffer.starterEssence > 0 ? `+${coffer.starterEssence}魄` : `+${coffer.starterReforge}洗练石`}
-              </span>
-            </button>
-          )}
-          {lockedNote && (
-            <span style={{ marginLeft: 'auto', fontSize: '0.72rem', color: '#f4ca73', whiteSpace: 'nowrap' }} role="status">
-              <Sparkles size={11} style={{ verticalAlign: '-1px', marginRight: 3 }} aria-hidden="true" />
-              {lockedNote}
-            </span>
-          )}
+      {lockedNote && (
+        <div className="wd-armory-lock-toast">
+          <OneLine kind="blocker" value={lockedNote} />
         </div>
       )}
 
-      {section === 'gear' && resonance.unlocked && (resonance.donorId || trialCandidates.length > 0) && (
-        <div className="fd-resonance-bar" data-v13="resonance-bar">
-          {resonance.donorId && resonance.effective > resonance.level ? (
-            <>
-              <span className="fd-resonance-text num-tabular">
-                <Sparkles size={12} aria-hidden="true" />
-                共鸣试剑生效：借<strong>{donorName ?? '闲置主兵'}</strong>九成锋芒（{resonance.level} 级 → <strong>{resonance.effective} 级</strong>）
-              </span>
-              <button
-                type="button"
-                className="fd-resonance-btn"
-                data-v13="resonance-revert"
-                onClick={() => state.equipWithResonance(resonance.donorId!)}
-              >
-                <RotateCcw size={12} aria-hidden="true" />
-                <span>换回原兵</span>
-              </button>
-            </>
-          ) : (
-            <>
-              <span className="fd-resonance-text">
-                <Sparkles size={12} aria-hidden="true" />
-                共鸣试剑（不移原兵强化，借九成锋芒即试）：
-              </span>
-              <div className="fd-resonance-picks">
-                {trialCandidates.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="fd-resonance-btn"
-                    data-v13={`resonance-try-${item.species}`}
-                    onClick={() => state.equipWithResonance(item.id)}
-                  >
-                    试 {RELIC_MAP[item.species]?.name ?? item.species}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      )}
-
-      {section === 'stars' && lockedNote && (
-        <div className="fd-gear-subbar" data-local-scroll role="status">
-          <span style={{ fontSize: '0.74rem', color: '#f4ca73' }}>{lockedNote}</span>
-        </div>
-      )}
-
-      <div className="fd-domain-body">
+      <div className="wd-armory-body">
         <SceneUiContext.Provider value={{ ...sceneUi, embeddedInDomain: true }}>
-          <Suspense fallback={<p className="panel-loading" role="status">开启殿堂…</p>}>
+          <Suspense fallback={loading}>
             {section === 'stars' ? (
-              <TalentsPanel />
+              starTab === 'call' ? (
+                <StarCallAltar
+                  onOpenRoster={(gid) => {
+                    setFocusGuardian(gid ?? null);
+                    setStarTab('roster');
+                  }}
+                />
+              ) : starTab === 'roster' ? (
+                <StarGuardianRoster
+                  initialGuardianId={focusGuardian}
+                  onGoCall={() => setStarTab('call')}
+                />
+              ) : (
+                <div className="wd-armory-legacy-host" data-ui="v15">
+                  <TalentsPanel />
+                </div>
+              )
             ) : activeGearTab === 'forge' ? (
-              <ForgeHallPanel />
+              <div className="wd-armory-legacy-host" data-ui="v15">
+                <ForgeHallPanel />
+              </div>
             ) : activeGearTab === 'inscribe' ? (
-              <RefiningPanel />
+              <div className="wd-armory-legacy-host" data-ui="v15">
+                <RefiningPanel />
+              </div>
             ) : activeGearTab === 'annals' ? (
-              <AnnalsHallPanel />
+              <div className="wd-armory-legacy-host" data-ui="v15">
+                <AnnalsHallPanel />
+              </div>
             ) : (
               <GearPanel />
             )}

@@ -68,13 +68,13 @@ export const STRONG_TUTORIALS = [
   {
     id: 'core_tower_cultivation', title: '一息入道', starter: 'breath', gift: '首战行囊 · 灵石已备',
     steps: [step('点修行，先聚一口气', '[data-domain-tab="cultivation"]'),
-      step('点自己，吐纳一次', '[data-guide="dantian"]'), step('点连闯，飞剑出鞘', '[data-tutorial="challenge"]')],
+      step('轻点丹田，吐纳一回。', '[data-guide="dantian"]'), step('点连闯，飞剑出鞘', '[data-tutorial="challenge"]')],
     mastered: s => s.towerInk.bouts > 0 || s.bestTowerWave > 0, payoff: '飞剑出鞘 · 首战开阵',
   },
   {
     id: 'gear_enhance_main', title: '器阵 · 藏剑阁', starter: 'enhance', gift: '首强灵石已备',
     steps: [step('进器阵，给剑加力', '[data-domain-tab="armory"]'),
-      step('点主兵，准备强化', '[data-tutorial="weapon-rack"] .gb-slots > button:first-child'),
+      step('点主兵，准备强化', '[data-tutorial="weapon-rack"] .wd-sword-slot-pills > button:first-child, [data-tutorial="weapon-rack"] .gb-slots > button:first-child'),
       step('点强化，看战力变化', '[data-guide="gear-enhance"]')],
     ready: forgeReady, mastered: s => readLifetime(s).items.some(o => RELIC_MAP[o.species]?.slot === 'weapon' &&
       (o.stars > 1 || (o.enhance ?? 0) > 0)), payoff: '锋芒初显',

@@ -64,6 +64,7 @@ import { useWorldStore as useGameStore } from './store/worldStore';
 import { StrongTutorialOverlay, useTutorialDirector } from './components/onboarding/StrongTutorialOverlay';
 import { UnlockCeremonyBanner, type Ceremony } from './components/onboarding/UnlockCeremonyBanner';
 import { ActiveInvitation } from './components/onboarding/ActiveInvitation';
+import { MountainMicroWhisper } from './components/onboarding/MountainMicroWhisper';
 import { tutorialSeen } from './engine/tutorialDirector';
 import { hasWeaponOffer, scriptFor, type TutorialId } from './data/strongTutorials';
 import type { OpeningProps } from './components/chronicle/OpeningPrologue';
@@ -786,7 +787,7 @@ function GameApp() {
       : 'mountain';
   const isArmoryView = activeView === 'gear' || activeView === 'forge' || activeView === 'refining' || activeView === 'annals' || activeView === 'talents';
   const isPrimaryDomainView = activeView === 'hub' || activeView === 'world' || activeView === 'combat' || activeView === 'meridian' || isArmoryView;
-  const isV16Domain = activeView === 'combat' || activeView === 'meridian';
+  const isV16Domain = activeView === 'combat' || activeView === 'meridian' || isArmoryView;
   const isFullscreenOverlay = Boolean(
     closedDaoId || worldBossOpen || storyDuelId || duelKind || ritual || battleFullscreen || (activeView === 'world' && worldScrollOpen),
   );
@@ -934,6 +935,13 @@ function GameApp() {
           )}
           </div>
 
+          {state.grandTowerScale === 600 && (
+            <MountainMicroWhisper
+              key={'whisper-' + saveEpoch}
+              activeView={activeView}
+              blocked={tutorialBlocked || !!tutorial || battleFullscreen || !!sheet || !!announcement || !!briefing || !!useGameStore.getState().invitations?.visible}
+            />
+          )}
           <div data-ui="v15" style={{ display: 'contents' }}>
           {state.grandTowerScale === 600 && <ActiveInvitation key={'invite-' + saveEpoch}
             blocked={tutorialBlocked || !!tutorial || battleFullscreen || !!sheet || !!announcement} />}

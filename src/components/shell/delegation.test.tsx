@@ -125,5 +125,5 @@ it('游历不投射日课或满令提醒，七道分开显示已付与待分配'
   expect(host.querySelector('.ui-red-dot')).toBeNull();
   const study = { ...openStudy(), demand: { gear_soul: 300 }, paid: { gear_soul: 200 }, first: { gear_soul: ['1'] } };
   mount(<StudyReading state={{ daoMastery: { exp: { gear_soul: 400 }, naturalTier: {}, study } }} id="gear_soul" />);
-  expect(host.textContent).toMatch(/已付经验 400.*尚待分配 100.*首证 · 1\/5/);
+  expect(host.textContent).toMatch(/已付经验 400.*还待分 100.*首证 · 1\/5/);
 });

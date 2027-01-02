@@ -626,7 +626,7 @@ export function CodexPanel() {
             <SheetItem glyph={recipeGlyph(selectedRecipe.output[0])}>
               <strong>成物：{recipeOutputLabel(selectedRecipe.output)}</strong>
               {selectedRecipe.output[0] === 'curio' && !owned && state.ownedCurios.includes(selectedRecipe.output[1]) &&
-                <p>此物已经入藏。可耗用材料复炼，计入本世证道。</p>}
+                <p>已入藏。再炼要用材料，算在这一世的证道里。</p>}
               {selectedRecipe.output[0] === 'core' && (
                 <p>{STAR_CORE_MAP[selectedRecipe.output[1] as StarCoreId]?.description}</p>
               )}

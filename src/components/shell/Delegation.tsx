@@ -49,15 +49,15 @@ function rejected(s: GameState, r: DelegationRequest) {
     const w = readWorldBossState(s);
     if (!w.records[r.bossId]?.bestBarsBroken) return '先亲自打破这位首领的血条，才可按旧绩扫荡。';
     if (!w.tickets) return '暂无讨伐令，等令恢复。';
-    return '请核对本王的讨伐资格和令数。本次未扫荡。';
+    return '这回没扫。看看能否再讨这位旧敌，令还够不够。';
   }
   if (r.kind === 'cave') {
     if (!canUseCaveBlueprint(s) || !s.caveBlueprint) return '先在阵图铭心保存自己的阵图。';
     const p = planCaveRestoration(s);
     if (!p.missing) return p.conflicts ? p.conflicts + ' 处已占，原样保留。没有可补空位。' : '没有可补的空位。';
-    if (p.placements.some(x => x.carriedWonder) && !r.useProof) return '此图会用掉一次奇观实证，须先单独同意。';
-    if (p.totalCost + r.reserve > s.spiritStones) return '整组需 ' + exact(p.totalCost) + ' 灵石，留款后不足，未补建。';
-    return '请核对余款与空位，已种灵草和珍株不会移走。';
+    if (p.placements.some(x => x.carriedWonder) && !r.useProof) return '这张图要用掉一次奇观实证。愿意用，再单独点选。';
+    if (p.totalCost + r.reserve > s.spiritStones) return '整组需 ' + exact(p.totalCost) + ' 灵石，留石后不足，未补建。';
+    return '再看看还剩多少灵石与空位，已种灵草和珍株不会移走。';
   }
   const k = s.alchemy, id = k.selectedRecipeId, recipe = PILL_MAP[id];
   if (k.batch) return '先等炉中丹成。';
@@ -69,7 +69,7 @@ function rejected(s: GameState, r: DelegationRequest) {
     .find(it => it.owned < it.need || it.left < r.reserve);
   if (row) return HERB_MAP[row.id].name + ' 现有 ' + row.owned + ' 株，须备 ' + row.need + ' 株，实用 ' +
     row.cost + ' 株，无法同时留足 ' + r.reserve + ' 株。';
-  return '请核对炉数、丹药存量与目标。未获准前不会投料。';
+  return '再看看续几炉、已有几枚、存够几枚停。还没投药。';
 }
 
 function QuoteRows({ quote, state, settled }: { quote: DelegationQuote; state: GameState; settled?: boolean }) {
@@ -82,7 +82,7 @@ function QuoteRows({ quote, state, settled }: { quote: DelegationQuote; state: G
   const after = state.spiritStones - (settled ? 0 : quote.cost);
   return <>
     <p>补后余 {exact(after)}。
-      {budget && '距大境留款还差 ' + exact(Math.max(0, budget.price - after)) + ' 灵石。'}</p>
+      {budget && '距破境留石还差 ' + exact(Math.max(0, budget.price - after)) + ' 灵石。'}</p>
     <ul>{quote.placements.map(p => <li key={p.row + '-' + p.col}>
       第 {p.row + 1} 行 {p.col + 1} 列 · {CAVE_BUILDING_MAP[p.buildingId].name}{p.carriedWonder && '（用一次实证）'}
     </li>)}</ul>
@@ -148,12 +148,12 @@ function Contract({ duty, close }: { duty: Duty; close: () => void }) {
         </fieldset>
         <p data-testid={prefix + '-cost'}>{quote ? describeQuote(quote) : rejected(state, r)}</p>
         {quote && <QuoteRows quote={quote} state={state} />}
-        {phase === 'failed' && <p role="alert">条件已变、另一页正在操作或存档不可用。请核对后重报。</p>}
+        {phase === 'failed' && <p role="alert">条件有变、别处正忙，或没能保存。再看一遍再定。</p>}
         <div className="sheet-actions">
           <button type="button" className="ink-action" data-testid={prefix + '-cancel'} disabled={running} onClick={close}>先不动</button>
-          {phase === 'failed' && <button type="button" className="ink-action" onClick={() => change(r)}>重新核价</button>}
+          {phase === 'failed' && <button type="button" className="ink-action" onClick={() => change(r)}>再看花费</button>}
           <button type="button" className="ink-primary" data-testid={prefix + '-confirm'} disabled={!quote || phase !== 'review'} onClick={confirm}>
-            {running ? '正在落账' : r.kind === 'warm' ? '照此续炉' : r.kind === 'boss' ? '确认扫荡' : '确认补建'}
+            {running ? '正在办' : r.kind === 'warm' ? '照此续炉' : r.kind === 'boss' ? '确认扫荡' : '确认补建'}
           </button>
         </div>
       </>}

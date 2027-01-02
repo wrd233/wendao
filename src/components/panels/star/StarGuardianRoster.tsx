@@ -19,19 +19,17 @@ import {
   type GuardianFaction,
   type GuardianId,
 } from '../../../data/starGuardians';
+import { guardianPortraitAsset } from '../../../data/towerEcology';
 import {
   computeSquadAura,
   effectiveGuardianProgression,
   readStarGuardians,
   unlockedGuardianSlots,
 } from '../../../engine/starGuardians/engine';
-import { getEffectiveCapsWithDao } from '../../../engine/realmCapEngine';
-import { CapOverrideBadge } from '../../playerLoop/CapOverrideBadge';
-import { factionEmblemAsset, guardianUltAsset, starIconAsset } from '../../../data/towerEcology';
 import { useWorldStore } from '../../../store/worldStore';
-import { InkSheet } from '../../modals/InkSheet';
 import { useSceneUi } from '../../layout/SceneUi';
-import { GuardianPortrait } from './GuardianPortrait';
+import { Action, JadeControl, ObjectSlot, SilkScroll } from '../../system';
+import '../../../styles/scenes/armory.css';
 
 interface StarGuardianRosterProps {
   initialGuardianId?: GuardianId | null;
@@ -56,10 +54,14 @@ export function StarGuardianRoster({ initialGuardianId, onGoCall }: StarGuardian
   );
   const merchantActive = sg.activeReflections.includes('merchant');
   const loneActive = sg.activeReflections.includes('sword_lone');
+  const fullSquad = sg.activeSquad.length >= slotCap && slotCap > 0;
+  const leadName = sg.activeSquad[0] ? STAR_GUARDIAN_MAP[sg.activeSquad[0]]?.name : undefined;
 
   const activeId = sheet?.startsWith('talents:guardian:')
     ? (sheet.slice('talents:guardian:'.length) as GuardianId)
-    : selectedId && sheet === 'talents:guardian-detail' ? selectedId : null;
+    : selectedId && sheet === 'talents:guardian-detail'
+      ? selectedId
+      : null;
 
   function openDetail(id: GuardianId) {
     setSelectedId(id);
@@ -93,164 +95,168 @@ export function StarGuardianRoster({ initialGuardianId, onGoCall }: StarGuardian
   const activeCfg = activeId ? STAR_GUARDIAN_MAP[activeId] : null;
   const activeOwned = activeId ? sg.owned[activeId] : undefined;
   const activeEff = activeOwned ? effectiveGuardianProgression(state, activeOwned) : null;
+  const activeDeployed = activeCfg ? sg.activeSquad.includes(activeCfg.id) : false;
 
   return (
-    <div className="sg-panel" data-local-scroll>
-      {/* 出战小队与星台共鸣栏 */}
-      <section className="sg-card">
-        <div className="sg-card-head">
+    <div className="wd-roster-stage" data-ui="v16" data-scene="armory" data-local-scroll="">
+      {/* Deployed Squad Strip */}
+      <section className="wd-roster-squad-card" aria-label="护道出战小队">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }}>
           <div>
-            <h3>护道出战小队（{sg.activeSquad.length} / {slotCap} 席） · {aura.label}</h3>
-            <p className="sg-sub">
-              星台共鸣生效中：所有护道人基础修为自动同步主角当世境界，抽到当天即可直接上锁妖塔！
-              {loneActive && ` 当前「孤星破军」空出 ${Math.max(0, slotCap - sg.activeSquad.length)} 席，主角增伤 +${Math.max(0, slotCap - sg.activeSquad.length) * 32}%！`}
+            <h3 className="wd-t4 wd-num">
+              护道出战小队（{sg.activeSquad.length} / {slotCap} 席） · {aura.label}
+            </h3>
+            <p className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
+              星台共鸣生效中：护道人基础修为随主角当世境界同步。
+              {loneActive && `「孤星破军」空出 ${Math.max(0, slotCap - sg.activeSquad.length)} 席。`}
             </p>
-            <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-              {(() => {
-                const caps = getEffectiveCapsWithDao(state);
-                return (
-                  <CapOverrideBadge
-                    line={caps.lines.guardian}
-                    realmName={caps.realm.realmName}
-                    compact
-                    theme="ink"
-                  />
-                );
-              })()}
-              {Object.keys(sg.owned).length === 0 && (
-                <button
-                  type="button"
-                  className="ink-primary glow-gold-ready"
-                  onClick={onGoCall}
-                >
-                  前往请星台 · 亲手抽首位大能
-                </button>
-              )}
-            </div>
           </div>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-4)', flexWrap: 'wrap' }}>
             {Array.from({ length: GUARDIAN_PRESET_LIMIT }, (_, idx) => {
               const preset = sg.presets[idx];
               return (
-                <button
+                <Action
                   key={idx}
-                  type="button"
-                  className="ink-action"
-                  style={{ fontSize: 12, padding: '4px 8px' }}
-                  onClick={() => (preset ? state.applyGuardianPreset(idx) : state.saveGuardianPreset(idx, `阵型${idx + 1}`))}
-                  onContextMenu={(e) => { e.preventDefault(); state.saveGuardianPreset(idx, `阵型${idx + 1}`); }}
-                  title={preset ? '点击切换，右键覆写保存当前小队' : '点击保存当前小队为预设'}
-                >
-                  <Bookmark size={12} aria-hidden />{preset ? preset.name : `存阵${idx + 1}`}
-                </button>
+                  tone="secondary"
+                  size="compact"
+                  icon={<Bookmark size={12} aria-hidden="true" />}
+                  verb={preset ? preset.name : `存阵${idx + 1}`}
+                  onIntent={() =>
+                    preset ? state.applyGuardianPreset(idx) : state.saveGuardianPreset(idx, `阵型${idx + 1}`)
+                  }
+                />
               );
             })}
             {merchantActive && (
-              <button type="button" className="ink-action" onClick={() => openSheet('talents:merchant-guest')}>
-                <Coins size={13} aria-hidden />{sg.merchantGuestId ? `客卿:${STAR_GUARDIAN_MAP[sg.merchantGuestId].name}` : '雇满配客卿'}
-              </button>
+              <Action
+                tone="secondary"
+                size="compact"
+                icon={<Coins size={13} aria-hidden="true" />}
+                verb={sg.merchantGuestId ? `客卿:${STAR_GUARDIAN_MAP[sg.merchantGuestId].name}` : '聘客卿'}
+                onIntent={() => openSheet('talents:merchant-guest')}
+              />
             )}
           </div>
         </div>
 
-        <div className="sg-squad-strip">
+        <div className="wd-roster-slots">
           {Array.from({ length: slotCap }, (_, i) => {
             const gid = sg.activeSquad[i];
             if (!gid) {
               return (
-                <button key={i} type="button" className="sg-slot-box is-empty" onClick={onGoCall}>
-                  第 {i + 1} 席空闲 · 点击去请星或下方点上阵
-                </button>
+                <ObjectSlot
+                  key={`empty-${i}`}
+                  id={`empty-seat-${i}`}
+                  name={`第 ${i + 1} 席空闲`}
+                  shortName={`第${i + 1}席`}
+                  size={64}
+                  state="empty"
+                  stateLabel="空席"
+                  onSelect={onGoCall}
+                />
               );
             }
             const cfg = STAR_GUARDIAN_MAP[gid];
             const owned = sg.owned[gid]!;
             const eff = effectiveGuardianProgression(state, owned);
             return (
-              <button key={gid} type="button" className="sg-slot-box" onClick={() => openDetail(gid)}>
-                <GuardianPortrait id={gid} rank={owned.rank} size="sm" />
-                <span className="sg-slot-meta">
-                  <strong>{cfg.name}</strong>
-                  <small>{GUARDIAN_RANKS[eff.rank].short}{eff.guLevel > 0 ? ` · 蛊+${eff.guLevel}` : ''}</small>
-                </span>
-              </button>
+              <ObjectSlot
+                key={gid}
+                id={gid}
+                name={`${cfg.name}，${GUARDIAN_RANKS[eff.rank].short}`}
+                shortName={cfg.name}
+                art={guardianPortraitAsset(gid, owned.rank >= 4)}
+                grade={cfg.rarity === 'venerable' ? 'mythic' : 'epic'}
+                size={64}
+                state="equipped"
+                stateLabel={GUARDIAN_RANKS[eff.rank].short}
+                onSelect={() => openDetail(gid)}
+              />
             );
           })}
-          {merchantActive && sg.merchantGuestId && (
-            <button type="button" className="sg-slot-box is-guest" onClick={() => openSheet('talents:merchant-guest')}>
-              <GuardianPortrait id={sg.merchantGuestId} rank={4} size="sm" />
-              <span className="sg-slot-meta">
-                <strong>{STAR_GUARDIAN_MAP[sg.merchantGuestId].name}（客卿）</strong>
-                <small>七转 · 仙蛊20级</small>
-              </span>
-            </button>
+          {Object.keys(sg.owned).length === 0 && (
+            <Action tone="rite" size="compact" verb="去请星台" onIntent={onGoCall} />
           )}
         </div>
       </section>
 
-      {/* 阵营筛选 */}
-      <div className="sg-filters" role="group" aria-label="阵营筛选">
-        <button type="button" className="sg-filter-pill" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>
-          全部大能 ({Object.keys(sg.owned).length}/15)
-        </button>
-        {(['court', 'shadow', 'domains', 'rogue', 'venerable'] as const).map((f) => (
-          <button key={f} type="button" className="sg-filter-pill sg-inline-row" aria-pressed={filter === f} onClick={() => setFilter(f)}>
-            <img src={factionEmblemAsset(f)} className="sg-inline-icon is-sm" alt="" aria-hidden="true" />
-            <span>{GUARDIAN_FACTIONS[f].name}</span>
-          </button>
-        ))}
-      </div>
+      {/* Faction Filter via P09 JadeControl */}
+      <JadeControl
+        kind="single"
+        label={`护道名录（已持 ${Object.keys(sg.owned).length}/15）`}
+        value={filter}
+        options={[
+          { value: 'all', label: '全部' },
+          { value: 'court', label: GUARDIAN_FACTIONS.court.short },
+          { value: 'shadow', label: GUARDIAN_FACTIONS.shadow.short },
+          { value: 'domains', label: GUARDIAN_FACTIONS.domains.short },
+          { value: 'rogue', label: GUARDIAN_FACTIONS.rogue.short },
+          { value: 'venerable', label: GUARDIAN_FACTIONS.venerable.short },
+        ]}
+        onDraft={setFilter}
+      />
 
-      {/* 15 位护道人名录卡片 */}
-      <div className="sg-roster-grid">
+      {/* 15-Guardian Cards */}
+      <div className="wd-roster-grid">
         {visibleList.map((cfg) => {
           const owned = sg.owned[cfg.id];
           const deployed = sg.activeSquad.includes(cfg.id);
           const readyUp = canPromote(cfg.id);
           const rankDef = owned ? GUARDIAN_RANKS[owned.rank] : null;
           return (
-            <article key={cfg.id} className={`sg-hero-card ${deployed ? 'is-deployed' : ''} ${owned ? '' : 'is-unowned'}`}>
-              <div className="sg-hero-top" onClick={() => openDetail(cfg.id)}>
-                <GuardianPortrait id={cfg.id} rank={owned?.rank ?? (cfg.rarity === 'venerable' ? 2 : 0)} size="md" owned={!!owned} />
-                <div className="sg-hero-info">
-                  <div className="sg-hero-name-row">
-                    <strong>{cfg.name}</strong>
-                    <span className="sg-rank-badge">{rankDef ? rankDef.short : '未请星'}</span>
-                    {readyUp && <span className="star-tab-dot" title="可破转升阶" />}
-                  </div>
-                  <div className="sg-role-tag sg-inline-row">
-                    <img src={factionEmblemAsset(cfg.faction)} className="sg-inline-icon is-xs" alt="" aria-hidden="true" />
-                    <span>{GUARDIAN_FACTIONS[cfg.faction].short} · {GUARDIAN_ROLES[cfg.role].short} · {cfg.path}</span>
-                  </div>
-                  <div className="sg-hero-stats num-tabular" style={{ marginTop: 4 }}>
-                    {owned ? (
-                      <>
-                        <span>本体 {owned.copies}</span>
-                        {owned.rank >= 4 && <span>仙蛊 {owned.natalGuLevel}/30</span>}
-                        {owned.rank >= 6 && <span>仙窍 {owned.apertureCount}/9</span>}
-                        {owned.rank >= 7 && <span>道痕 {owned.engraveLevel}/60</span>}
-                      </>
-                    ) : (
-                      <span>{cfg.ultimateName}</span>
-                    )}
-                  </div>
+            <article key={cfg.id} className="wd-roster-card" data-deployed={deployed ? 'true' : undefined}>
+              <div className="wd-roster-card-head">
+                <ObjectSlot
+                  id={`roster-${cfg.id}`}
+                  name={cfg.name}
+                  shortName={cfg.name}
+                  art={guardianPortraitAsset(cfg.id, (owned?.rank ?? 0) >= 4 || cfg.rarity === 'venerable')}
+                  grade={cfg.rarity === 'venerable' ? 'mythic' : 'epic'}
+                  size={48}
+                  state={deployed ? 'equipped' : owned ? 'owned' : 'unowned'}
+                  stateLabel={rankDef ? rankDef.short : '未得'}
+                  onSelect={() => openDetail(cfg.id)}
+                />
+                <div style={{ minWidth: 0, display: 'grid', gap: '2px' }}>
+                  <strong className="wd-t2">{cfg.name}</strong>
+                  <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
+                    {GUARDIAN_FACTIONS[cfg.faction].short} · {GUARDIAN_ROLES[cfg.role].short}
+                  </span>
+                  <span className="wd-t1 wd-num" style={{ color: 'var(--wd-ochre)' }}>
+                    {owned ? `本体 ${owned.copies}` : cfg.ultimateName}
+                  </span>
                 </div>
               </div>
-              <p className="sg-sub" style={{ margin: 0 }}>{cfg.tagline}</p>
-              <div className="sg-hero-actions">
-                <button type="button" className="ink-action" onClick={() => openDetail(cfg.id)}>
-                  {readyUp ? '破转 / 养成' : '详情'}
-                </button>
+
+              {owned && !deployed && fullSquad && leadName && (
+                <span className="wd-t1" style={{ color: 'var(--wd-loss)' }}>
+                  将换下 {leadName}
+                </span>
+              )}
+
+              <div className="wd-roster-card-actions">
+                <Action
+                  tone="secondary"
+                  size="compact"
+                  verb={readyUp ? '破转' : '详情'}
+                  onIntent={() => openDetail(cfg.id)}
+                />
                 {owned ? (
-                  <button
-                    type="button"
-                    className={deployed ? 'ink-action' : 'ink-primary'}
-                    onClick={() => toggleDeploy(cfg.id)}
-                  >
-                    {deployed ? '撤下' : '上阵'}
-                  </button>
+                  <Action
+                    tone={deployed ? 'secondary' : 'battle'}
+                    size="compact"
+                    verb={deployed ? '撤下' : '上阵'}
+                    ariaLabel={
+                      deployed
+                        ? `撤下${cfg.name}`
+                        : fullSquad && leadName
+                          ? `${cfg.name}上阵，将换下${leadName}`
+                          : `${cfg.name}上阵`
+                    }
+                    onIntent={() => toggleDeploy(cfg.id)}
+                  />
                 ) : (
-                  <button type="button" className="ink-action" onClick={onGoCall}>去请星</button>
+                  <Action tone="link" size="compact" verb="去请星" onIntent={onGoCall} />
                 )}
               </div>
             </article>
@@ -258,280 +264,293 @@ export function StarGuardianRoster({ initialGuardianId, onGoCall }: StarGuardian
         })}
       </div>
 
-      {/* 商道雇客卿抽屉 */}
+      {/* Merchant Guest SilkScroll */}
       {sheet === 'talents:merchant-guest' && (
-        <InkSheet id="talents:merchant-guest" title="财星照命 · 重金聘请满配客卿" eyebrow={`单场 ${MERCHANT_GUEST_COST} 灵石 · 七转 20 级本命仙蛊体验`}>
-          <p className="sg-sub" style={{ marginBottom: 10 }}>哪怕卡池还没抽到，也能花灵石临时租来打下一场锁妖塔试玩破关！</p>
+        <SilkScroll
+          sheetId="talents:merchant-guest"
+          title="聘请客卿"
+          eyebrow={`单场 ${MERCHANT_GUEST_COST} 灵石`}
+          purpose="roster"
+          onClose={closeSheet}
+          actions={<Action tone="secondary" size="compact" verb="收起" onIntent={closeSheet} />}
+        >
           {sg.merchantGuestId && (
-            <button type="button" className="ink-action" style={{ marginBottom: 10 }} onClick={() => { state.hireMerchantGuest(null); closeSheet(); }}>
-              辞退当前客卿（{STAR_GUARDIAN_MAP[sg.merchantGuestId].name}）
-            </button>
+            <Action
+              tone="secondary"
+              size="compact"
+              verb={`辞退 ${STAR_GUARDIAN_MAP[sg.merchantGuestId].name}`}
+              onIntent={() => {
+                state.hireMerchantGuest(null);
+                closeSheet();
+              }}
+            />
           )}
-          <div className="sg-roster-grid">
+          <div className="wd-bond-roster-grid">
             {STAR_GUARDIANS.filter((g) => !sg.activeSquad.includes(g.id)).map((g) => (
-              <button
+              <ObjectSlot
                 key={g.id}
-                type="button"
-                className="sg-slot-box"
+                id={`guest-${g.id}`}
+                name={g.name}
+                shortName={g.name}
+                art={guardianPortraitAsset(g.id, true)}
+                grade="legendary"
+                size={64}
                 disabled={state.spiritStones < MERCHANT_GUEST_COST}
-                onClick={() => { if (state.hireMerchantGuest(g.id)) closeSheet(); }}
-              >
-                <GuardianPortrait id={g.id} rank={4} size="sm" />
-                <span className="sg-slot-meta">
-                  <strong>{g.name}</strong>
-                  <small>{GUARDIAN_ROLES[g.role].short} · {g.ultimateName}</small>
-                </span>
-              </button>
+                onSelect={() => {
+                  if (state.hireMerchantGuest(g.id)) closeSheet();
+                }}
+              />
             ))}
           </div>
-        </InkSheet>
+        </SilkScroll>
       )}
 
-      {/* 护道人详情与四层质变养成抽屉 */}
+      {/* Guardian Detail SilkScroll */}
       {activeCfg && sheet === `talents:guardian:${activeCfg.id}` && (
-        <InkSheet
-          id={sheet}
+        <SilkScroll
+          sheetId={sheet}
           title={`${activeCfg.name} · ${activeCfg.title}`}
-          eyebrow={`${GUARDIAN_FACTIONS[activeCfg.faction].name} · ${GUARDIAN_ROLES[activeCfg.role].name} · ${activeCfg.path}`}
+          eyebrow={`${GUARDIAN_FACTIONS[activeCfg.faction].name} · ${GUARDIAN_ROLES[activeCfg.role].name}`}
+          purpose="roster"
           wide
+          onClose={closeSheet}
+          actions={
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }}>
+              <Action tone="secondary" size="compact" verb="收起" onIntent={closeSheet} />
+              {activeOwned ? (
+                <Action
+                  tone={activeDeployed ? 'secondary' : 'battle'}
+                  size="compact"
+                  icon={activeDeployed ? <Users size={14} aria-hidden="true" /> : <Swords size={14} aria-hidden="true" />}
+                  verb={
+                    activeDeployed
+                      ? '撤下护道席'
+                      : fullSquad && leadName
+                        ? `上阵（将换下 ${leadName}）`
+                        : '编入出战小队'
+                  }
+                  onIntent={() => {
+                    toggleDeploy(activeCfg.id);
+                    closeSheet();
+                  }}
+                />
+              ) : (
+                <Action
+                  tone="battle"
+                  size="compact"
+                  icon={<Shield size={14} aria-hidden="true" />}
+                  verb="前往请星"
+                  onIntent={() => {
+                    closeSheet();
+                    onGoCall();
+                  }}
+                />
+              )}
+            </div>
+          }
         >
-          <div
-            className="sg-detail-ult-banner"
-            style={{ backgroundImage: `url("${guardianUltAsset(activeCfg.id)}")` }}
-          >
-            <div className="sg-detail-ult-scrim">
-              <span className="sg-inline-row">
-                <img src={factionEmblemAsset(activeCfg.faction)} className="sg-inline-icon" alt="" aria-hidden="true" />
-                <strong>招牌大招 · {activeCfg.ultimateName}</strong>
-              </span>
-              <small>{activeCfg.title} · {activeCfg.path}</small>
-            </div>
-          </div>
-
-          <div className="sg-detail-head">
-            <div className="sg-detail-portrait-col">
-              <GuardianPortrait
-                id={activeCfg.id}
-                rank={activeOwned?.rank ?? (activeCfg.rarity === 'venerable' ? 2 : 0)}
-                awakened={previewAwakened ?? ((activeOwned?.rank ?? 0) >= 4)}
-                size="lg"
-                owned={!!activeOwned}
+          <div style={{ display: 'flex', gap: 'var(--wd-space-12)', alignItems: 'center', flexWrap: 'wrap' }}>
+            <div style={{ display: 'grid', gap: 'var(--wd-space-4)', justifyItems: 'center' }}>
+              <img
+                src={guardianPortraitAsset(activeCfg.id, previewAwakened ?? (activeOwned?.rank ?? 0) >= 4)}
+                alt={activeCfg.name}
+                style={{ inlineSize: 96, blockSize: 96, borderRadius: 'var(--wd-radius-small)', objectFit: 'cover' }}
+                draggable={false}
               />
-              <button
-                type="button"
-                className="sg-portrait-toggle"
-                onClick={() => setPreviewAwakened((cur) => !(cur ?? ((activeOwned?.rank ?? 0) >= 4)))}
-              >
-                {(previewAwakened ?? ((activeOwned?.rank ?? 0) >= 4)) ? '看常态相' : '赏七转觉醒'}
-              </button>
+              <Action
+                tone="link"
+                size="compact"
+                verb={(previewAwakened ?? (activeOwned?.rank ?? 0) >= 4) ? '看常态相' : '赏七转觉醒'}
+                onIntent={() => setPreviewAwakened((cur) => !(cur ?? (activeOwned?.rank ?? 0) >= 4))}
+              />
             </div>
-            <div style={{ flex: 1 }}>
-              <p style={{ margin: '0 0 6px', fontSize: 13, lineHeight: 1.55 }}>{activeCfg.tagline}</p>
-              <p className="sg-sub" style={{ margin: 0 }}>AI 特点：{activeCfg.aiStyle}</p>
+            <div style={{ flex: 1, minWidth: 180, display: 'grid', gap: 'var(--wd-space-4)' }}>
+              <p className="wd-t2">「{activeCfg.tagline}」</p>
+              <p className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
+                招牌大招：{activeCfg.ultimateName} — {activeCfg.ultimateDesc}
+              </p>
               {activeOwned && activeEff && (
-                <div className="sg-hero-stats num-tabular" style={{ marginTop: 8 }}>
-                  <span>完整转数：{GUARDIAN_RANKS[activeOwned.rank].label}</span>
-                  <span>本世生效：{GUARDIAN_RANKS[activeEff.rank].label}{activeEff.sealed ? '（随境界逐段解封）' : '（全开）'}</span>
-                  <span>持有本体：{activeOwned.copies}</span>
-                </div>
+                <p className="wd-t1 wd-num" style={{ color: 'var(--wd-jade)' }}>
+                  转数：{GUARDIAN_RANKS[activeOwned.rank].label} · 本世生效：{GUARDIAN_RANKS[activeEff.rank].label} · 本体 {activeOwned.copies}
+                </p>
               )}
             </div>
           </div>
 
-          <div className="sg-detail-tabs" role="tablist">
-            {([
-              ['rank', 'L1 转数突破', null],
-              ['gu', 'L2 本命仙蛊', 'natal_gu_core'],
-              ['aperture', 'L3 仙窍联动', 'aperture_seal'],
-              ['engrave', 'L4 道痕铭刻', 'star_engrave_sand'],
-            ] as const).map(([id, label, iconId]) => (
-              <button key={id} type="button" role="tab" aria-selected={detailTab === id} className="sg-inline-row is-center" onClick={() => setDetailTab(id)}>
-                {iconId && <img src={starIconAsset(iconId)} className="sg-inline-icon is-sm" alt="" aria-hidden="true" />}
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
+          <JadeControl
+            kind="single"
+            label="养成路径"
+            value={detailTab}
+            options={[
+              { value: 'rank', label: '转数突破' },
+              { value: 'gu', label: '本命仙蛊' },
+              { value: 'aperture', label: '仙窍联动' },
+              { value: 'engrave', label: '道痕铭刻' },
+            ]}
+            onDraft={setDetailTab}
+          />
 
-          {/* L1 转数突破 */}
           {detailTab === 'rank' && (
-            <div>
-              <div className="sg-milestone-list">
-                <div className="sg-milestone is-lit">
-                  <strong>招牌大招 · {activeCfg.ultimateName}</strong>
-                  <p>{activeCfg.ultimateDesc}</p>
-                </div>
-                <div className={`sg-milestone ${(activeOwned?.rank ?? -1) >= 1 ? 'is-lit' : ''}`}>
-                  <strong>五转巅峰解锁 · {activeCfg.skill2Name}</strong>
-                  <p>{activeCfg.skill2Desc}</p>
-                </div>
-                <div className={`sg-milestone ${(activeOwned?.rank ?? -1) >= 2 ? 'is-lit' : ''}`}>
-                  <strong>六转升仙解锁 · {activeCfg.passive3Name}</strong>
-                  <p>{activeCfg.passive3Desc}</p>
-                </div>
-              </div>
+            <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
+              <p className="wd-t2">
+                <strong>五转巅峰 · {activeCfg.skill2Name}</strong>：{activeCfg.skill2Desc}
+              </p>
+              <p className="wd-t2">
+                <strong>六转升仙 · {activeCfg.passive3Name}</strong>：{activeCfg.passive3Desc}
+              </p>
               {activeOwned && activeOwned.rank < MAX_GUARDIAN_RANK ? (() => {
                 const next = GUARDIAN_RANKS[activeOwned.rank + 1];
                 const cost = activeCfg.rarity === 'venerable' ? next.venerableCost : next.eliteCost;
                 const tracesHave = activeCfg.faction === 'venerable' ? 0 : sg.materials.traces[activeCfg.faction];
                 const ok = canPromote(activeCfg.id);
                 return (
-                  <div className="sg-card">
-                    <div className="sg-card-head">
-                      <div>
-                        <h3>下一转：{next.label}（战力倍率 ×{next.powerMult.toFixed(2)}）</h3>
-                        <p className="sg-sub">{next.unlockNote}</p>
-                      </div>
-                      <button
-                        type="button"
-                        className={ok ? 'ink-primary' : 'ink-action'}
-                        disabled={!ok}
-                        data-star-action="promote"
-                        onClick={() => state.promoteGuardianRank(activeCfg.id)}
-                      >
-                        <Sparkles size={14} aria-hidden />破转升至 {next.short}
-                      </button>
-                    </div>
-                    <div className="sg-mat-strip num-tabular">
-                      {cost.copies > 0 && <span className="sg-mat-chip">同本体 {activeOwned.copies}/{cost.copies}</span>}
-                      {cost.traces > 0 && <span className="sg-mat-chip">{GUARDIAN_FACTIONS[activeCfg.faction].short}道痕 {tracesHave}/{cost.traces}</span>}
-                    </div>
+                  <div className="wd-armory-rail-card">
+                    <strong className="wd-t3 wd-num">
+                      下一转：{next.label}（×{next.powerMult.toFixed(2)}）
+                    </strong>
+                    <p className="wd-t1 wd-num" style={{ color: 'var(--wd-quiet)' }}>
+                      {cost.copies > 0 ? `同本体 ${activeOwned.copies}/${cost.copies}` : ''}
+                      {cost.traces > 0 ? ` · ${GUARDIAN_FACTIONS[activeCfg.faction].short}道痕 ${tracesHave}/${cost.traces}` : ''}
+                    </p>
+                    <Action
+                      tone="rite"
+                      size="compact"
+                      icon={<Sparkles size={14} aria-hidden="true" />}
+                      verb={`破转升至 ${next.short}`}
+                      state={ok ? 'idle' : 'disabled'}
+                      dataAttrs={{ 'data-star-action': 'promote' }}
+                      onIntent={() => state.promoteGuardianRank(activeCfg.id)}
+                    />
                   </div>
                 );
               })() : (
-                <p className="sg-sub">{activeOwned ? '已修至九转圆满无缺！' : '请先在「请星台」请下这位大能。'}</p>
+                <p className="wd-t2" style={{ color: 'var(--wd-quiet)' }}>
+                  {activeOwned ? '已修至九转圆满。' : '请先在请星台请下这位大能。'}
+                </p>
               )}
             </div>
           )}
 
-          {/* L2 本命仙蛊 */}
           {detailTab === 'gu' && (
-            <div>
-              <div className="sg-card-head">
-                <h3>{activeCfg.natalGu.name}（{activeOwned?.natalGuLevel ?? 0} / {MAX_NATAL_GU_LEVEL} 级）</h3>
-                {activeOwned && activeOwned.rank >= 4 && activeOwned.natalGuLevel < MAX_NATAL_GU_LEVEL && (() => {
-                  const step = natalGuStepCost(activeOwned.natalGuLevel);
-                  const have = step?.tier === 'mortal' ? sg.materials.guMortal
-                    : step?.tier === 'immortal' ? sg.materials.guImmortal : sg.materials.guVenerable;
-                  const label = step?.tier === 'mortal' ? '凡阶精粹' : step?.tier === 'immortal' ? '仙阶精粹' : '尊阶精粹';
-                  return (
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      <button type="button" className="ink-primary" disabled={!step || have < step.amount}
-                        onClick={() => state.upgradeGuardianGu(activeCfg.id, 1)}>
-                        升 1 级（{step?.amount} {label}）
-                      </button>
-                      <button type="button" className="ink-action" disabled={!step || have < step.amount}
-                        onClick={() => state.upgradeGuardianGu(activeCfg.id, 5)}>
-                        连升 5 级
-                      </button>
-                    </div>
-                  );
-                })()}
-              </div>
-              {(!activeOwned || activeOwned.rank < 4) && <p className="sg-sub">护道人晋升至【七转大成】后解锁本命仙蛊。</p>}
-              <div className="sg-milestone-list">
-                {activeCfg.natalGu.milestones.map((m) => (
-                  <div key={m.level} className={`sg-milestone ${(activeOwned?.natalGuLevel ?? 0) >= m.level ? 'is-lit' : ''}`}>
-                    <strong>+{m.level} 级质变 · {m.title}</strong>
-                    <p>{m.summary}</p>
+            <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
+              <strong className="wd-t3 wd-num">
+                {activeCfg.natalGu.name}（{activeOwned?.natalGuLevel ?? 0} / {MAX_NATAL_GU_LEVEL} 级）
+              </strong>
+              {activeOwned && activeOwned.rank >= 4 && activeOwned.natalGuLevel < MAX_NATAL_GU_LEVEL && (() => {
+                const step = natalGuStepCost(activeOwned.natalGuLevel);
+                const have =
+                  step?.tier === 'mortal'
+                    ? sg.materials.guMortal
+                    : step?.tier === 'immortal'
+                      ? sg.materials.guImmortal
+                      : sg.materials.guVenerable;
+                const label = step?.tier === 'mortal' ? '凡阶精粹' : step?.tier === 'immortal' ? '仙阶精粹' : '尊阶精粹';
+                return (
+                  <div style={{ display: 'flex', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }}>
+                    <Action
+                      tone="battle"
+                      size="compact"
+                      verb="升 1 级"
+                      price={`${step?.amount ?? 0} ${label}`}
+                      state={!step || have < step.amount ? 'disabled' : 'idle'}
+                      onIntent={() => state.upgradeGuardianGu(activeCfg.id, 1)}
+                    />
+                    <Action
+                      tone="secondary"
+                      size="compact"
+                      verb="连升 5 级"
+                      state={!step || have < step.amount ? 'disabled' : 'idle'}
+                      onIntent={() => state.upgradeGuardianGu(activeCfg.id, 5)}
+                    />
                   </div>
-                ))}
-              </div>
+                );
+              })()}
+              {(!activeOwned || activeOwned.rank < 4) && (
+                <p className="wd-t2" style={{ color: 'var(--wd-quiet)' }}>七转大成后开启本命仙蛊。</p>
+              )}
             </div>
           )}
 
-          {/* L3 仙窍联动 */}
           {detailTab === 'aperture' && (
-            <div>
-              <div className="sg-card-head">
-                <h3>{activeCfg.aperture.name}（{activeOwned?.apertureCount ?? 0} / {MAX_APERTURE_COUNT} 格）</h3>
-                {activeOwned && activeOwned.rank >= 6 && activeOwned.apertureCount < MAX_APERTURE_COUNT && (
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <button type="button" className="ink-primary" disabled={sg.materials.apertureMat < APERTURE_CRAFT_COST}
-                      onClick={() => state.craftGuardianAperture(activeCfg.id, false)}>
-                      开启 1 格（{sg.materials.apertureMat}/{APERTURE_CRAFT_COST} 仙窍灵材）
-                    </button>
-                    {sg.materials.apertureSelectScrolls > 0 && (
-                      <button type="button" className="ink-action" onClick={() => state.craftGuardianAperture(activeCfg.id, true)}>
-                        用自选秘卷 ({sg.materials.apertureSelectScrolls})
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-              {(!activeOwned || activeOwned.rank < 6) && <p className="sg-sub">护道人晋升至【八转大能】后解锁仙窍联动（材料产自洞府与闭关）。</p>}
-              <div className="sg-milestone-list">
-                <div className={`sg-milestone ${(activeOwned?.apertureCount ?? 0) >= 3 ? 'is-lit' : ''}`}>
-                  <strong>3 格联动 · {activeCfg.aperture.tier3.title}</strong>
-                  <p>{activeCfg.aperture.tier3.summary}</p>
+            <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
+              <strong className="wd-t3 wd-num">
+                {activeCfg.aperture.name}（{activeOwned?.apertureCount ?? 0} / {MAX_APERTURE_COUNT} 格）
+              </strong>
+              {activeOwned && activeOwned.rank >= 6 && activeOwned.apertureCount < MAX_APERTURE_COUNT && (
+                <div style={{ display: 'flex', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }}>
+                  <Action
+                    tone="battle"
+                    size="compact"
+                    verb="开启 1 格"
+                    price={`${sg.materials.apertureMat}/${APERTURE_CRAFT_COST} 仙窍灵材`}
+                    state={sg.materials.apertureMat < APERTURE_CRAFT_COST ? 'disabled' : 'idle'}
+                    onIntent={() => state.craftGuardianAperture(activeCfg.id, false)}
+                  />
+                  {sg.materials.apertureSelectScrolls > 0 && (
+                    <Action
+                      tone="secondary"
+                      size="compact"
+                      verb={`用自选秘卷 (${sg.materials.apertureSelectScrolls})`}
+                      onIntent={() => state.craftGuardianAperture(activeCfg.id, true)}
+                    />
+                  )}
                 </div>
-                <div className={`sg-milestone ${(activeOwned?.apertureCount ?? 0) >= 9 ? 'is-lit' : ''}`}>
-                  <strong>9 格圆满 · {activeCfg.aperture.tier9.title}</strong>
-                  <p>{activeCfg.aperture.tier9.summary}</p>
-                </div>
-              </div>
+              )}
+              {(!activeOwned || activeOwned.rank < 6) && (
+                <p className="wd-t2" style={{ color: 'var(--wd-quiet)' }}>八转大能后开启仙窍联动。</p>
+              )}
             </div>
           )}
 
-          {/* L4 道痕铭刻 */}
           {detailTab === 'engrave' && (
-            <div>
-              <div className="sg-card-head">
-                <h3>道痕铭刻（{activeOwned?.engraveLevel ?? 0} / {MAX_ENGRAVE_LEVEL} 刻）</h3>
-                {activeOwned && activeOwned.rank >= 7 && (
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    {activeOwned.engraveLevel < MAX_ENGRAVE_LEVEL && (() => {
-                      const step = engraveStepCost(activeOwned.engraveLevel);
-                      const have = step?.tier === 'cyan' ? sg.materials.sandCyan : sg.materials.sandViolet;
-                      const label = step?.tier === 'cyan' ? '青星砂' : '紫星砂';
-                      return (
-                        <>
-                          <button type="button" className="ink-primary" disabled={!step || have < step.amount}
-                            onClick={() => state.engraveGuardian(activeCfg.id, 1)}>
-                            铭刻 +1（{step?.amount} {label}）
-                          </button>
-                          <button type="button" className="ink-action" disabled={!step || have < step.amount}
-                            onClick={() => state.engraveGuardian(activeCfg.id, 5)}>
-                            +5 刻
-                          </button>
-                        </>
-                      );
-                    })()}
-                    {activeOwned.engraveLevel > 0 && (
-                      <button type="button" className="ink-action" disabled={state.spiritStones < ENGRAVE_RESPEC_STONES}
-                        onClick={() => state.resetGuardianEngrave(activeCfg.id)}>
-                        <RotateCcw size={13} aria-hidden />无损洗点（{ENGRAVE_RESPEC_STONES}灵石全返星砂）
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-              {(!activeOwned || activeOwned.rank < 7) && <p className="sg-sub">护道人晋升至【九转一重】后解锁道痕铭刻，支持 100% 无损洗点。</p>}
-              <div className="sg-milestone-list">
-                <div className={`sg-milestone ${(activeOwned?.engraveLevel ?? 0) >= 30 ? 'is-lit' : ''}`}>
-                  <strong>30 刻强化 · {activeCfg.engrave.e30.title}</strong>
-                  <p>{activeCfg.engrave.e30.summary}</p>
+            <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
+              <strong className="wd-t3 wd-num">
+                道痕铭刻（{activeOwned?.engraveLevel ?? 0} / {MAX_ENGRAVE_LEVEL} 刻）
+              </strong>
+              {activeOwned && activeOwned.rank >= 7 && (
+                <div style={{ display: 'flex', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }}>
+                  {activeOwned.engraveLevel < MAX_ENGRAVE_LEVEL && (() => {
+                    const step = engraveStepCost(activeOwned.engraveLevel);
+                    const have = step?.tier === 'cyan' ? sg.materials.sandCyan : sg.materials.sandViolet;
+                    const label = step?.tier === 'cyan' ? '青星砂' : '紫星砂';
+                    return (
+                      <>
+                        <Action
+                          tone="battle"
+                          size="compact"
+                          verb="铭刻 +1"
+                          price={`${step?.amount ?? 0} ${label}`}
+                          state={!step || have < step.amount ? 'disabled' : 'idle'}
+                          onIntent={() => state.engraveGuardian(activeCfg.id, 1)}
+                        />
+                        <Action
+                          tone="secondary"
+                          size="compact"
+                          verb="+5 刻"
+                          state={!step || have < step.amount ? 'disabled' : 'idle'}
+                          onIntent={() => state.engraveGuardian(activeCfg.id, 5)}
+                        />
+                      </>
+                    );
+                  })()}
+                  {activeOwned.engraveLevel > 0 && (
+                    <Action
+                      tone="secondary"
+                      size="compact"
+                      icon={<RotateCcw size={13} aria-hidden="true" />}
+                      verb={`洗点 (${ENGRAVE_RESPEC_STONES}石)`}
+                      state={state.spiritStones < ENGRAVE_RESPEC_STONES ? 'disabled' : 'idle'}
+                      onIntent={() => state.resetGuardianEngrave(activeCfg.id)}
+                    />
+                  )}
                 </div>
-                <div className={`sg-milestone ${(activeOwned?.engraveLevel ?? 0) >= 60 ? 'is-lit' : ''}`}>
-                  <strong>60 刻终极 · {activeCfg.engrave.e60.title}</strong>
-                  <p>{activeCfg.engrave.e60.summary}</p>
-                </div>
-              </div>
+              )}
+              {(!activeOwned || activeOwned.rank < 7) && (
+                <p className="wd-t2" style={{ color: 'var(--wd-quiet)' }}>九转一重后开启道痕铭刻。</p>
+              )}
             </div>
           )}
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
-            {activeOwned && (
-              <button type="button" className="ink-primary" onClick={() => { toggleDeploy(activeCfg.id); closeSheet(); }}>
-                {sg.activeSquad.includes(activeCfg.id) ? <><Users size={14} aria-hidden /> 撤下护道席</> : <><Swords size={14} aria-hidden /> 编入出战小队</>}
-              </button>
-            )}
-            {!activeOwned && (
-              <button type="button" className="ink-primary" onClick={() => { closeSheet(); onGoCall(); }}>
-                <Shield size={14} aria-hidden />前往请星
-              </button>
-            )}
-          </div>
-        </InkSheet>
+        </SilkScroll>
       )}
     </div>
   );

@@ -80,7 +80,7 @@ export function ClonePanel() {
         <div className="journey-assembly">
           <div className="journey-heading">
             <h3>分身派遣</h3>
-            <p>{idle >= 0 ? '有空闲分身 · 点击安排打工或游历' : '全员干活中 · 点击查看进度'}</p>
+            <p>{idle >= 0 ? '有分身正闲着。派去当差，还是下山走走？' : '全员干活中 · 点击查看进度'}</p>
           </div>
           <div className="journey-seats" role="group" aria-label="分身岗位">
             {state.clones.slots.map((unit, index) => {
