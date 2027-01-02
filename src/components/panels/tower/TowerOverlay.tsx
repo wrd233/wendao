@@ -409,10 +409,10 @@ function DecisionView({ step, prior, limit, onAdvance, onLobby, onExplore, onRet
           <RiteStamp
             outcome="loss"
             sealText="未破"
-            title={`第 ${floor} 层 · ${enemy.name}`}
+            title={`${result.reason === 'timeout' ? '时辰已尽' : '气血耗尽'} · ${enemy.name}`}
             evidence={
               <span className="wd-num">
-                {enemy.domain} · {artName(setup)} · {step.auto ? '托管' : '亲控'} · 敌余气血 {foeLeft}%
+                第 {floor} 层 · {artName(setup)} · {step.auto ? '托管' : '亲控'} · 敌余气血 {Math.ceil(result.enemyHp)}
               </span>
             }
             next={
@@ -428,7 +428,7 @@ function DecisionView({ step, prior, limit, onAdvance, onLobby, onExplore, onRet
                   tone="rite"
                   size="compact"
                   verb={`换${STANCES[other.stance]}式再战`}
-                  price={dose > 0 ? `耗丹 ${dose} 枚` : undefined}
+                  price={dose > 0 ? `耗丹 ${dose} 枚` : '不耗丹'}
                   dataAttrs={{ 'data-tower': 'adapt' }}
                   onIntent={() => onAdvance('adapt')}
                 />
@@ -511,7 +511,7 @@ function DecisionView({ step, prior, limit, onAdvance, onLobby, onExplore, onRet
                 tone="secondary"
                 size="compact"
                 icon={<RotateCcw size={15} aria-hidden="true" />}
-                verb="原式再战"
+                verb="原式再战" price={dose ? `耗丹 ${dose} 枚` : "不耗丹"}
                 dataAttrs={{ 'data-tower': 'retry' }}
                 onIntent={() => onAdvance('retry')}
               />

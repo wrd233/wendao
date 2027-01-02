@@ -12,12 +12,6 @@
     overflow: clip;
   }
 
-  :where([data-ui="v16"]) .wd-tower-scene > .wd-scene-seal-bar {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: var(--wd-z-float);
-  }
-
   :where([data-ui="v16"][data-scene="combat"]) .wd-tower-live {
     position: relative;
     flex: 1 1 auto;
@@ -107,6 +101,7 @@
     min-width: 0;
     min-height: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     align-items: center;
     padding: 56px var(--wd-gutter) 0;
@@ -116,8 +111,10 @@
     position: relative;
     display: grid;
     place-items: center;
-    align-content: center;
-    gap: var(--wd-space-8);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-inline-size: 0;
+    gap: 6px;
     min-block-size: 0;
     block-size: 100%;
     padding-block: var(--wd-space-8);
@@ -127,14 +124,16 @@
     position: relative;
     display: grid;
     place-items: center;
-    inline-size: min(260px, 66vw);
-    aspect-ratio: 1 / 0.88;
+    inline-size: min(94%, 460px);
+    block-size: 100%;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    padding-top: 5%;
     pointer-events: none;
   }
 
   :where([data-ui="v16"][data-scene="combat"]) .wd-tower-sun-halo {
     position: absolute;
-    inset: 6%;
+    inset: 20% 12%;
     border-radius: var(--wd-radius-round);
     background: radial-gradient(circle at 42% 36%, rgba(255, 248, 230, 0.88) 0%, rgba(234, 193, 109, 0.28) 48%, transparent 72%);
   }
@@ -152,7 +151,8 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    padding: var(--wd-space-8) var(--wd-space-16);
+    max-inline-size: calc(100% - 144px);
+    padding: 4px 8px;
     border: var(--wd-border) solid rgba(24, 54, 57, 0.16);
     border-radius: var(--wd-radius-small);
     background: var(--wd-paper-veil);
@@ -172,9 +172,9 @@
 
   :where([data-ui="v16"][data-scene="combat"]) .wd-tower-floor-num {
     font-family: var(--wd-face-title);
-    font-size: var(--wd-t5);
+    font-size: var(--wd-t4);
     font-weight: var(--wd-weight-strong);
-    line-height: var(--wd-lh5);
+    line-height: var(--wd-lh4);
     color: var(--wd-ink);
     letter-spacing: 0.04em;
   }
@@ -224,9 +224,9 @@
     align-items: center;
     justify-content: center;
     gap: 2px;
-    min-inline-size: 56px;
+    inline-size: 64px;
     min-block-size: 56px;
-    padding: var(--wd-space-4) var(--wd-space-8);
+    padding: 4px;
     border: var(--wd-border) solid rgba(24, 54, 57, 0.18);
     border-radius: var(--wd-radius-small);
     background: var(--wd-paper-veil);
@@ -249,20 +249,46 @@
   /* Bottom micro-status + 80px action band */
   :where([data-ui="v16"][data-scene="combat"]) .wd-tower-status-slot {
     display: flex;
+    min-inline-size: 0;
     justify-content: center;
     padding-bottom: var(--wd-space-8);
+  }
+
+  @media (max-width: 359px) {
+    :where([data-ui="v16"]) .wd-tower-domain-row { gap: 3px; }
+    :where([data-ui="v16"]) .wd-tower-domain-row > :first-child { display: none; }
+    :where([data-ui="v16"]) .wd-tower-stage-core { padding-inline: 6px; }
+  }
+
+  @media (max-height: 699px) {
+    :where([data-ui="v16"]) .wd-tower-island { padding-top: 0; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-ui="v16"]) .wd-tower-live:has([data-grand-chain="true"])::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("/art/summit/combat.webp") center 38% / auto 44% no-repeat;
+      pointer-events: none;
+      animation: wd-enter-gate .32s ease-out both;
+    }
+    @keyframes wd-enter-gate {
+      from { opacity: .75; transform: scale(.94); }
+      to { opacity: 0; transform: scale(1.24); }
+    }
   }
 
   :where([data-ui="v16"][data-scene="combat"]) .wd-tower-action-band {
     flex: none;
     display: grid;
-    grid-template-columns: minmax(0, 88px) minmax(0, 1fr) minmax(0, 88px);
+    grid-template-columns: min(21%, 82px) minmax(0, 1fr) min(21%, 82px);
     align-items: center;
     gap: var(--wd-space-8);
     min-block-size: var(--wd-action-h);
     inline-size: min(100%, 440px);
     margin-inline: auto;
-    padding: var(--wd-space-12) var(--wd-gutter);
+    padding: 4px var(--wd-gutter);
   }
 
   :where([data-ui="v16"][data-scene="combat"]) .wd-tower-action-band[data-solo="true"] {
@@ -416,6 +442,52 @@
     z-index: var(--wd-z-reading);
   }
 
+  :where([data-ui="v16"]) .wd-practice-body > * { flex: none; }
+  :where([data-ui="v16"]) .wd-practice-body .wd-start-practice {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+  }
+  :where([data-ui="v16"]) .wd-battle-scroll {
+    background: var(--wd-paper);
+    overflow: clip;
+    border-radius: 8px;
+    box-shadow: var(--wd-shadow-lift);
+  }
+  :where([data-ui="v16"]) .wd-battle-crest {
+    padding: 18px 24px;
+    color: var(--wd-silk);
+    background: linear-gradient(95deg,#192f31 20%,transparent), url("/art/summit/combat.webp") right 12% center / 46% auto no-repeat, #59746a;
+    font: 14px/1.6 var(--wd-face-ui);
+  }
+  :where([data-ui="v16"]) .wd-battle-crest strong {
+    display: block;
+    font: bold 25px/1.55 var(--wd-face-title);
+  }
+  :where([data-ui="v16"]) .wd-battle-ledger {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    display: grid;
+    gap: 10px;
+  }
+  :where([data-ui="v16"]) .wd-next-lesson {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: space-between;
+    color: var(--wd-jade);
+    font-size: 14px;
+    border-block: 1px solid var(--wd-line-soft);
+    padding-block: 10px;
+  }
+  :where([data-ui="v16"]) .wd-report-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  :where([data-ui="v16"]) .wd-report-overlay[data-v9] {
+    background: linear-gradient(180deg, rgba(18,42,43,.3), rgba(18,42,43,.85));
+    grid-template: minmax(0,1fr) / minmax(0,1fr);
+    padding: 8px;
+    outline: none;
+  }
+  :where([data-ui="v16"]) .wd-tower-live .gt-withdraw-btn { min-height: 44px; }
   /* Chain report / Tower overlay modal inside live stage */
   :where([data-ui="v16"]) .wd-report-overlay {
     position: absolute;

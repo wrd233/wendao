@@ -27,6 +27,7 @@ export interface LootTrayProps {
   onInspectMore?: () => void;
   className?: string;
   testId?: string;
+  inline?: boolean;
 }
 
 const BUCKET_TAG: Record<LootBucket, string> = {
@@ -52,6 +53,7 @@ export function LootTray({
   onInspectMore,
   className,
   testId,
+  inline,
 }: LootTrayProps) {
   const [skippedKey, setSkippedKey] = useState<string | null>(null);
   const effectiveReveal = reveal === 'instant' || skippedKey === receiptKey ? 'instant' : 'animated';
@@ -69,12 +71,13 @@ export function LootTray({
       key={receiptKey}
       className={className ? `wd-loot-tray ${className}` : 'wd-loot-tray'}
       data-primitive="P10"
+      data-inline={inline || undefined}
       data-receipt-key={receiptKey}
       data-reveal={effectiveReveal}
       data-testid={testId}
       aria-label={title}
     >
-      <header className="wd-loot-head">
+      {!inline && <header className="wd-loot-head">
         <span className="wd-loot-title">{title}</span>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-8)' }}>
           {effectiveReveal === 'animated' && onSkip && (
@@ -97,7 +100,7 @@ export function LootTray({
             />
           )}
         </div>
-      </header>
+      </header>}
 
       {visible.length === 0 ? (
         <p className="wd-loot-empty">{emptyText}</p>
@@ -114,9 +117,9 @@ export function LootTray({
               {entry.icon}
               <span className="wd-t1">{entry.label}</span>
               <strong className="wd-t2 wd-num">{entry.amount}</strong>
-              <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
+              {!inline && <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
                 {entry.note ?? BUCKET_TAG[entry.resolvedBucket]}
-              </span>
+              </span>}
             </div>
           ))}
         </div>

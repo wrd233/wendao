@@ -13,6 +13,8 @@ export interface SilkScrollProps {
   /** Explicit trigger element to restore focus to on unmount; falls back to activeElement. */
   origin?: HTMLElement | null;
   wide?: boolean;
+  panoramic?: boolean;
+  immersive?: boolean;
   sheetId?: string;
   actions?: ReactNode;
   testId?: string;
@@ -33,6 +35,8 @@ export function SilkScroll({
   onClose,
   origin,
   wide = false,
+  panoramic = false,
+  immersive = false,
   sheetId,
   actions,
   testId,
@@ -85,11 +89,16 @@ export function SilkScroll({
       data-surface-mode="paper"
       data-purpose={purpose}
       data-close-policy={closePolicy}
+      data-panoramic={panoramic || undefined}
       data-wide={wide ? 'true' : undefined}
       data-sheet={sheetId}
       data-testid={testId}
-      aria-labelledby={titleId}
+      aria-labelledby={immersive ? undefined : titleId}
+      aria-label={immersive ? title : undefined}
       className={className ? `wd-scroll ${className}` : 'wd-scroll'}
+      onKeyDown={event => {
+        if (event.key === 'Escape') event.stopPropagation();
+      }}
       onCancel={(event) => {
         event.preventDefault();
         if (closePolicy !== 'locked') onClose?.();
@@ -108,7 +117,7 @@ export function SilkScroll({
       }}
     >
       <div className="wd-scroll-shell">
-        <header className="wd-scroll-head">
+        {!immersive && <header className="wd-scroll-head">
           <div className="wd-scroll-heading">
             {eyebrow && <span className="wd-scroll-eyebrow">{eyebrow}</span>}
             <h2 id={titleId} className="wd-scroll-title">{title}</h2>
@@ -123,7 +132,7 @@ export function SilkScroll({
               ×
             </button>
           )}
-        </header>
+        </header>}
 
         <div className="wd-scroll-body" data-local-scroll="">
           {children}

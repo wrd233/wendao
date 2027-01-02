@@ -337,9 +337,18 @@ export function InkDuel(props: InkDuelProps) {
           }
           finished = true
           hands.release()
-          const reading = defeatReading(evidence?.rows ?? [], battle.setup.floor, battle.setup, battle.setup.eventSeed!,
+          const reading: DefeatReading = defeatReading(evidence?.rows ?? [], battle.setup.floor, battle.setup, battle.setup.eventSeed!,
             {ticks:battle.tick-battle.stageStartTick,enemyHp:battle.enemies.reduce((n,e)=>n+e.hp,0),
               reason:battle.status==='lose'?'slain':'timeout'}, evidence?.context)
+          reading.witness = {
+            epoch: callbacks.current.saveEpoch ?? -1,
+            fingerprint: battle.setup.fingerprint,
+            guardians: battle.setup.starSquad?.members.map(g => g.id) ?? [],
+            hp: battle.player.hp,
+            intrusion: !!battle.setup.demonIntrusion,
+            tape: battle.inputs.filter(row => row.tick > battle.stageStartTick)
+              .map(row => ({ tick: row.tick - battle.stageStartTick, input: { ...row.input } })),
+          }
           chain.onChainEnd('defeat', battle, reading)
           return
         }
@@ -464,11 +473,12 @@ export function InkDuel(props: InkDuelProps) {
         send={input => command.current(input)} />
     </div>
     {props.children}
-    {paused && !stopped && <InkDialog title="暂歇一息" eyebrow={setup.enemy.domain + ' · 第' + setup.floor + '层'}
+    {paused && !stopped && <InkDialog title="暂歇一息" eyebrow={activeSetup.enemy.domain + ' · ' + stageLabel}
       onClose={() => setPaused(false)}>
       <div className="ti-rest" data-testid={props.practiceID && 'exam-paused'}>
         <p>轻推摇杆便可亲控。白尖临身时化解，红弧合拢前极闪。</p>
         <p>战技随兵形而变，神通既能断法，也能荡清妖弹。留住神通，便只等你亲自施放。</p>
+        {props.grandChain && <p>退出将停在本关，已过的关不退。{poolDisplay > 0 ? `劫池收回 ${formatNumber(poolDisplay)} 灵石。` : ''}</p>}
         {!props.practiceID && setup.pills.length > 0 && <p>此战所用的{setup.pills.join('、')}，退走也不复还。</p>}
         <div>
           <button type="button" data-ink="leave" className="ink-action" onClick={props.onLeave}>{props.practiceID ? '退出试演' : '退回塔前'}</button>

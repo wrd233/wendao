@@ -1,5 +1,4 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import { MOUNTAIN_ART_PATHS } from '../../data/fiveDomainsContract';
 import { HERB_MAP } from '../../data/herbs';
 import { PILL_MAP } from '../../data/pills';
@@ -51,7 +50,7 @@ const names = {
   relicEssenceGained: '器魄',
   timeDewGained: '凝露',
   daoEssenceGained: '道韵',
-  immortalSeekTokensGained: '寻仙令',
+  immortalSeekTokensGained: '请星令',
   bodyTemperGained: '淬体',
   starDustGained: '星辉',
 };
@@ -79,7 +78,9 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
   const epoch = store((s) => s.saveEpoch);
   const replay = store((s) => s.pendingOfflineSummary !== summary);
   const [revision, recheck] = useState(0);
-  const [skippedUnseal, setSkippedUnseal] = useState(false);
+  const [skippedUnseal, setSkippedUnseal] = useState(() =>
+    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const leaving = useRef(false);
 
   // A quotation belongs to one receipt. Do not re-run combat valuation on idle ticks.
   const { action, journal, starter, life, mailClue } = useMemo(() => {
@@ -106,7 +107,9 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
   }, [ledgerOpen]);
 
   function closeReceipt() {
+    if (leaving.current) return false;
     if (replay ? store.getState().saveEpoch !== epoch : !dismissSeenReturn({ epoch, receipt: summary }).ok) return false;
+    leaving.current = true;
     dismiss();
     return true;
   }
@@ -331,6 +334,10 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
       : []),
   ];
 
+  const destination = action?.kind === 'meridian' ? '去看' + action.title.replace(/^可开/, '')
+    : action?.kind === 'investment' ? '去看推演'
+    : action?.kind === 'ascension' ? '去看飞升' : '去看破境';
+
   const mainFooter = !ledgerOpen ? (
     <div className="wd-homecoming-footer">
       <div className="wd-homecoming-footer-pair">
@@ -341,7 +348,7 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
           verb="逐笔看"
           ariaLabel="翻看这次所得"
           testId="return-ledger-open"
-          onIntent={() => setLedgerOpen(true)}
+          onIntent={() => { setSkippedUnseal(true); setLedgerOpen(true); }}
         />
         {action && action.kind !== 'wait' ? (
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-8)' }}>
@@ -354,9 +361,8 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
             />
             <Action
               tone="battle"
-              size="compact"
-              verb={action.kind === 'investment' ? '去看推演' : '去看看'}
-              icon={<ArrowUpRight size={16} aria-hidden="true" />}
+              verb={destination}
+              consequence="只前往 · 不花费"
               testId="return-go"
               onIntent={resume}
             />
@@ -381,6 +387,7 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
       eyebrow={`闭关 · ${duration}`}
       purpose="brief"
       wide
+      panoramic={!ledgerOpen}
       className="wd-homecoming-dialog"
       onClose={ledgerOpen ? () => setLedgerOpen(false) : closeReceipt}
       actions={mainFooter}
@@ -400,43 +407,16 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
                 draggable={false}
               />
             </div>
-            <div className="wd-homecoming-vessel-copy">
-              <RiteStamp
-                outcome="unseal"
-                sealText={replay ? '旧录' : '归山'}
-                title="出关所得，已收好"
-                evidence={
-                  <span>
-                    闭关 {duration} · 收益已在归来前收好，无需另行领取。
-                  </span>
-                }
-                onSkip={!replay && !skippedUnseal ? () => setSkippedUnseal(true) : undefined}
-              />
-            </div>
           </div>
-
-          <LootTray
-            receiptKey={receiptKey}
-            title={replay ? '当次所得（只读回看）' : '出关所得（已收好）'}
-            settled={settledEntries}
-            emptyText="此番无净变"
-            reveal={revealMode}
+          <RiteStamp inline outcome="unseal" sealText={replay ? '旧录' : '归'}
+            title={replay ? '当次所得' : '出关所得，已收好'}
+            evidence={<LootTray inline receiptKey={receiptKey} settled={settledEntries}
+              emptyText="此番无净变" reveal={revealMode} />}
             onSkip={!replay && !skippedUnseal ? () => setSkippedUnseal(true) : undefined}
-            onInspectMore={net.length > 2 ? () => setLedgerOpen(true) : undefined}
           />
-
-          {voiceLine && (
-            <VoiceStrip
-              speaker="老陈"
-              portrait={keeperPortrait}
-              eventKey={`${receiptKey}-voice`}
-              line={voiceLine}
-            />
-          )}
-
           {action && (
             <section className="wd-homecoming-verdict" aria-label="今日一事">
-              <span className="wd-homecoming-verdict-kicker">今日可亲手兑现的一件事</span>
+
               {revision > 0 && (
                 <p role="status" className="wd-t2" style={{ color: 'var(--wd-ochre)' }}>
                   条件有变，请再看一眼。
@@ -448,7 +428,8 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
                 </p>
               ) : (
                 <>
-                  <h3 className="wd-t4">{action.title}</h3>
+                  <p className="wd-t1">今日可亲手兑现的一件事</p>
+                  <h3>{action.kind === 'breakthrough' && action.title === '突破小境' ? '灵气够破下一重了' : action.title}</h3>
                   <p className="wd-t2" style={{ color: 'var(--wd-quiet)' }}>{explain(action)}</p>
                 </>
               )}
@@ -457,10 +438,10 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
 
           {hasStarter && starter && (
             <p className="wd-homecoming-starter wd-num">
-              器阵有开炉备料可领
+              开炉备料 · 另有待领
               {starter.starterEssence > 0 ? ` · 器魄 ${starter.starterEssence}` : ''}
               {starter.starterReforge > 0 ? ` · 洗练石 ${starter.starterReforge}` : ''}
-              ，尚未领取（未计入本次出关净得）。
+
             </p>
           )}
         </section>
@@ -476,6 +457,8 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
               onIntent={() => setLedgerOpen(false)}
             />
           </div>
+          {voiceLine && <VoiceStrip speaker="老陈" portrait={keeperPortrait}
+            eventKey={`${receiptKey}-voice`} line={voiceLine} />}
           <div className="wd-homecoming-ledger-body">
             <JadeLedger
               mode="inline"

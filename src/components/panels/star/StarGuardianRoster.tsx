@@ -71,7 +71,9 @@ export function StarGuardianRoster({ initialGuardianId, onGoCall }: StarGuardian
   }
 
   function toggleDeploy(id: GuardianId) {
-    if (!sg.owned[id]) return;
+    const live = useWorldStore.getState();
+    if (!sg.owned[id] || live.saveEpoch !== state.saveEpoch || unlockedGuardianSlots(live) !== slotCap ||
+        readStarGuardians(live).activeSquad.join('|') !== sg.activeSquad.join('|')) return;
     if (sg.activeSquad.includes(id)) {
       state.setActiveGuardians(sg.activeSquad.filter((x) => x !== id));
     } else {

@@ -47,7 +47,7 @@ import { formatNumber } from './utils/format';
 import { ActionForgeButton, StatDeltaRow } from './components/gameUi';
 import { emitJuiceFly, emitPowerBanner, GameJuiceLayer } from './components/gameUi/GameJuice';
 import { battlePower } from './engine/arenaRules';
-import { realmStageDisplay } from './data/heartDemon';
+import { stageName } from './components/system/cultivationReading';
 import { InkSheet } from './components/modals/InkSheet';
 import type { StoryChapterId } from './data/mainQuest';
 import { cultivationGoal, gameAttention, pathRealm } from './engine/attentionEngine';
@@ -686,14 +686,14 @@ function GameApp() {
       return;
     }
     if (!afterState.realmCelebration && !afterState.tribulation &&
-        (afterState.realmIndex > beforeState.realmIndex || afterState.realmSubStage > beforeState.realmSubStage)) {
+        (afterState.realmIndex > beforeState.realmIndex || stageName(beforeState) !== stageName(afterState))) {
       const afterPower = battlePower(computeDerivedStats(afterState));
-      const delta = Math.max(1, Math.round(afterPower - beforePower));
+      const delta = Math.round(afterPower - beforePower);
       const nextName = getRealmByIndex(afterState.realmIndex).name;
-      const stageTag = realmStageDisplay(nextName, afterState.realmSubStage);
+      const transition = stageName(beforeState) + " → " + stageName(afterState);
       const label = afterState.realmIndex > beforeState.realmIndex
         ? `破入${nextName}${afterState.realmIndex === 1 ? ' · 藏剑阁已启' : ''}`
-        : `破入${stageTag.badge ?? '新重'} · 吐纳加速`;
+        : transition;
       inkSynth.playChime(5);
       emitJuiceFly({ kind: 'qi', count: 10 });
       emitPowerBanner({ label, delta });

@@ -35,4 +35,13 @@ export function defeatReading(rows: readonly Observation[], floor:number, plan:T
   return {floor,seed,diagnosis,plan:{auto:plan.auto,form:plan.form,stance:plan.stance,attachedDao:plan.attachedDao},
     ticks:summary.ticks,enemyHp:summary.enemyHp,reason:summary.reason}
 }
-export type DefeatReading = ReturnType<typeof defeatReading>
+export type DefeatReading = ReturnType<typeof defeatReading> & {
+  witness?: {
+    epoch: number
+    fingerprint: string
+    guardians: string[]
+    tape: NonNullable<InkResult['tape']>
+    hp: number
+    intrusion: boolean
+  }
+}

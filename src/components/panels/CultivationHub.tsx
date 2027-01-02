@@ -2,8 +2,8 @@ import { DewPreview, SceneResources } from '../shell/ResourceBook';
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Activity, BookOpen, ChevronRight, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
-import { grandCultivationBarView } from '../../data/grandTower';
-import { immortalRankName, isGreaterPass, rankGateWave, realmStageDisplay } from '../../data/heartDemon';
+import { qiReading, stageName } from '../system/cultivationReading';
+import { rankGateWave } from '../../data/heartDemon';
 import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
 import { computeSixAttributes } from '../../engine/attributeEngine';
 import { availableAcupoints, cultivationGoal, pathRealm } from '../../engine/attentionEngine';
@@ -60,16 +60,14 @@ export function CultivationHub({
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
   const goal = cultivationGoal(state, stats.caveQiPerSec, cave);
-  const realm = getRealmByIndex(state.realmIndex);
   const nextRealm = state.realmIndex < REALMS.length - 1 ? getRealmByIndex(state.realmIndex + 1) : null;
-  const realmDisplay = isGreaterPass(state.realmIndex)
-    ? realmStageDisplay(realm.name, state.realmSubStage)
-    : { name: state.realmIndex === IMMORTAL_REALM_INDEX ? immortalRankName(state.immortalRank) : realm.name };
+  const currentStage = stageName(state);
+  const { capacity, fill, label } = qiReading(state, goal);
   const meditateGainVal = meditationGain(state, stats.qiPerSec);
   const qiRate = nextSecondQi(state, stats.qiPerSec);
   const overflowQi = overflowQiAmount(state);
-  const showTemper = state.qi >= realm.qiCap || state.bodyTemperExp > 0;
-  const opensPaths = pathRealm(state.realmIndex);
+  const showTemper = state.qi >= capacity || state.bodyTemperExp > 0;
+  const opensPaths = !!goal.paths && pathRealm(state.realmIndex);
   const overview = () => onOpenSheet(opensPaths ? 'shell:dao-paths' : 'shell:gates');
   const riteLabel = goal.minor
     ? '突破小境'
@@ -80,8 +78,6 @@ export function CultivationHub({
         : '凝气破境';
   const acupoints = availableAcupoints(state);
   const rush = readFrontierRushView(state);
-  const fill = state.grandTowerScale === 600 ? grandCultivationBarView(state).progress : state.qi / realm.qiCap;
-
   // Respect spotlight guide anchors cleanly
   useEffect(() => {
     const anchor = sceneUi.guide?.anchor;
@@ -159,7 +155,7 @@ export function CultivationHub({
       return (
         <OneLine
           kind="progress"
-          value={`条件已齐 · 可发起${riteLabel}`}
+          value={goal.title}
           reason={stonePrice > 0 ? `需 ${formatNumber(stonePrice)} 灵石` : goal.minor ? '小境不耗灵石' : undefined}
           inspect={overview}
           inspectLabel="查看破境条件明细"
@@ -186,8 +182,7 @@ export function CultivationHub({
       return (
         <OneLine
           kind="info"
-          value={`距${goal.minor ? goal.title : nextRealm?.name ?? '下一境'}还差 ${formatNumber(diff)} 灵气`}
-          reason={acupoints.length > 0 ? `${acupoints.length} 处穴位可冲` : undefined}
+          value={`距${goal.title.split(' · ').at(-1)}还差 ${formatNumber(diff)} 灵气`}
           inspect={overview}
           inspectLabel="查看破境总览"
         />
@@ -210,7 +205,7 @@ export function CultivationHub({
         currentRouteId={subTab}
         onSelectRoute={(id) => setSubTab(id as CultivationSubTab)}
         trailing={
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-8)' }}>
+          <div className="wd-zen-shortcuts">
             {subTab === 'zen' ? (
               <Action
                 tone="secondary"
@@ -230,14 +225,14 @@ export function CultivationHub({
                 onIntent={() => setSubTab('zen')}
               />
             )}
-            <Action
+            {(subTab !== 'zen' || goal.ready || showTemper) && <Action
               tone="secondary"
               size="compact"
               icon={<BookOpen size={15} aria-hidden="true" />}
               verb="道体"
               ariaLabel="查看道体六维与战力来由"
               onIntent={() => onOpenSheet('shell:daobody')}
-            />
+            />}
           </div>
         }
       />
@@ -250,7 +245,7 @@ export function CultivationHub({
           </div>
 
           {/* Desktop Left Rail (256px) */}
-          <aside className="wd-scroll-left" aria-label="修行路径">
+          <aside className="wd-scroll-left" data-local-scroll="" aria-label="修行路径">
             <div className="wd-rail-card">
               <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>修行去处</span>
               <button
@@ -302,8 +297,7 @@ export function CultivationHub({
             <div className="wd-zen-core">
               <div className="wd-zen-realm-plate">
                 <strong className="wd-zen-realm-name">
-                  {realmDisplay.name}
-                  {realmDisplay.badge ? ` · ${realmDisplay.badge}` : ''}
+                  {currentStage}
                 </strong>
                 <div className="wd-zen-rates wd-num">
                   <span>每次 +{formatNumber(meditateGainVal)}</span>
@@ -319,6 +313,7 @@ export function CultivationHub({
                   state={state}
                   breath={breath}
                   fill={fill}
+                  progressLabel={label}
                   gain={meditateGainVal}
                   buttonRef={meditateRef}
                   hold={meditateHold}
@@ -338,31 +333,6 @@ export function CultivationHub({
                 </div>
               </div>
 
-              {nonQiGates.length > 0 && (
-                <div className="wd-gate-clasps" aria-label="破境环外条件扣">
-                  {nonQiGates.slice(0, 3).map((gate) => {
-                    const met = gate.current >= gate.required;
-                    const shape = gate.id === 'stones' ? 'stone' : 'tower';
-                    return (
-                      <button
-                        key={gate.id}
-                        type="button"
-                        className="wd-clasp wd-num"
-                        data-met={met ? 'true' : undefined}
-                        data-shape={shape}
-                        onClick={() => onGuide(gateRoute(state, gate))}
-                      >
-                        <span aria-hidden="true">{met ? '●' : shape === 'stone' ? '□' : '△'}</span>
-                        <span>
-                          {gate.label}
-                          {!gate.binary && ` ${formatNumber(gate.current)}/${formatNumber(gate.required)}`}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
               <div className="wd-zen-status-slot">
                 {renderZenStatus()}
               </div>
@@ -373,8 +343,9 @@ export function CultivationHub({
               <Action
                 tone="secondary"
                 size="compact"
-                verb="条件"
-                onIntent={overview}
+                verb={goal.ready && showTemper ? '吐纳' : '条件'}
+                hold={goal.ready && showTemper ? meditateHold : undefined}
+                onIntent={goal.ready && showTemper ? handleMeditate : overview}
               />
 
               {nextRealm && goal.ready ? (
@@ -432,19 +403,20 @@ export function CultivationHub({
                 <Action
                   tone="secondary"
                   size="compact"
-                  verb={acupoints.length > 0 ? `冲穴 ${acupoints.length}` : '脉道'}
-                  onIntent={() => setSubTab('meridian')}
+                  verb={goal.ready ? '吐纳' : '道体'}
+                  hold={goal.ready ? meditateHold : undefined}
+                  onIntent={goal.ready ? handleMeditate : () => onOpenSheet('shell:daobody')}
                 />
               )}
             </div>
           </div>
 
           {/* Desktop Right Desk (320-384px): Breakthrough Gates Ledger */}
-          <aside className="wd-scroll-right" aria-label="破境条件玉简">
+          <aside className="wd-scroll-right" data-local-scroll="" aria-label="破境条件玉简">
             <JadeLedger
               mode="inline"
-              subject={nextRealm ? `下一境 · ${goal.minor ? goal.title : nextRealm.name}` : '凡间圆满 · 上界仙途'}
-              snapshot={`每次 +${formatNumber(meditateGainVal)} · 每秒 +${formatNumber(qiRate)}`}
+              subject={goal.title}
+              snapshot={`气海总容量 ${formatNumber(capacity)}`}
               sections={[
                 {
                   id: 'gates',

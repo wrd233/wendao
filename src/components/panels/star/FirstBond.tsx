@@ -9,6 +9,7 @@ import {
 import { guardianPortraitAsset } from '../../../data/towerEcology';
 import { readStarGuardians, starPoolUnlocked } from '../../../engine/starGuardians/engine';
 import { useWorldStore } from '../../../store/worldStore';
+import { arrivals } from './GuardianArrival';
 import { Action, ObjectSlot } from '../../system';
 import '../../../styles/scenes/armory.css';
 
@@ -69,7 +70,7 @@ export function FirstBond() {
                     {firstBond ? (isOwned ? '（已得）' : '（候缘）') : ''}
                   </strong>
                   <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
-                    {GUARDIAN_FACTIONS[cfg.faction].short} · {GUARDIAN_ROLES[cfg.role].short} · {cfg.ultimateName}
+                    {GUARDIAN_FACTIONS[cfg.faction].short} · {GUARDIAN_ROLES[cfg.role].short} · {cfg.ultimateName}<br />{arrivals[cfg.id].use}
                   </span>
                 </>
               ) : (
@@ -126,7 +127,7 @@ export function FirstBond() {
               onIntent={() =>
                 say(
                   useWorldStore.getState().setFirstBond(selected)
-                    ? '初缘已定。'
+                    ? '初缘已定。只定目标，尚未请星。'
                     : '初缘没定下。人选有变，或没能保存，请重选。',
                 )
               }

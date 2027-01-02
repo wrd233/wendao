@@ -52,12 +52,12 @@ export function PracticeEntry(props: PracticeProps) {
           className="wd-flank-seal"
           data-mirror="true"
           data-testid="practice-entry"
-          aria-label="免费同敌试演，不耗资粮，不得战利"
+          aria-label="心镜免费试演，当前整备，无奖"
           onClick={() => setOpen(true)}
         >
           <Sparkles size={18} aria-hidden="true" />
           <span className="wd-t1" style={{ fontWeight: 700 }}>心镜</span>
-          <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>免费</span>
+          <span className="wd-t1" style={{ color: 'var(--wd-quiet)', whiteSpace: "nowrap" }}>免费无奖</span>
         </button>
         {modal}
       </>
@@ -68,9 +68,6 @@ export function PracticeEntry(props: PracticeProps) {
     <div data-ui="v16" style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
       {prior ? (
         <div className="wd-exam-diagnosis" data-testid="defeat-diagnosis" data-encounter-id={encounterId(floor)}>
-          <strong className="wd-t2 wd-num">
-            第 {floor} 关 · {prior.ticks} 刻 · 敌余气血 {Math.ceil(prior.enemyHp)}
-          </strong>
           <p className="wd-t2">{prior.diagnosis.text}</p>
           {action?.kind === 'offerSameEnemyPractice' && (
             <span className="wd-t1" style={{ color: 'var(--wd-jade)', fontWeight: 700 }}>
@@ -89,9 +86,9 @@ export function PracticeEntry(props: PracticeProps) {
         tone="secondary"
         size="compact"
         icon={<Sparkles size={15} aria-hidden="true" />}
-        verb="同敌试演"
-        consequence="免费 · 无掉落"
-        ariaLabel="免费同敌试演，不耗资粮，不得战利"
+        verb={prior ? "心镜 · 同敌试演" : "心镜 · 试演"}
+        consequence="免费 · 无奖"
+        ariaLabel={prior ? '免费同敌试演，不耗资粮，不得战利' : '心镜免费试演，当前整备，无奖'}
         testId="practice-entry"
         onIntent={() => setOpen(true)}
       />

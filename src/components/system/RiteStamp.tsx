@@ -12,6 +12,7 @@ export interface RiteStampProps {
   gains?: ReactNode;
   next?: ReactNode;
   modal?: boolean;
+  inline?: boolean;
   onSkip?: () => void;
   onClose?: () => void;
   origin?: HTMLElement | null;
@@ -42,6 +43,7 @@ export function RiteStamp({
   gains,
   next,
   modal = false,
+  inline,
   onSkip,
   onClose,
   origin,
@@ -54,6 +56,7 @@ export function RiteStamp({
     <section
       className={className ? `wd-rite-stamp ${className}` : 'wd-rite-stamp'}
       data-primitive="P12"
+      data-inline={inline || undefined}
       data-outcome={outcome}
       data-testid={modal ? undefined : testId}
       aria-label={title}

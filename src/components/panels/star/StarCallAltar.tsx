@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Compass, Gift, Package, Shield, Sparkles, Target } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { ChevronDown, Compass, Gift } from 'lucide-react';
 import {
   GUARDIAN_FACTIONS,
   GUARDIAN_ROLES,
@@ -16,7 +16,7 @@ import {
 import {
   factionEmblemAsset,
   guardianPortraitAsset,
-  starPoolBannerAsset,
+  starIconAsset,
 } from '../../../data/towerEcology';
 import { readStarGuardians, starPoolUnlocked } from '../../../engine/starGuardians/engine';
 import type { StarCallOutcome } from '../../../engine/starGuardians/types';
@@ -24,10 +24,13 @@ import { useWorldStore } from '../../../store/worldStore';
 import { formatNumber } from '../../../utils/format';
 import { useSceneUi } from '../../layout/SceneUi';
 import { ResourceBook } from '../../shell/ResourceBook';
-import { Action, JadeLedger, ObjectSlot, OneLine, SilkScroll } from '../../system';
+import { Action, ObjectSlot, SilkScroll } from '../../system';
+import { REALMS } from '../../../data/realms';
+import { ArrivalFigure, arrivals, MoonPool } from './GuardianArrival';
 import { FirstBond } from './FirstBond';
 import { StarCallRevealModal } from './StarCallRevealModal';
 import '../../../styles/scenes/armory.css';
+import '../../../styles/scenes/moonPool.css';
 
 interface StarCallAltarProps {
   onOpenRoster: (guardianId?: GuardianId) => void;
@@ -46,9 +49,14 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
   const { sheet, openSheet, closeSheet, navigateTo } = useSceneUi();
   const [pool, setPool] = useState<GuardianPoolId>('standard');
   const [previewId, setPreviewId] = useState<GuardianId | null>(null);
-  const [reveal, setReveal] = useState<{ outcomes: StarCallOutcome[]; pool: GuardianPoolId; count: 1 | 10 } | null>(
-    null,
-  );
+  const [reveal, setReveal] = useState<{
+    outcomes: StarCallOutcome[]; pool: GuardianPoolId; count: 1 | 10; paid: number;
+    exchange?: boolean; bonus?: string; key: number; epoch: number;
+  } | null>(null);
+  const receipt = useRef(0);
+  const busy = useRef(false);
+  const [failure, fail] = useState('');
+  const [directory, showDirectory] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
 
   const bondFilled = sg.firstBond?.filter((id) => sg.owned[id]).length ?? 0;
@@ -99,394 +107,155 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
   const spotlightCfg = STAR_GUARDIAN_MAP[spotlightId];
   const spotlightFaction = GUARDIAN_FACTIONS[spotlightCfg.faction];
   const spotlightOwned = sg.owned[spotlightId];
-  const spotlightStatus = spotlightOwned ? `已持 · 魂印 ${spotlightOwned.copies}` : '未得 · 展示';
+  const spotlightStatus = spotlightOwned ? '已持' : '未得';
+  const currencyArt = pool === 'standard' ? '/art/unified/resource/immortalSeekTokens.webp'
+    : pool === 'faction' ? starIconAsset('star_talisman') : starIconAsset('venerable_edict');
+  const lock = `星道 ${poolCfg.unlockStarTier} 重或${REALMS[poolCfg.unlockRealm]?.name}开启`;
 
-  function handleCall(count: 1 | 10, targetPool: GuardianPoolId = pool) {
-    const outcomes = state.performStarCall(targetPool, count);
-    if (outcomes.length) setReveal({ outcomes, pool: targetPool, count });
-  }
-
-  function handleExchange(id: GuardianId) {
-    const out = state.exchangeGuardianShard(id);
-    if (out) {
-      closeSheet();
-      setReveal({ outcomes: [out], pool: 'standard', count: 1 });
+  // One receipt per live store commit. A stale callback cannot spend the next batch.
+  function transact(count: 1 | 10, exchange?: GuardianId) {
+    const live = useWorldStore.getState();
+    if (busy.current || (reveal && reveal.key !== receipt.current)) return;
+    if (state.saveEpoch !== live.saveEpoch || live.reincarnationCount !== state.reincarnationCount ||
+        live.starGuardians !== state.starGuardians || live.immortalSeekTokens !== state.immortalSeekTokens) {
+      fail('星台有变，先看一眼再定。');
+      return;
+    }
+    busy.current = true;
+    try {
+      const before = readStarGuardians(live);
+      const one = exchange ? live.exchangeGuardianShard(exchange) : null;
+      const outcomes = exchange ? one ? [one] : [] : live.performStarCall(pool, count);
+      const after = useWorldStore.getState();
+      if (!outcomes.length || after.saveEpoch !== live.saveEpoch) {
+        fail('这次未能办成，请核对余额和存档。');
+        return;
+      }
+      const end = readStarGuardians(after);
+      const paid = exchange ? before.materials.starShards - end.materials.starShards :
+        pool === 'standard' ? live.immortalSeekTokens - after.immortalSeekTokens :
+        pool === 'faction' ? before.materials.factionTickets - end.materials.factionTickets :
+          before.materials.starJade - end.materials.starJade;
+      const gu = end.materials.guMortal - before.materials.guMortal;
+      const mat = end.materials.apertureMat - before.materials.apertureMat;
+      const bonus = count === 10 && pool !== 'venerable' ?
+        [gu && '凡阶精粹 ×' + gu, mat && '仙窍灵材 ×' + mat].filter(Boolean).join(' · ') : '';
+      if (exchange) closeSheet();
+      fail('');
+      setReveal({ outcomes, pool, count, paid, bonus, exchange: !!exchange, key: ++receipt.current, epoch: live.saveEpoch });
+    } finally {
+      // Keep the latch through the event turn, including synchronous/re-entrant clicks.
+      queueMicrotask(() => { busy.current = false; });
     }
   }
 
   const bondBtnLabel =
     bondFilled === 2 ? '心愿单' : bondFilled ? '初缘已锁' : sg.firstBond ? '初缘可换' : '双人初缘';
 
+  const select = (pid: GuardianPoolId) => {
+    setPool(pid);
+    setPreviewId(null);
+    showDirectory(false);
+    fail('');
+  };
+  const pools = (
+    <div className="wd-star-options" role="group" aria-label="切换星池">
+      {POOL_ORDER.map(pid => <Action key={pid} tone="secondary" size="compact"
+        verb={POOL_SHORT[pid]} pressed={pool === pid} onIntent={() => select(pid)}
+        consequence={starPoolUnlocked(state, pid) ? STAR_CALL_POOLS[pid].currencyName : '未开'} />)}
+    </div>
+  );
+  const tools = (
+    <div className="wd-star-options">
+      <Action tone="secondary" size="compact" verb="资粮与来源"
+        onIntent={() => { showDirectory(false); openSheet('talents:materials'); }} />
+      <Action tone="secondary" size="compact" verb={`碎玉 ${sg.materials.starShards}`}
+        dataAttrs={{'data-star-call': 'shard-shop'}}
+        onIntent={() => { showDirectory(false); openSheet('talents:shards'); }} />
+      <Action tone="secondary" size="compact" verb="护道布阵" onIntent={() => onOpenRoster(spotlightId)} />
+    </div>
+  );
+  const preview = <div className="wd-star-options" aria-label="当池展示">
+    {featuredIds.map(gid => <Action key={gid} tone="secondary" size="compact"
+      verb={STAR_GUARDIAN_MAP[gid].name} pressed={gid === spotlightId} onIntent={() => {
+        setPreviewId(gid);
+        showDirectory(false);
+      }} />)}
+  </div>;
+  const factions = pool === 'faction' && <div className="wd-star-options" role="group" aria-label="选择阵营星池">
+    {REGULAR_FACTIONS.map(f => <Action key={f} tone="secondary" size="compact"
+      verb={GUARDIAN_FACTIONS[f].short} pressed={sg.factionPool === f} onIntent={() => {
+        const first = STAR_GUARDIANS.find(g => g.faction === f)?.id ?? null;
+        state.setFactionPoolConfig(f, first);
+        setPreviewId(null);
+      }} />)}
+  </div>;
+  const gift = (firstTenGiftReady || legacyGiftReady) && pool === 'standard';
   return (
-    <div className="wd-scroll-layout" data-ui="v16" data-scene="armory" data-pool={pool}>
-      {/* Stargazing Morning/Sky Backdrop */}
-      <div className="wd-star-backdrop" aria-hidden="true">
-        <img
-          src={starPoolBannerAsset(pool)}
-          alt=""
-          className="wd-star-backdrop-art"
-          draggable={false}
-        />
-        <div className="wd-star-backdrop-veil" />
-      </div>
-
-      {/* Desktop Left Rail (256px): Pool Switcher & Faction Picker */}
-      <aside className="wd-scroll-left" aria-label="请星卡池目录">
-        <div className="wd-armory-rail-card">
-          <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>
-            星池选择
-          </span>
-          {POOL_ORDER.map((pid) => {
-            const cfg = STAR_CALL_POOLS[pid];
-            const open = starPoolUnlocked(state, pid);
-            const have =
-              pid === 'standard'
-                ? state.immortalSeekTokens
-                : pid === 'faction'
-                  ? sg.materials.factionTickets
-                  : sg.materials.starJade;
-            return (
-              <button
-                key={pid}
-                type="button"
-                className="wd-armory-rail-btn wd-num"
-                aria-current={pool === pid ? 'page' : undefined}
-                onClick={() => {
-                  setPool(pid);
-                  setPreviewId(null);
-                }}
-              >
-                <span>{POOL_SHORT[pid]}</span>
-                <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
-                  {open ? `${formatNumber(have)} ${cfg.currencyName}` : `星道${cfg.unlockStarTier}重`}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {pool === 'faction' && (
-          <div className="wd-armory-rail-card">
-            <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>
-              阵营切换
-            </span>
-            {REGULAR_FACTIONS.map((f) => (
-              <button
-                key={f}
-                type="button"
-                className="wd-armory-rail-btn"
-                aria-pressed={sg.factionPool === f}
-                onClick={() => {
-                  const first = STAR_GUARDIANS.find((g) => g.faction === f)?.id ?? null;
-                  state.setFactionPoolConfig(f, first);
-                  setPreviewId(null);
-                }}
-              >
-                <span>{GUARDIAN_FACTIONS[f].name}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className="wd-armory-rail-card">
-          <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>
-            星宫工具
-          </span>
-          <Action
-            tone="secondary"
-            size="compact"
-            icon={<Package size={14} aria-hidden="true" />}
-            verb="星道资粮"
-            onIntent={() => openSheet('talents:materials')}
-          />
-          <Action
-            tone="secondary"
-            size="compact"
-            icon={<Sparkles size={14} aria-hidden="true" />}
-            verb={`碎玉直换 (${sg.materials.starShards})`}
-            onIntent={() => openSheet('talents:shards')}
-          />
-          <Action
-            tone="secondary"
-            size="compact"
-            icon={<Shield size={14} aria-hidden="true" />}
-            verb={`护道布阵 (${Object.keys(sg.owned).length}/15)`}
-            onIntent={() => onOpenRoster(spotlightId)}
-          />
-        </div>
+    <div className="wd-scroll-layout wd-altar" data-ui="v16" data-scene="armory" data-pool={pool}>
+      <MoonPool />
+      <aside className="wd-scroll-left" data-local-scroll="" aria-label="请星目录">
+        <h3>观星台</h3>{pools}{factions}
+        <h3>星宫</h3>{tools}
       </aside>
-
-      {/* Center Single-Hero Stargazing Stage */}
       <div className="wd-scroll-center">
-        <div className="wd-star-core" data-local-scroll="">
-          {/* Lightweight Edge Controls: Pool Pills + Materials/Bond/Roster */}
-          <div className="wd-star-edge-bar">
-            <div className="wd-star-pool-pills" role="tablist" aria-label="请星卡池">
-              {POOL_ORDER.map((pid) => {
-                const open = starPoolUnlocked(state, pid);
-                return (
-                  <Action
-                    key={pid}
-                    tone="secondary"
-                    size="compact"
-                    verb={POOL_SHORT[pid]}
-                    pressed={pool === pid}
-                    ariaLabel={`${POOL_SHORT[pid]}${open ? '' : '，未开启'}`}
-                    onIntent={() => {
-                      setPool(pid);
-                      setPreviewId(null);
-                    }}
-                  />
-                );
-              })}
-            </div>
-
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-4)', flexWrap: 'wrap' }}>
-              {pool === 'standard' && (
-                <Action
-                  tone="secondary"
-                  size="compact"
-                  icon={<Target size={14} aria-hidden="true" />}
-                  verb={bondBtnLabel}
-                  dataAttrs={{ 'data-star-call': 'wishlist' }}
-                  onIntent={() => openSheet('talents:wishlist')}
-                />
-              )}
-              {pool === 'venerable' && (
-                <Action
-                  tone="secondary"
-                  size="compact"
-                  icon={<Target size={14} aria-hidden="true" />}
-                  verb="换定轨"
-                  onIntent={() => openSheet('talents:venerable-target')}
-                />
-              )}
-              <Action
-                tone="secondary"
-                size="compact"
-                icon={<Package size={14} aria-hidden="true" />}
-                verb="资粮"
-                onIntent={() => openSheet('talents:materials')}
-              />
-              <Action
-                tone="secondary"
-                size="compact"
-                icon={<Shield size={14} aria-hidden="true" />}
-                verb="布阵"
-                onIntent={() => onOpenRoster(spotlightId)}
-              />
-            </div>
+        <div className="wd-altar-scene">
+          <ArrivalFigure id={spotlightId} key={spotlightId} />
+          <div className="wd-pool-edge">
+            <button type="button" className="wd-night-key" onClick={() => showDirectory(true)}>
+              {POOL_SHORT[pool]} <ChevronDown size={16} />
+            </button>
+            <button type="button" className="wd-night-key" onClick={() => setRulesOpen(true)}>规则</button>
           </div>
-
-          {pool === 'faction' && (
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 'var(--wd-space-4)', flexWrap: 'wrap' }} role="group" aria-label="选择阵营星池">
-              {REGULAR_FACTIONS.map((f) => (
-                <Action
-                  key={f}
-                  tone="secondary"
-                  size="compact"
-                  verb={GUARDIAN_FACTIONS[f].short}
-                  pressed={sg.factionPool === f}
-                  onIntent={() => {
-                    const first = STAR_GUARDIANS.find((g) => g.faction === f)?.id ?? null;
-                    state.setFactionPoolConfig(f, first);
-                    setPreviewId(null);
-                  }}
-                />
-              ))}
-            </div>
-          )}
-
-          {/* Single Hero Centerpiece */}
-          <div className="wd-star-hero-stage">
-            <div className="wd-star-portrait-frame">
-              <img
-                src={guardianPortraitAsset(
-                  spotlightId,
-                  spotlightCfg.rarity === 'venerable' || (spotlightOwned?.rank ?? 0) >= 4,
-                )}
-                alt={spotlightCfg.name}
-                className="wd-star-portrait-img"
-                draggable={false}
-              />
-              <span className="wd-star-portrait-tag">{spotlightStatus}</span>
-            </div>
-
-            <div className="wd-star-hero-caption">
-              <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>
-                {spotlightFaction.short} · {GUARDIAN_ROLES[spotlightCfg.role].short} · {spotlightCfg.path}
-              </span>
-              <h2 className="wd-t4">{spotlightCfg.name}</h2>
-              <p className="wd-t2" style={{ color: 'var(--wd-quiet)' }}>
-                「{spotlightCfg.tagline}」 · {spotlightCfg.ultimateName}
-              </p>
-            </div>
-
-            {/* Compact ObjectSlot Preview Strip */}
-            <div className="wd-star-featured-row" role="group" aria-label="本池焦点大能预览">
-              {featuredIds.map((gid) => {
-                const g = STAR_GUARDIAN_MAP[gid];
-                const active = gid === spotlightId;
-                return (
-                  <ObjectSlot
-                    key={gid}
-                    id={gid}
-                    name={g.name}
-                    shortName={g.name}
-                    art={guardianPortraitAsset(gid, g.rarity === 'venerable')}
-                    grade={g.rarity === 'venerable' ? 'mythic' : 'epic'}
-                    size={48}
-                    selected={active}
-                    state={sg.owned[gid] ? 'owned' : 'unowned'}
-                    stateLabel={sg.owned[gid] ? '已持' : undefined}
-                    onSelect={() => {
-                      setPreviewId(gid);
-                      if (pool === 'faction') state.setFactionPoolConfig(sg.factionPool, gid);
-                    }}
-                  />
-                );
-              })}
-            </div>
+          <div className="wd-altar-name">
+            <h2>{spotlightCfg.name}</h2>
+            <span>{spotlightFaction.short} · {GUARDIAN_ROLES[spotlightCfg.role].short}</span>
           </div>
-
-          {/* 600-Stage First 10-Token Gift (02 §3 #26) — Strictly separated from summoning */}
-          {firstTenGiftReady && (
-            <div className="wd-star-gift-card" data-guide="read-first-ten" tabIndex={-1}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-8)' }}>
-                <Gift size={16} aria-hidden="true" style={{ color: 'var(--wd-ochre)' }} />
-                <strong className="wd-t2">台上留了 10 枚请星令。先收下，想请时再请。</strong>
-              </div>
-              <Action
-                tone="rite"
-                size="compact"
-                verb="收下 10 枚请星令"
-                dataAttrs={{ 'data-star-call': 'first-ten-gift' }}
-                onIntent={() => state.claimFirstStarCallGift()}
-              />
-            </div>
-          )}
-
-          {legacyGiftReady && (
-            <div className="wd-star-gift-card">
-              <strong className="wd-t2">星道初开首礼 · 可领 20 枚请星令与 20 凡阶精粹</strong>
-              <Action
-                tone="rite"
-                size="compact"
-                verb="收下首礼"
-                dataAttrs={{ 'data-star-call': 'starter-gift' }}
-                onIntent={() => state.claimStarterStarGift()}
-              />
-            </div>
-          )}
-
-          {/* Single P04 OneLine Status: Pool Currency & Pity Countdown + Rules */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }}>
-            <OneLine
-              kind={unlocked ? 'progress' : 'blocker'}
-              value={
-                unlocked
-                  ? `${poolCfg.currencyName} ${formatNumber(currencyCount)} · 距保底还差 ${pityLeft} 抽`
-                  : `${POOL_SHORT[pool]} 需星道 ${poolCfg.unlockStarTier} 重开启`
-              }
-              reason={pool === 'standard' ? `累计 ${formatNumber(sg.pity.totalCalls)} 抽` : tide.name}
-              inspect={() => setRulesOpen(true)}
-              inspectLabel="查看请星规则、天时与保底明细"
-            />
+          <div className="wd-star-foot">
+            <span className="wd-star-sample">展示 · {spotlightStatus} · 非必中</span>
+            {failure && !reveal && <span role="alert">{failure}</span>}
+            {gift && <button type="button" className="wd-star-gift" data-guide="read-first-ten"
+              data-star-call={firstTenGiftReady ? 'first-ten-gift' : 'starter-gift'}
+              onClick={() => firstTenGiftReady ? state.claimFirstStarCallGift() : state.claimStarterStarGift()}>
+              <Gift size={17} />
+              {firstTenGiftReady ? <span>台上留了 10 枚请星令。<small>先收下，想请时再请。</small></span> : '收下首礼'}
+            </button>}
+            <span className="wd-star-funds">
+              <img src={currencyArt} alt="" width="24" height="24" />
+              {poolCfg.currencyName} {formatNumber(currencyCount)}　·　{unlocked ? `距保底 ${pityLeft} 抽` : lock}
+            </span>
           </div>
         </div>
-
-        {/* Bottom 80px Summon Action Band (<= 3 actions, single primary + ten secondary) */}
-        <div className="wd-armory-action-band">
-          <Action
-            tone="secondary"
-            size="compact"
-            icon={<Sparkles size={14} aria-hidden="true" />}
-            verb={`碎玉 ${sg.materials.starShards}`}
-            dataAttrs={{ 'data-star-call': 'shard-shop' }}
-            onIntent={() => openSheet('talents:shards')}
-          />
-          <Action
-            tone="battle"
-            fullWidth
-            verb="单抽请星"
-            price={unlocked ? `用 1 ${poolCfg.currencyName}` : `星道${poolCfg.unlockStarTier}重`}
-            state={!unlocked || currencyCount < 1 ? 'disabled' : 'idle'}
-            dataAttrs={{ 'data-star-call': 'draw-1' }}
-            onIntent={() => handleCall(1)}
-          />
-          <Action
-            tone={unlocked && currencyCount >= 10 && !firstTenGiftReady ? 'rite' : 'secondary'}
-            size="compact"
-            verb="十连请星"
-            price={unlocked ? `10 ${poolCfg.currencyName}` : '未开启'}
-            state={!unlocked || currencyCount < 10 ? 'disabled' : 'idle'}
-            dataAttrs={{ 'data-star-call': 'draw-10' }}
-            onIntent={() => handleCall(10)}
-          />
+        <div className="wd-call-band">
+          <Action tone="secondary" size="compact"
+            verb={pool === 'standard' ? bondBtnLabel : pool === 'faction' ? GUARDIAN_FACTIONS[sg.factionPool].short : '换定轨'}
+            dataAttrs={{'data-star-call': pool === 'standard' ? 'wishlist' : 'target'}}
+            onIntent={() => pool === 'faction' ? showDirectory(true) :
+              openSheet(pool === 'standard' ? 'talents:wishlist' : 'talents:venerable-target')} />
+          {([1, 10] as const).map(n => (
+            <Action key={n} tone={n === 1 ? 'rite' : 'secondary'} fullWidth
+              verb={n === 1 ? '单抽请星' : '十连请星'}
+              price={`${n} ${poolCfg.currencyName}`}
+              state={unlocked && currencyCount >= n ? 'idle' : 'disabled'}
+              dataAttrs={{'data-star-call': 'draw-' + n}} onIntent={() => transact(n)} />
+          ))}
         </div>
       </div>
-
-      {/* Desktop Right Desk (320-384px): Pool Rules, Tide, FirstBond Summary */}
-      <aside className="wd-scroll-right" aria-label="请星台玉简">
-        <JadeLedger
-          mode="inline"
-          subject={`${poolCfg.name}`}
-          snapshot={`${poolCfg.currencyName} ${formatNumber(currencyCount)} · 还差 ${pityLeft} 抽保底`}
-          sections={[
-            {
-              id: 'spotlight',
-              title: `${spotlightCfg.name} · 招牌神通`,
-              content: (
-                <div style={{ display: 'grid', gap: 'var(--wd-space-4)' }} className="wd-t2">
-                  <strong>{spotlightCfg.ultimateName}</strong>
-                  <p style={{ color: 'var(--wd-quiet)' }}>{spotlightCfg.ultimateDesc}</p>
-                </div>
-              ),
-            },
-            {
-              id: 'tide',
-              title: `天时星潮 · ${tide.name}`,
-              content: (
-                <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
-                  <p className="wd-t2" style={{ color: 'var(--wd-quiet)' }}>{tide.bonusText}</p>
-                  <Action
-                    tone="secondary"
-                    size="compact"
-                    icon={<Compass size={14} aria-hidden="true" />}
-                    verb="观星切潮"
-                    onIntent={() => state.observeStarTide()}
-                  />
-                </div>
-              ),
-            },
-            ...(pool === 'standard'
-              ? [
-                  {
-                    id: 'bond',
-                    title: '双人初缘与心愿单',
-                    content: (
-                      <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
-                        <p className="wd-t2">
-                          {bondFilled === 2
-                            ? '两席初缘已齐备，现走四派心愿单。'
-                            : sg.firstBond
-                              ? `已定：${sg.firstBond.map((id) => STAR_GUARDIAN_MAP[id].name).join('、')}`
-                              : '可自选两位未持有的普通大能作为初缘。'}
-                        </p>
-                        <Action
-                          tone="secondary"
-                          size="compact"
-                          verb="打开初缘名册"
-                          onIntent={() => openSheet('talents:wishlist')}
-                        />
-                      </div>
-                    ),
-                  },
-                ]
-              : []),
-          ]}
-        />
+      <aside className="wd-scroll-right" data-local-scroll="" aria-label="本池展示">
+        <h3>{spotlightCfg.name} · {spotlightCfg.ultimateName}</h3>
+        <p>{arrivals[spotlightId].use}</p>
+        {preview}
+        <p>天时 · {tide.name}</p>
+        <p>{tide.bonusText}</p>
+        <Action tone="secondary" verb="概率与规则" onIntent={() => setRulesOpen(true)} />
       </aside>
+
+      {directory && <SilkScroll title="观星台" eyebrow="选池 · 展示人物并非必中" onClose={() => showDirectory(false)}>
+        {pools}{factions}
+        <h3>当池展示 · {spotlightCfg.name}</h3>
+        <p>{arrivals[spotlightId].use}</p>
+        {preview}{tools}
+      </SilkScroll>}
 
       {/* Rules & Tide SilkScroll */}
       {rulesOpen && (
@@ -499,10 +268,15 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
         >
           <div style={{ display: 'grid', gap: 'var(--wd-space-12)' }} className="wd-t2 wd-num">
             <p>
+              普通大能基础概率 {(poolCfg.baseEliteRate * 100).toFixed(1)}% ·
+              {pool === 'venerable' ? '定轨目标' : '尊者'}基础概率 {(poolCfg.baseVenerableRate * 100).toFixed(1)}%
+            </p>
+            <p>{pool === 'standard' ? '普通大能优先补足双人初缘。两席齐备后，回到四派心愿单。' : poolCfg.desc}</p>
+            <p>
               当前持有：{formatNumber(currencyCount)} {poolCfg.currencyName} · 累计请星 {formatNumber(sg.pity.totalCalls)} 次
             </p>
             <p>
-              {pool === 'venerable' ? '尊者保底' : '高阶保底'}：已积 {pityCur}/{poolCfg.pity} 抽，还差 {pityLeft} 抽必出高阶。
+              {pool === 'venerable' ? '目标保底' : '高阶保底'}：已积 {pityCur}/{poolCfg.pity} 抽，再请至多 {pityLeft} 次保底。
             </p>
             <p>
               天时星潮：<strong>{tide.name}</strong> — {tide.bonusText}
@@ -671,7 +445,7 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
                     fullWidth
                     verb={`${cost} 碎玉兑换`}
                     state={sg.materials.starShards < cost ? 'disabled' : 'idle'}
-                    onIntent={() => handleExchange(g.id)}
+                    onIntent={() => transact(1, g.id)}
                   />
                 </div>
               );
@@ -681,17 +455,22 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
       )}
 
       {/* 请星揭示落印 */}
-      {reveal && (
+      {reveal && reveal.epoch === state.saveEpoch && (
         <StarCallRevealModal
+          key={reveal.key}
+          paid={reveal.paid}
+          bonus={reveal.bonus}
+          exchange={reveal.exchange}
+          failure={failure}
           outcomes={reveal.outcomes}
           pool={reveal.pool}
           count={reveal.count}
-          currencyCount={currencyCount}
-          currencyName={STAR_CALL_POOLS[reveal.pool].currencyName}
+          currencyCount={reveal.exchange ? sg.materials.starShards : currencyCount}
+          currencyName={reveal.exchange ? '天机碎玉' : STAR_CALL_POOLS[reveal.pool].currencyName}
           canDraw1={starPoolUnlocked(state, reveal.pool) && currencyCount >= 1}
           canDraw10={starPoolUnlocked(state, reveal.pool) && currencyCount >= 10}
           deployedIds={sg.activeSquad}
-          onDrawAgain={(c) => handleCall(c, reveal.pool)}
+          onDrawAgain={(c) => transact(c)}
           onOpenRoster={onOpenRoster}
           onGoTower={() => navigateTo('combat')}
           onClose={() => setReveal(null)}

@@ -1,6 +1,8 @@
 import { PracticeEntry } from './PracticeEntry';
 import type { DefeatReading } from '../../towerInk/battleReport';
-import { useEffect, useState } from 'react';
+import { surfaceKeys } from '../../system/surfaceKeys';
+import { inkMedicine } from '../../../engine/towerFusion';
+import { useEffect, useState, useRef, useLayoutEffect } from 'react';
 import { Flame, Gift, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../../audio/inkSynth';
 import { grandIdleStonesPerMin } from '../../../data/grandTower';
@@ -348,6 +350,8 @@ export function GrandLootBoxModal({ onClose }: { onClose: () => void }) {
 }
 
 export interface GrandChainReportData {
+  foe?: string;
+  stoppedAt?: number;
   defeat?: { floor: number; timeout: boolean; reading?: DefeatReading };
   reason: 'voluntary' | 'domain_clear' | 'defeat';
   startStage: number;
@@ -363,12 +367,14 @@ export interface GrandChainReportData {
 
 export function GrandChainReport({
   data,
+  nextFloor,
   onContinue,
   onAdvice,
   onReturn,
   onOpenBoxes,
 }: {
   data: GrandChainReportData;
+  nextFloor: number;
   onAdvice?: (action: BottleneckDiagnosis) => void;
   onContinue: () => void;
   onReturn: () => void;
@@ -377,125 +383,91 @@ export function GrandChainReport({
   const [advice] = useState(() =>
     data.defeat ? diagnosePrimaryBottleneck(useGameStore.getState(), { blockedFloor: data.defeat.floor }) : null,
   );
-  const surgePct = data.idleStart > 0 ? Math.round((data.idleEnd / data.idleStart - 1) * 100) : data.idleEnd > 0 ? 100 : 0;
+  const { defeat, idleStart, idleEnd, clears, poolPayout, boxesEarned, intrusionsSlain } = data;
+  const record = defeat?.reading;
   const outcome = data.reason === 'domain_clear' ? 'win' : data.reason === 'voluntary' ? 'withdraw' : 'loss';
-  const heading =
-    data.reason === 'domain_clear'
-      ? '斩破镇域大妖王'
-      : data.reason === 'voluntary'
-        ? '见好就收 · 已稳妥收好'
-        : data.defeat
-          ? `${toGrandStageRef(data.defeat.floor).label} · ${data.defeat.timeout ? '时辰尽了，未能过关' : '此战未能守住'}`
-          : '本趟战果已收好';
-  const startLabel = toGrandStageRef(data.startStage).label;
-  const endLabel = data.lastCleared >= data.startStage ? toGrandStageRef(data.lastCleared).label : startLabel;
-  const totalStones = data.stonesGained + data.poolPayout;
-
-  const settled = [
-    ...(totalStones > 0 ? [{ id: 'stones', label: '总获灵石', amount: `+${formatNumber(totalStones)}` }] : []),
-    ...(data.poolPayout > 0
-      ? [{ id: 'pool', label: '心魔劫池', amount: `+${formatNumber(data.poolPayout)}`, note: data.reason === 'defeat' ? '未锁折半' : '已含于总石' }]
-      : []),
-    ...(data.intrusionsSlain > 0 ? [{ id: 'intrusions', label: '斩落乱入', amount: `×${data.intrusionsSlain}` }] : []),
-  ];
-  const pending = data.boxesEarned > 0 ? [{ id: 'boxes', label: '待启秘匣', amount: `×${data.boxesEarned}`, note: '待启' }] : [];
-
+  const mode = useGameStore(s => s.towerInk.auto);
+  const cost = useGameStore(s => inkMedicine(s, nextFloor).spent.join('|'));
+  const gear = useGameStore(s => s.unlockedSystems.includes('gear'));
+  const [details, setDetails] = useState(false);
+  const sheet = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => { sheet.current?.focus({ preventScroll: true }); }, []);
+  const total = data.stonesGained + poolPayout;
+  const floor = defeat?.floor ?? data.stoppedAt ?? Math.max(data.startStage, data.lastCleared);
+  const where = toGrandStageRef(floor).label;
+  const end = defeat ? defeat.timeout ? '时辰已尽' : '气血耗尽' : outcome === 'win' ? '镇域已破' : '见好就收';
+  const review = () => {
+    setDetails(false);
+    trigger.current?.focus({ preventScroll: true });
+  };
+  const way = advice?.system === 'combat' ? '回塔前查看'
+    : advice?.headline.startsWith('冲开') ? '去看' + advice.headline.slice(2)
+    : advice?.kind === 'breakthrough_ready' ? '去看破境'
+    : advice?.system === 'gear' ? '去看主兵' : '去看看';
   return (
-    <div
-      className="wd-report-overlay"
-      data-ui="v16"
-      role="dialog"
-      aria-label="本趟连闯战报"
-      data-v9="chain-report"
-    >
+    <div className="wd-report-overlay" data-ui="v16" role="dialog" aria-modal="true"
+      aria-label="本趟连闯战报" data-v9="chain-report" tabIndex={-1} ref={sheet}
+      onKeyDown={event => surfaceKeys(event, details ? review : onReturn)}>
       <div className="wd-report-sheet" data-local-scroll="">
-        <RiteStamp
-          outcome={outcome}
-          sealText={outcome === 'win' ? '破域' : outcome === 'withdraw' ? '收手' : '未破'}
-          title={heading}
-          evidence={
-            <span className="wd-num">
-              {data.clears > 0 ? `连破 ${data.clears} 关（${startLabel} → ${endLabel}）` : `止步第 ${startLabel} 关`}
-              {' · '}
-              {surgePct > 0
-                ? `每分灵石 ${formatNumber(data.idleStart)} → ${formatNumber(data.idleEnd)}（+${surgePct}%）`
-                : `当前每分 ${formatNumber(data.idleEnd)} 灵石`}
-            </span>
-          }
-          gains={
-            <LootTray
-              receiptKey={`chain-${data.startStage}-${data.lastCleared}-${data.clears}`}
-              title="本趟所得"
-              settled={settled}
-              pending={pending}
-              emptyText="本趟尚无新增灵石"
-              reveal="instant"
-            />
-          }
-          next={
-            <>
-              {data.boxesEarned > 0 && onOpenBoxes && (
-                <Action tone="rite" size="compact" verb={`手拆秘匣 ×${data.boxesEarned}`} onIntent={onOpenBoxes} />
-              )}
-              {(!advice || advice.system !== 'combat') && (
-                <Action tone="secondary" size="compact" verb="回塔前整备" onIntent={onReturn} />
-              )}
-              <Action tone={advice ? 'secondary' : 'battle'} size="compact" verb="再闯锁妖塔" onIntent={onContinue} />
-            </>
-          }
-        >
-          {data.defeat?.reading && (
-            <PracticeEntry floor={data.defeat.floor} plan={data.defeat.reading.plan} prior={data.defeat.reading} />
-          )}
-
-          <div className="wd-stat-grid wd-num">
-            <div className="wd-stat-cell">
-              <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>本次连破</span>
-              <strong className="wd-t2">{data.clears ? `${data.clears} 关（${startLabel} → ${endLabel}）` : '本趟未过关'}</strong>
+        <div className="wd-battle-scroll">
+          <header className="wd-battle-crest">
+            <span>锁妖塔　/　{where}</span>
+            <strong>{data.foe}</strong>
+          </header>
+          <RiteStamp outcome={outcome} title={end} sealText={defeat ? '未破' : outcome === 'win' ? '破域' : '收手'}
+            evidence={record
+              ? `敌人还剩 ${formatNumber(Math.ceil(record.enemyHp))} 气血`
+              : clears ? `连破 ${clears} 关 · 收下 ${formatNumber(total)} 灵石` : '这一趟没有过关'}
+            next={<>
+              <Action tone="secondary" size="compact" verb="回塔前" onIntent={onReturn} />
+              {defeat && <Action tone="secondary" size="compact" verb={mode ? '切亲控' : '切托管'}
+                dataAttrs={{'data-rematch-mode': mode ? 'auto' : 'manual'}}
+                onIntent={() => {
+                  const live = useGameStore.getState();
+                  live.setPlan({...live.towerInk, auto: !mode});
+                }} />}
+              <Action tone="battle" verb={defeat ? '再闯' : '接着闯'}
+                consequence={`${mode ? '托管' : '亲控'} · ${cost ? '耗丹 ' + cost.split('|').length + ' 枚' : '不耗丹'}`}
+                onIntent={() => {
+                  const live = useGameStore.getState();
+                  if (live.towerInk.auto === mode && inkMedicine(live, nextFloor).spent.join('|') === cost) onContinue();
+                }} />
+            </>}>
+            {record && <PracticeEntry floor={floor} plan={record.plan} prior={record} />}
+            {advice && onAdvice && <div className="wd-next-lesson" data-bottleneck={advice.kind}>
+              <span>{advice.causeAction}</span>
+              <Action tone="secondary" size="compact" verb={way} onIntent={() => onAdvice(advice)} />
+            </div>}
+            {(!defeat || clears > 0) && <p className="wd-t2">{idleChange(idleStart, idleEnd)}</p>}
+            {defeat && clears > 0 && <p>此前已过 {clears} 关 · 灵石 +{formatNumber(total)}</p>}
+            <div className="wd-report-tools">
+              <Action buttonRef={trigger} tone="link" size="compact" ariaExpanded={details}
+                verb={details ? '收起细账' : '战况与细账'} onIntent={() => setDetails(!details)} />
+              {defeat && gear && <InvestmentReading floor={floor} />}
+              {boxesEarned > 0 && onOpenBoxes &&
+                <Action tone="rite" size="compact" verb={`开匣 ×${boxesEarned}`} onIntent={onOpenBoxes} />}
             </div>
-            <div className="wd-stat-cell">
-              <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>总获灵石</span>
-              <strong className="wd-t2">+{formatNumber(totalStones)}</strong>
-            </div>
-            <div className="wd-stat-cell">
-              <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>心魔劫池落袋</span>
-              <strong className="wd-t2">
-                {data.poolPayout > 0 ? `+${formatNumber(data.poolPayout)}` : '0'}
-                {data.reason === 'defeat' ? '（未锁折半）' : ''}
-              </strong>
-            </div>
-            <div className="wd-stat-cell">
-              <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>乱入与秘匣</span>
-              <strong className="wd-t2">斩 {data.intrusionsSlain} 尊 · 匣 ×{data.boxesEarned}</strong>
-            </div>
-          </div>
-
-          {data.defeat && advice && onAdvice && (
-            <div
-              data-bottleneck={advice.kind}
-              style={{
-                display: 'grid',
-                gap: 'var(--wd-space-8)',
-                padding: 'var(--wd-space-12)',
-                border: 'var(--wd-border) solid var(--wd-line-soft)',
-                borderRadius: 'var(--wd-radius-small)',
-                background: 'var(--wd-silk)',
-              }}
-            >
-              {!data.defeat.reading && <p className="wd-t2">{advice.causeAction}</p>}
-              {useGameStore.getState().unlockedSystems.includes('gear') && (
-                <InvestmentReading floor={data.defeat.floor} />
-              )}
-              <Action
-                tone="battle"
-                size="compact"
-                verb={advice.system === 'combat' ? '回塔前查看' : advice.headline}
-                onIntent={() => onAdvice(advice)}
-              />
-            </div>
-          )}
-        </RiteStamp>
+            {details && <div className="wd-battle-ledger">
+              {record && <p>{record.ticks} 刻 · 敌余气血 {record.enemyHp.toLocaleString('zh-CN', {maximumFractionDigits: 10})}</p>}
+              <p>{toGrandStageRef(data.startStage).label} 起 · {idleChange(idleStart, idleEnd)}</p>
+              <div className="wd-stat-grid wd-num">
+                <div className="wd-stat-cell">连破 {clears} 关</div>
+                <div className="wd-stat-cell">总获灵石 {total}</div>
+                <div className="wd-stat-cell">其中劫池 {poolPayout}{defeat && '（未锁折半）'}</div>
+                <div className="wd-stat-cell">乱入斩 {intrusionsSlain} 尊 · 匣 ×{boxesEarned}</div>
+              </div>
+              <p>过关所得 {data.stonesGained} 灵石。劫池已计入合计。</p>
+            </div>}
+          </RiteStamp>
+        </div>
       </div>
     </div>
   );
+}
+
+export function idleChange(before: number, after: number) {
+  if (before === 0 && after > 0) return `开始每分获得 ${formatNumber(after)} 灵石`;
+  return before === after ? `每分 ${formatNumber(after)} 灵石` :
+    `每分灵石 ${formatNumber(before)} → ${formatNumber(after)}`;
 }

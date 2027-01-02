@@ -35,6 +35,7 @@ export interface SkyHudEssence {
 
 export interface SkyHudGap {
   label: string;
+  material?: string;
   ariaLabel: string;
   onInspect: (event: MouseEvent<HTMLButtonElement>) => void;
   testId?: string;
@@ -111,7 +112,7 @@ export function SkyHud({
               <span>{realm.realmLabel}</span>
             </span>
             <span className="wd-hud-chip-sub">
-              {realm.qiCurrent}/{realm.qiTarget}
+              <span className="wd-hud-amount">{realm.qiCurrent}</span><span className="wd-hud-target">/{realm.qiTarget}</span>
             </span>
             <span className="wd-hud-qi-track" data-v15-motion="qi" aria-hidden="true">
               <span className="wd-hud-qi-fill" style={{ width: `${clampedPct}%` }} />
@@ -128,7 +129,7 @@ export function SkyHud({
           >
             <span className="wd-hud-chip-main">
               {stones.icon}
-              <span>灵石 {stones.amount}</span>
+              <span><span className="wd-hud-unit">灵石 </span>{stones.amount}</span>
             </span>
             {stones.heldLabel && <span className="wd-hud-chip-sub">{stones.heldLabel}</span>}
           </button>
@@ -144,7 +145,7 @@ export function SkyHud({
             >
               <span className="wd-hud-chip-main">
                 {equippedEssence.icon}
-                <span>器魄 {equippedEssence.amount}</span>
+                <span><span className="wd-hud-unit">器魄 </span>{equippedEssence.amount}</span>
               </span>
               <span className="wd-hud-chip-sub">{equippedEssence.subLabel}</span>
             </button>
@@ -159,7 +160,7 @@ export function SkyHud({
               aria-label={gap.ariaLabel}
               onClick={gap.onInspect}
             >
-              <span className="wd-hud-chip-main">{gap.label}</span>
+              <span className="wd-hud-chip-main">{gap.material ? `缺${gap.material}` : gap.label}</span>
             </button>
           )}
         </div>

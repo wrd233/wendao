@@ -110,6 +110,7 @@ export function CloudSeat({
   hold,
   buttonRef,
   breath,
+  progressLabel = '破境',
   v16 = false,
   ready = false,
 }: {
@@ -120,6 +121,7 @@ export function CloudSeat({
   onMeditate: () => void;
   buttonRef: Ref<HTMLButtonElement>;
   breath: number;
+  progressLabel?: string;
   v16?: boolean;
   ready?: boolean;
 }) {
@@ -131,20 +133,23 @@ export function CloudSeat({
   const circumference = 2 * Math.PI * 106;
   const dashOffset = circumference * (1 - visualFill);
 
-  return (
+  const hit = (children?: React.ReactNode) => (
     <button
       type="button"
-      className={v16 ? 'wd-seat-v16' : 'cloud-seat'}
+      className={v16 ? 'wd-inhale' : 'cloud-seat'}
       ref={buttonRef}
       data-guide="dantian"
-      aria-label={`打坐吐纳，增加 ${formatNumber(gain)} 灵气，气海 ${percent}%`}
+      aria-label={`打坐吐纳，增加 ${formatNumber(gain)} 灵气，${v16 ? progressLabel : '气海'} ${percent}%`}
       onPointerDown={hold.start}
       onClick={(event) => {
         if (!hold.consumeClick(event.detail)) onMeditate();
       }}
-    >
+    >{children}</button>
+  );
+  const figure = (
+    <>
       {v16 && (
-        <svg className="wd-dantian-ring" viewBox="0 0 228 228" aria-hidden="true">
+        <svg key={breath} className="wd-dantian-ring" viewBox="0 0 228 228" aria-hidden="true">
           <circle className="wd-dantian-ring-track" cx="114" cy="114" r="106" />
           <circle
             className="wd-dantian-ring-fill"
@@ -198,13 +203,14 @@ export function CloudSeat({
           </svg>
         )}
       </div>
-      {v16 ? (
-        <span className="wd-seat-v16-badge wd-num">气海 {percent}%</span>
-      ) : (
-        <span>
-          打坐吐纳 <b>{percent}%</b>
-        </span>
-      )}
-    </button>
+    </>
+  );
+  if (!v16) return hit(<>{figure}<span>打坐吐纳 <b>{percent}%</b></span></>);
+  return (
+    <div className="wd-seat-v16">
+      {figure}
+      {hit()}
+      <span className="wd-seat-v16-badge wd-num">{progressLabel} {percent}%</span>
+    </div>
   );
 }

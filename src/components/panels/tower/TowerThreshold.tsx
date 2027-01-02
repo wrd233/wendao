@@ -2,6 +2,7 @@ import { PracticeEntry } from './PracticeEntry';
 import { TowerBadge } from '../../visuals/Badges';
 import { lazy, useState, Suspense } from 'react';
 import { ChevronRight, Compass, Feather, Gem, Hand, Mountain, ScrollText, Sparkles, Stamp, Swords, Wind } from 'lucide-react';
+import { grandEcologyFor } from '../../../data/towerEcology';
 import { MOUNTAIN_ART_PATHS } from '../../../data/fiveDomainsContract';
 import { ABYSS_START } from '../../../data/abyss';
 import { GRAND_DOMAINS, grandIdleStonesPerMin } from '../../../data/grandTower';
@@ -258,7 +259,7 @@ export function TowerThreshold(props: ThresholdProps) {
             ? '首领'
             : '常规';
   const domainLabel = grandDomain ? grandDomain.name : grandRef?.abyss ? `深渊第 ${grandRef.domain - 12} 域` : region.domain;
-  const foeName = grandRef?.isDomainBoss && grandDomain ? grandDomain.bossName : region.enemy;
+  const foeName = grandRef ? grandEcologyFor(grandRef).title : region.enemy;
   const isBossStage = grandRef ? (grandRef.isMiniBoss || grandRef.isHardWall || grandRef.isDomainBoss) : region.boss;
   const stageText = grandRef ? grandRef.label : String(floor);
 
@@ -304,7 +305,7 @@ export function TowerThreshold(props: ThresholdProps) {
       return (
         <OneLine
           kind={kind}
-          value={`敌境 ${suppression.enemyRealmLabel} · ${suppression.badgeText}`}
+          value={suppression.majorGap >= 1 ? `敌 · ${suppression.enemyRealmLabel}` : suppression.badgeText}
           reason={rushView && rushView.remaining > 0 ? `蓄势余 ${rushView.remaining} 关` : undefined}
           dataAttrs={{ 'data-v12': 'realm-suppression', 'data-suppression-kind': suppression.kind }}
           action={
@@ -352,7 +353,7 @@ export function TowerThreshold(props: ThresholdProps) {
       <TowerMorningSky domain={grandRef ? Math.min(12, grandRef.domain) : region.domainId} />
 
       {/* Desktop Left Rail (256px): Routes & Atlas shortcuts */}
-      <aside className="wd-scroll-left" aria-label="演武目录">
+      <aside data-local-scroll="" className="wd-scroll-left" aria-label="演武目录">
         {!first && <TowerWays current={route} onChoose={onRoute} />}
         <div className="wd-rail-card">
           <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>塔中卷录</span>
@@ -411,10 +412,9 @@ export function TowerThreshold(props: ThresholdProps) {
                 <button
                   type="button"
                   className="wd-tower-gate-plaque"
-                  disabled={first}
                   data-tower="floor"
-                  aria-label={`${domainLabel}，第 ${stageText} 关，对手 ${foeName}${first ? '' : '，点开塔图'}`}
-                  onClick={() => openSheet('combat:atlas')}
+                  aria-label={`${domainLabel}，第 ${stageText} 关，对手 ${foeName}${first ? '，入塔' : '，点开塔图'}`}
+                  onClick={() => first ? start(floor) : openSheet('combat:atlas')}
                 >
                   <span className="wd-tower-domain-row">
                     <TowerBadge floor={floor} size={20} />
@@ -426,11 +426,7 @@ export function TowerThreshold(props: ThresholdProps) {
                   <strong className="wd-tower-floor-num wd-num">{stageText}</strong>
                   <span className="wd-tower-foe-row">
                     <span>{foeName}</span>
-                    {grandScale && best > 0 && (
-                      <span className="wd-t1 wd-num" data-v9="idle-rate" style={{ color: 'var(--wd-jade)' }}>
-                        · {formatNumber(idleRate)} 石/分
-                      </span>
-                    )}
+
                   </span>
                 </button>
 
@@ -445,7 +441,7 @@ export function TowerThreshold(props: ThresholdProps) {
                         aria-label={`${cofferView?.name ?? '聚宝盆'}，每分产 ${formatNumber(idleRate)} 灵石`}
                       >
                         <img src={MOUNTAIN_ART_PATHS.cofferVessel} alt="" aria-hidden="true" draggable={false} />
-                        <span className="wd-t1 wd-num" style={{ fontWeight: 700 }}>{formatNumber(idleRate)}/分</span>
+                        <span className="wd-t1 wd-num" data-v9="idle-rate">{formatNumber(idleRate)}/分</span>
                         {(pendingBoxes > 0 || cofferHasStarter) && (
                           <span className="wd-signal-pip" data-signal="gold" aria-hidden="true" />
                         )}
@@ -507,7 +503,7 @@ export function TowerThreshold(props: ThresholdProps) {
                   <Action
                     tone="secondary"
                     size="compact"
-                    verb="仍连闯"
+                    verb="仍连闯" price={dose ? `耗丹 ${dose} 枚` : undefined}
                     dataAttrs={{ 'data-tutorial': 'challenge', 'data-guide': 'tower-enter' }}
                     onIntent={() => start(floor)}
                   />
@@ -528,7 +524,7 @@ export function TowerThreshold(props: ThresholdProps) {
       </div>
 
       {/* Desktop Right Desk (320-384px): Live build & tower ledger */}
-      <aside className="wd-scroll-right" aria-label="塔前配置玉简">
+      <aside data-local-scroll="" className="wd-scroll-right" aria-label="塔前配置玉简">
         <JadeLedger
           mode="inline"
           subject="当前战阵"

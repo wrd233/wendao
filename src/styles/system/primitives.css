@@ -147,43 +147,46 @@
   display: none;
 }
 
-@media (max-width: 479px) {
+@media (max-width: 719px) {
   :where([data-ui="v16"]) .wd-sky-hud {
-    padding: 6px var(--wd-space-8);
-    gap: var(--wd-space-4);
+    padding: 4px 6px;
   }
-
-  :where([data-ui="v16"]) .wd-hud-chip {
-    padding: var(--wd-space-4) 5px;
-    min-inline-size: var(--wd-target-min);
+  :where([data-ui="v16"]) .wd-sky-hud-resources {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(44px, 1fr);
+    grid-template-columns: minmax(56px, 1.34fr) minmax(62px, 1.28fr);
   }
-
-  :where([data-ui="v16"]) .wd-hud-chip[data-kind="realm"] {
-    flex: 1 1 78px;
-    min-inline-size: 74px;
+  :where([data-ui="v16"]) .wd-sky-hud .wd-hud-chip {
+    min-inline-size: 0;
+    block-size: 46px;
+    padding: 2px;
+    align-items: center;
+    box-shadow: none;
+    background: rgb(255 249 231 / 74%);
   }
-
-  :where([data-ui="v16"]) .wd-hud-chip[data-kind="stones"] {
-    flex: 0 1 auto;
-    min-inline-size: 56px;
-    max-inline-size: 102px;
-  }
-
-  :where([data-ui="v16"]) .wd-hud-chip[data-kind="essence"] {
-    flex: 0 1 auto;
-    min-inline-size: 48px;
-    max-inline-size: 80px;
-  }
-
-  :where([data-ui="v16"]) .wd-hud-chip-main {
-    font-size: 11.5px;
-    gap: 2px;
-  }
-
+  :where([data-ui="v16"]) .wd-hud-chip-main,
   :where([data-ui="v16"]) .wd-hud-chip-sub {
-    font-size: 10.5px;
-    letter-spacing: -0.02em;
+    font-size: 12px;
+    line-height: 16px;
+    gap: 2px;
+    letter-spacing: -.035em;
   }
+  :where([data-ui="v16"]) .wd-hud-chip[data-kind="realm"] .wd-hud-chip-main > :first-child,
+  :where([data-ui="v16"]) .wd-hud-target,
+  :where([data-ui="v16"]) .wd-hud-unit { display: none; }
+  :where([data-ui="v16"]) .wd-hud-chip[data-kind="gap"] .wd-hud-chip-main {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  :where([data-ui="v16"]) .wd-hud-chip[data-kind="stones"] .wd-hud-chip-main { font-size: 11px; }
+}
+@media (max-width: 359px) {
+  :where([data-ui="v16"]) .wd-sky-hud { padding-inline: 3px; }
+  :where([data-ui="v16"]) .wd-sky-hud,
+  :where([data-ui="v16"]) .wd-sky-hud-group { gap: 2px; }
+  :where([data-ui="v16"]) .wd-hud-chip-sub { font-size: 11px; }
 }
 
 /* R01 compact Armory header rhythm: Mobile total <= 112px (52+48=100px), Desktop <= 96px (48+46=94px) */
@@ -306,7 +309,8 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-block-size: var(--wd-target-main);
+  min-block-size: var(--wd-target-min);
+  block-size: calc(var(--wd-dock-h) - 4px);
   inline-size: 80px;
   padding: var(--wd-space-4) var(--wd-space-8);
   border: var(--wd-border) solid transparent;
@@ -329,7 +333,6 @@
   border-color: var(--wd-jade);
   color: var(--wd-jade);
   box-shadow: var(--wd-shadow);
-  transform: translateY(-2px);
 }
 
 :where([data-ui="v16"]) .wd-dock-item[data-locked="true"] {
@@ -389,13 +392,21 @@
   line-height: 1;
   color: var(--wd-quiet);
 }
+:where([data-ui="v16"]) .wd-dock-item:has(.wd-dock-sub) {
+  gap: 0;
+  padding-block: 1px;
+}
+@media (max-height: 771px) {
+  :where([data-ui="v16"]) .wd-dock-sub { display: none; }
+}
 
 /* ==========================================================================
    P03 · SceneSeal (Floating top-left 44px title seal + route drawer trigger)
    ========================================================================== */
 :where([data-ui="v16"]) .wd-scene-seal-bar {
-  position: relative;
-  z-index: var(--wd-z-float);
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: calc(var(--wd-z-float) + 1);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -508,6 +519,7 @@
   justify-content: space-between;
   gap: var(--wd-space-8);
   max-inline-size: min(100%, 420px);
+  min-inline-size: 0;
   min-block-size: 32px;
   padding: var(--wd-space-4) var(--wd-space-12);
   border: var(--wd-border) solid rgba(24, 54, 57, 0.16);
@@ -566,7 +578,12 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: var(--wd-space-4);
+  gap: var(--wd-space-8);
+}
+:where([data-ui="v16"]) .wd-oneline:has(.wd-oneline-action) {
+  padding: 0 0 0 8px;
+  gap: 6px;
+  font-size: var(--wd-t1);
 }
 
 /* ==========================================================================
@@ -1405,6 +1422,10 @@
   background: var(--wd-paper-veil);
   color: var(--wd-ink);
   box-shadow: var(--wd-shadow);
+  pointer-events: none;
+}
+
+:where([data-ui="v16"]) .wd-voice-actions {
   pointer-events: auto;
 }
 
@@ -1544,4 +1565,161 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* P06 wide-open ritual. Keep native modal ownership and keyboard return. */
+:where([data-ui="v16"]).wd-scroll[data-panoramic="true"] {
+  inset: 0;
+  margin: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: 100dvh;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--wd-panorama, var(--wd-paper));
+  animation: none;
+}
+:where([data-ui="v16"]).wd-scroll[data-panoramic] .wd-scroll-shell { height: 100%; }
+:where([data-ui="v16"]).wd-scroll[data-panoramic] .wd-scroll-body { padding: 0; }
+:where([data-ui="v16"]).wd-scroll[data-panoramic] :is(.wd-scroll-head,.wd-scroll-foot) {
+  border: none;
+  background: transparent;
+}
+:where([data-ui="v16"]).wd-scroll[data-panoramic] .wd-scroll-head {
+  padding: calc(var(--wd-safe-top) + 18px) 22px 8px;
+  text-shadow: 0 1px 6px #fff9df;
+}
+:where([data-ui="v16"]).wd-scroll[data-panoramic] .wd-scroll-foot {
+  padding-inline: 10px;
+  padding-block: 16px calc(24px + var(--wd-safe-bottom));
+}
+:where([data-ui="v16"]).wd-scroll[data-panoramic] .wd-scroll-title { font-size: 30px; }
+:where([data-ui="v16"]).wd-scroll[data-panoramic] .wd-scroll-eyebrow {
+  color: var(--wd-ink);
+  font-size: 17px;
+}
+:where([data-ui="v16"]) .wd-rite-stamp[data-inline],
+:where([data-ui="v16"]) .wd-loot-tray[data-inline] {
+  min-block-size: 0;
+  display: grid;
+  gap: 4px;
+  color: inherit;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+:where([data-ui="v16"]) .wd-rite-stamp[data-inline] .wd-rite-head { justify-content: center; }
+:where([data-ui="v16"]) .wd-rite-stamp[data-inline] .wd-rite-title { font-size: 17px; }
+:where([data-ui="v16"]) .wd-loot-tray[data-inline] .wd-loot-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+}
+:where([data-ui="v16"]) .wd-loot-tray[data-inline] .wd-loot-chip {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  padding: 0;
+  min-height: 0;
+  border: none;
+  background: none;
+}
+:where([data-ui="v16"]) .wd-loot-tray[data-inline] .wd-loot-chip strong { font-size: 17px; }
+
+:where([data-ui="v16"]) .wd-meet-words .wd-rite-stamp[data-inline] {
+  animation: none;
+}
+:where([data-ui="v16"]) .wd-meet-words .wd-rite-title {
+  color: var(--night-text);
+  font: bold clamp(30px, 6vw, 58px)/1.36 var(--wd-face-title);
+  letter-spacing: .12em;
+}
+:where([data-ui="v16"]) .wd-meet-words .wd-rite-evidence {
+  color: var(--night-text);
+  font: 18px/1.6 var(--wd-face-title);
+}
+:where([data-ui="v16"]) .wd-meet-words .wd-rite-seal {
+  color: #ffdea0;
+  background: #662b22b3;
+  border-color: #f1c485;
+  width: 36px;
+  height: 40px;
+}
+:where([data-ui="v16"]) .wd-call-summary .wd-loot-grid {
+  display: grid;
+  padding-block: 8px;
+  gap: 0;
+}
+:where([data-ui="v16"]) .wd-call-summary .wd-loot-chip {
+  text-align: left;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--wd-line-soft);
+  padding: 5px 2px;
+}
+:where([data-ui="v16"]) .wd-call-summary .wd-loot-chip strong { font-size: 14px; }
+:where([data-ui="v16"]) .wd-zen-status-slot .wd-oneline-text { white-space: normal; overflow-wrap: anywhere; }
+.wd-zen-status-slot .wd-oneline { padding-inline: 8px; gap: 4px; }
+.wd-zen-shortcuts .wd-action { padding-inline: 8px; }
+@media (max-width: 364px) {
+  .wd-zen-shortcuts .wd-action svg, .wd-cult-action-band .wd-action svg { display: none; }
+  .wd-cultivation-scene .wd-cult-action-band { grid-template-columns: 60px minmax(0,1fr) 82px; gap: 4px; }
+  .wd-cult-action-band .wd-action { padding-inline: 4px; }
+  .wd-zen-status-slot .wd-oneline { font-size: 12px; line-height: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wd-zen-core .wd-dantian-ring { display: none; }
+}
+
+:where([data-ui="v16"]) .wd-weapon-reading .wd-oneline-text { white-space: normal; overflow-wrap: anywhere; }
+:where([data-ui="v16"]) .wd-sword-compare-stage .wd-control { width: min(100%, 316px); }
+:where([data-ui="v16"]) .wd-sword-compare-stage .wd-toggle { min-height: 48px; }
+@media (max-width: 370px) {
+  :where([data-ui="v16"]) :is(.wd-sword-shelf, .wd-armory-action-band) .wd-action { padding-inline: 6px; }
+  :where([data-ui="v16"]) .wd-armory-action-band .wd-action svg { display: none; }
+  :where([data-ui="v16"]) .wd-sword-shelf .wd-action { font-size: 12px; }
+  :where([data-ui="v16"]) .wd-weapon-reading .wd-oneline { font-size: 12px; line-height: 15px; }
+}
+
+
+/* The receipt hosts are siblings of the active shell. Keep their short-lived
+   feedback away from P03 and the input area, including at narrow widths. */
+.wd-shell ~ [data-ui="v15"] .mg-power-banner {
+  top: 56%;
+  max-width: calc(100vw - 24px);
+  pointer-events: none;
+}
+.wd-shell ~ [data-ui="v15"] .quest-receipt { top: 23%; }
+.wd-shell:has(.wd-meridian-stage) ~ [data-ui="v15"] .quest-receipt { top: 21%; }
+.wd-shell:has(.wd-meridian-stage) ~ [data-ui="v15"] .mg-power-banner { top: 69%; }
+@media (max-height: 680px) {
+  .wd-shell:has(.wd-meridian-stage) ~ [data-ui="v15"] .quest-receipt { top: 4px; }
+  .wd-shell:has(.wd-meridian-stage) ~ [data-ui="v15"] .mg-power-banner { top: 22%; }
+}
+:where([data-ui="v16"]) .wd-cult-action-band .wd-action[data-size="compact"] { padding-inline: 4px; }
+:where([data-ui="v16"]) .wd-cult-action-band .wd-action-meta { white-space: nowrap; }
+:where([data-ui="v16"]) .wd-cult-action-band .wd-action[data-size="compact"] .wd-action-meta { font-size: 11px; }
+:where([data-ui="v16"]) .wd-altar .wd-star-options .wd-action[aria-pressed="true"] {
+  color: #213531; background: #f6d68d; border-color: #ecd09b;
+}
+:where([data-ui="v16"]) .wd-meet-words .wd-rite-stamp[data-inline] .wd-rite-title {
+  font-size: clamp(22px,4vw,40px); line-height: 1.32; letter-spacing: .1em;
+}
+:where([data-ui="v16"]) .wd-meet-words q { display: inline-block; text-wrap: balance; }
+:where([data-ui="v16"]) .wd-first-bond .wd-action { min-height: 44px; }
+:where([data-ui="v16"]).wd-whisper-dock .wd-voice-strip { min-block-size: 58px; gap: 6px; }
+:where([data-ui="v16"]).wd-whisper-dock .wd-voice-portrait { inline-size: 46px; block-size: 60px; }
+:where([data-ui="v16"]).wd-whisper-dock .wd-voice-bubble {
+  padding: 4px 8px; min-height: 60px; justify-content: center; gap: 0;
+}
+:where([data-ui="v16"]).wd-whisper-dock .wd-voice-speaker { font-size: 13px; line-height: 16px; }
+:where([data-ui="v16"]).wd-whisper-dock .wd-voice-line { font-size: 14px; line-height: 18px; }
+@media (max-height: 680px) {
+  :where([data-ui="v16"]) .wd-meet-words .wd-rite-stamp[data-inline] .wd-rite-title { font-size: 18px; }
+  :where([data-ui="v16"]) .wd-meet-words .wd-rite-evidence { font-size: 15px; line-height: 21px; }
 }

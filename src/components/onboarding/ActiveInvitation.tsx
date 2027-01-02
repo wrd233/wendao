@@ -75,10 +75,14 @@ export function ActiveInvitation({ blocked }: { blocked: boolean }) {
     let live = true;
     let busy = false;
     let timer = 0;
+    // Presentation waits for quiet. The invitation clock still observes every real input.
+    let quietAfter = 0;
     const held = new Set<string>();
     const free = () =>
       live &&
       !occupied.current &&
+      performance.now() >= quietAfter &&
+      !document.querySelector('[data-v16-whisper], [data-practice-active="true"]') &&
       !held.size &&
       !isBattleActive() &&
       !document.querySelector('dialog[open], [role="dialog"]:not([hidden])') &&
@@ -103,7 +107,8 @@ export function ActiveInvitation({ blocked }: { blocked: boolean }) {
         store.getState().observeInvitation(true, true);
       }
       window.clearTimeout(timer);
-      timer = window.setTimeout(sample, 550);
+      quietAfter = performance.now() + 3600;
+      timer = window.setTimeout(sample, 3650);
     }
 
     function reset() {

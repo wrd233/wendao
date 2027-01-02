@@ -33,7 +33,7 @@
   }
 
   :where([data-ui="v16"][data-scene="armory"]) > .wd-scene-seal-bar {
-    position: relative;
+    position: absolute;
     z-index: var(--wd-z-float);
     flex: none;
     padding-top: 4px;
@@ -66,6 +66,7 @@
 
   /* Legacy sub-hall host (Forge / Refining / Annals / Star Chart) inside V16 Armory */
   :where([data-ui="v16"][data-scene="armory"]) .wd-armory-legacy-host {
+    margin-top: 52px;
     flex: 1 1 auto;
     min-width: 0;
     min-height: 0;
@@ -152,229 +153,112 @@
   }
 
   /* === Sword Hall Stage (藏剑阁常态 & 同槽对比态) === */
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-core {
+  :where([data-ui="v16"]) .wd-sword-stage :is(.wd-scroll-left,.wd-scroll-right) { padding-top: 54px; }
+  :where([data-ui="v16"]) .wd-sword-core {
     position: relative;
-    flex: 1 1 auto;
     min-width: 0;
     min-height: 0;
+    margin-top: 52px;
     display: flex;
     flex-direction: column;
-    gap: var(--wd-space-8);
-    padding: var(--wd-space-8) var(--wd-gutter) var(--wd-space-4);
+    padding: 0 var(--wd-gutter) 6px;
     overflow-y: auto;
+    gap: 8px;
+    background: radial-gradient(ellipse at 50% 51%, #fff9e280, transparent 68%);
   }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-display {
+  :where([data-ui="v16"]) :is(.wd-sword-display,.wd-sword-compare-stage) {
     flex: 1 0 auto;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-compare-stage {
-    flex: 0 0 auto;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-top-strip {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--wd-space-8);
-    flex-wrap: wrap;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-slot-pills {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--wd-space-4);
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    max-inline-size: 100%;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-slot-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--wd-space-4);
-    min-block-size: 36px;
-    padding: 4px var(--wd-space-8);
-    border: var(--wd-border) solid var(--wd-line-soft);
-    border-radius: var(--wd-radius-small);
-    background: var(--wd-paper-veil);
-    color: var(--wd-ink);
-    font-size: var(--wd-t1);
-    font-weight: var(--wd-weight-strong);
-    white-space: nowrap;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-slot-pill[aria-pressed="true"] {
-    border-color: var(--wd-jade);
-    background: var(--wd-silk);
-    color: var(--wd-jade);
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-slot-pill:disabled {
-    opacity: 0.52;
-    cursor: not-allowed;
-  }
-
-  /* Normal Hero Weapon Display */
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-display {
-    position: relative;
-    display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
-    gap: var(--wd-space-8);
-    min-block-size: 204px;
-    padding: var(--wd-space-8) var(--wd-space-12);
-    border-radius: var(--wd-radius-sheet);
-    border: var(--wd-border) solid rgba(24, 54, 57, 0.12);
-    background:
-      radial-gradient(circle at 50% 42%, rgba(255, 248, 230, 0.88) 0%, rgba(246, 237, 215, 0.42) 64%, transparent 100%);
+    gap: 12px;
   }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-pedestal {
+  :where([data-ui="v16"]) .wd-sword-pedestal {
+    flex: 1 0 auto;
     position: relative;
     display: grid;
     place-items: center;
-    inline-size: min(220px, 56vw);
-    block-size: min(176px, 24dvh);
-    border-radius: var(--wd-radius-sheet);
-    background: transparent;
+    width: 100%;
+    background: radial-gradient(ellipse 38% 4% at 50% 94%, #1d423c45, transparent);
   }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-pedestal-tilt {
-    transform: rotate(-8deg);
-    transition: transform var(--wd-m-release) var(--wd-ease-out);
+  :where([data-ui="v16"]) .wd-sword-pedestal-tilt {
     display: grid;
     place-items: center;
+    transform: rotate(-10deg);
   }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-pedestal-tilt img,
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-pedestal-tilt svg {
-    max-inline-size: 156px;
-    max-block-size: 156px;
+  :where([data-ui="v16"]) .wd-sword-pedestal-tilt > :is(img, svg) {
+    width: min(78vw, 34dvh, 288px);
+    height: min(78vw, 34dvh, 288px);
     object-fit: contain;
-    filter: drop-shadow(0 10px 18px rgba(23, 52, 56, 0.22));
+    filter: drop-shadow(6px 12px 11px #17343862);
   }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-level-seal {
-    position: absolute;
-    right: 6px;
-    bottom: 6px;
-    padding: 2px var(--wd-space-8);
-    border-radius: var(--wd-radius-round);
-    border: var(--wd-border) solid var(--wd-jade);
-    background: var(--wd-silk);
-    color: var(--wd-jade);
-    font-size: var(--wd-t2);
-    font-weight: var(--wd-weight-strong);
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-title-row {
+  :where([data-ui="v16"]) .wd-sword-title-row {
     display: flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: var(--wd-space-8);
-    flex-wrap: wrap;
-    text-align: center;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    border-bottom: 1px solid #976d3e88;
   }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-name {
+  :where([data-ui="v16"]) .wd-sword-name {
     font-family: var(--wd-face-title);
     font-size: var(--wd-t4);
-    font-weight: var(--wd-weight-strong);
-    line-height: var(--wd-lh4);
+    font-weight: 800;
     color: var(--wd-ink);
   }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-grade {
-    padding: 1px var(--wd-space-8);
-    border-radius: var(--wd-radius-round);
-    background: rgba(24, 54, 57, 0.08);
-    color: var(--wd-ochre);
-    font-size: var(--wd-t1);
-    font-weight: var(--wd-weight-strong);
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-stars {
-    color: var(--wd-ochre);
-    font-size: var(--wd-t2);
-    letter-spacing: 0.08em;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-meta-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--wd-space-8);
-    flex-wrap: wrap;
-    font-size: var(--wd-t2);
-    color: var(--wd-quiet);
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-progress {
-    inline-size: min(260px, 100%);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-progress-track {
-    block-size: 6px;
-    border-radius: var(--wd-radius-round);
-    background: rgba(24, 54, 57, 0.14);
-    overflow: hidden;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-progress-fill {
-    display: block;
-    block-size: 100%;
-    border-radius: var(--wd-radius-round);
-    background: linear-gradient(90deg, var(--wd-jade) 0%, var(--wd-gold) 100%);
-    transition: width var(--wd-m-count) var(--wd-ease-out);
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-flash {
-    padding: 2px var(--wd-space-12);
-    border-radius: var(--wd-radius-round);
+  :where([data-ui="v16"]) .wd-sword-flash {
+    position: absolute;
+    top: 3%;
+    pointer-events: none;
+    padding: 5px 12px;
     background: var(--wd-plinth-veil);
     color: var(--wd-gold);
     font-size: var(--wd-t2);
-    font-weight: var(--wd-weight-strong);
+    border-radius: 8px;
   }
-
-  /* Same-Slot Candidate Comparison (Left Current vs Right Candidate) */
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-compare-stage {
-    display: flex;
-    flex-direction: column;
-    gap: var(--wd-space-8);
-    padding: var(--wd-space-12);
-    border-radius: var(--wd-radius-sheet);
-    border: var(--wd-border) solid rgba(24, 54, 57, 0.18);
-    background: var(--wd-paper-veil);
-    box-shadow: var(--wd-shadow);
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-compare-pair {
+  :where([data-ui="v16"]) .wd-sword-compare-pair {
+    align-self: stretch;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--wd-space-8);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-compare-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--wd-space-4);
-    padding: var(--wd-space-8);
-    border-radius: var(--wd-radius-small);
-    border: var(--wd-border) solid var(--wd-line-soft);
-    background: var(--wd-silk);
+  :where([data-ui="v16"]) .wd-sword-compare-card {
+    display: grid;
+    justify-items: center;
     text-align: center;
+    gap: 8px;
+    font-size: clamp(13px,3.6vw,19px);
+    font-family: var(--wd-face-title);
   }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-sword-compare-card[data-side="candidate"] {
-    border-color: var(--wd-jade);
-    background: rgba(21, 97, 84, 0.06);
+  :where([data-ui="v16"]) .wd-sword-compare-card > :is(svg,img) {
+    width: 100%;
+    height: min(28dvh, 226px);
+    object-fit: contain;
+    filter: drop-shadow(5px 10px 15px #1939364d);
+  }
+  :where([data-ui="v16"]) .wd-sword-compare-card[data-side="candidate"] { color: var(--wd-jade); }
+  :where([data-ui="v16"]) .wd-compare-first {
+    display: grid;
+    padding: 8px 12px;
+    background: var(--wd-paper-veil);
+    border-radius: 8px;
+    color: var(--wd-loss);
+    font-size: 14px;
+    line-height: 22px;
+  }
+  :where([data-ui="v16"]) .wd-compare-first span:first-child { color: var(--wd-jade); }
+  :where([data-ui="v16"]) .wd-weapon-reading { text-align: center; }
+  :where([data-ui="v16"]) .wd-weapon-notes { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 12px; }
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-ui="v16"]) .wd-sword-pedestal-tilt { animation: wd-sword-take .46s ease-out; }
+    :where([data-ui="v16"]) .wd-sword-compare-card[data-side="candidate"] { animation: wd-sword-choose .36s ease-out; }
+  }
+  @keyframes wd-sword-take { from { opacity: .1; transform: translateX(35%) rotate(7deg); } }
+  @keyframes wd-sword-choose { from { opacity: .15; transform: translateY(22%); } }
+  @media (max-height: 660px) {
+    :where([data-ui="v16"]) .wd-sword-pedestal-tilt > :is(img,svg) { height: 132px; }
+    :where([data-ui="v16"]) .wd-sword-compare-card > :is(img,svg) { height: 102px; }
+    :where([data-ui="v16"]) :is(.wd-sword-display,.wd-sword-compare-stage) { gap: 4px; }
   }
 
   :where([data-ui="v16"][data-scene="armory"]) .wd-sword-diff-grid {
@@ -409,11 +293,10 @@
   :where([data-ui="v16"][data-scene="armory"]) .wd-sword-shelf {
     flex: 0 0 auto;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
-    gap: var(--wd-space-8);
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    gap: 6px;
+    flex-wrap: wrap;
     padding-block: 2px;
   }
 
@@ -496,136 +379,6 @@
     background: var(--wd-loss);
   }
 
-  /* === Star Palace · StarCallAltar (请星台单人观星舞台) === */
-  :where([data-ui="v16"][data-scene="armory"]) .wd-star-backdrop {
-    position: absolute;
-    inset: calc(-1 * var(--wd-hud-h)) 0 calc(-1 * var(--wd-dock-h));
-    z-index: var(--wd-z-view);
-    pointer-events: none;
-    overflow: hidden;
-    background:
-      radial-gradient(ellipse at 50% 18%, rgba(234, 193, 109, 0.34), transparent 56%),
-      linear-gradient(180deg, var(--wd-sky) 0%, var(--wd-moon) 48%, var(--wd-grotto) 100%);
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-star-backdrop-art {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    opacity: 0.3;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-star-backdrop-veil {
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(180deg, rgba(216, 236, 233, 0.64) 0%, rgba(40, 75, 83, 0.16) 44%, rgba(246, 237, 215, 0.84) 100%);
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-star-core {
-    position: relative;
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: 0;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
-    gap: var(--wd-space-8);
-    padding: var(--wd-space-8) var(--wd-gutter) var(--wd-space-4);
-    overflow-y: auto;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-star-edge-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--wd-space-8);
-    flex-wrap: wrap;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-star-pool-pills {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--wd-space-4);
-    flex-wrap: wrap;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-star-hero-stage {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--wd-space-8);
-    padding: var(--wd-space-8);
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-star-portrait-frame {
-    position: relative;
-    inline-size: min(196px, 50vw);
-    block-size: min(196px, 26dvh);
-    border-radius: var(--wd-radius-sheet);
-    border: 2px solid rgba(234, 193, 109, 0.72);
-    background: var(--wd-plinth);
-    overflow: hidden;
-    box-shadow: var(--wd-shadow-lift);
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-star-portrait-img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    object-position: top center;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-star-portrait-tag {
-    position: absolute;
-    left: var(--wd-space-8);
-    bottom: var(--wd-space-8);
-    padding: 2px var(--wd-space-8);
-    border-radius: var(--wd-radius-round);
-    background: var(--wd-plinth-veil);
-    color: var(--wd-gold);
-    font-size: var(--wd-t1);
-    font-weight: var(--wd-weight-strong);
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-star-hero-caption {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    padding: var(--wd-space-8) var(--wd-space-12);
-    border-radius: var(--wd-radius-small);
-    background: var(--wd-paper-veil);
-    border: var(--wd-border) solid rgba(24, 54, 57, 0.14);
-    text-align: center;
-    max-inline-size: 420px;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-star-featured-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    gap: var(--wd-space-8);
-    overflow-x: auto;
-    max-inline-size: 100%;
-    padding-block: 2px;
-  }
-
-  :where([data-ui="v16"][data-scene="armory"]) .wd-star-gift-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--wd-space-8);
-    padding: var(--wd-space-8) var(--wd-space-12);
-    border-radius: var(--wd-radius-small);
-    border: var(--wd-border) solid var(--wd-ochre);
-    background: rgba(255, 248, 230, 0.94);
-    flex-wrap: wrap;
-  }
-
   /* === FirstBond (双人初缘全高名册) === */
   :where([data-ui="v16"]) .wd-first-bond {
     display: flex;
@@ -668,42 +421,8 @@
     justify-items: center;
   }
 
-  /* === StarCallRevealModal & StarGuardianRoster === */
-  :where([data-ui="v16"]) .wd-reveal-stage {
-    display: flex;
-    flex-direction: column;
-    gap: var(--wd-space-12);
-  }
-
-  :where([data-ui="v16"]) .wd-reveal-hero-banner {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: var(--wd-space-12);
-    padding: var(--wd-space-12);
-    border-radius: var(--wd-radius-small);
-    border: var(--wd-border) solid rgba(234, 193, 109, 0.64);
-    background: var(--wd-silk);
-  }
-
-  :where([data-ui="v16"]) .wd-reveal-grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--wd-space-8);
-    justify-items: center;
-  }
-
-  :where([data-ui="v16"]) .wd-reveal-grid[data-single="true"] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  @media (max-width: 479px) {
-    :where([data-ui="v16"]) .wd-reveal-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
   :where([data-ui="v16"][data-scene="armory"]) .wd-roster-stage {
+    margin-top: 54px;
     flex: 1 1 auto;
     min-width: 0;
     min-height: 0;

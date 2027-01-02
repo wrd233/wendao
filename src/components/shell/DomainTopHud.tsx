@@ -5,6 +5,7 @@ import { Action, JadeControl, JadeLedger, SkyHud } from '../system';
 import { CompassSealIcon, DispatchSlipIcon, QiOrbIcon, SpiritStoneIcon, SwordIcon } from '../visuals/GameIcons';
 import { SoundSeal } from '../../audio/SoundSeal';
 import soundSealStyles from '../../audio/SoundSeal.css?inline';
+import { stageName } from '../system/cultivationReading';
 import { immortalRankName, isGreaterPass, realmStageDisplay } from '../../data/heartDemon';
 import { grandCultivationBarView } from '../../data/grandTower';
 import { getRealmByIndex, IMMORTAL_REALM_INDEX } from '../../data/realms';
@@ -130,7 +131,7 @@ export function DomainTopHud({ state, stats, ready, onToggleSound, lesson, varia
         <SkyHud
           ready={ready}
           realm={{
-            realmLabel: display,
+            realmLabel: stageName(state).split('·')[0],
             qiCurrent: formatNumber(qi.current),
             qiTarget: formatNumber(qi.target),
             progress: qi.progress,
@@ -156,6 +157,7 @@ export function DomainTopHud({ state, stats, ready, onToggleSound, lesson, varia
             testAttrs: { ...core('relicEssence'), 'data-hud-target': 'essence' },
           } : undefined}
           gap={visibleGap ? {
+            material: visibleGap.material,
             label: `缺 ${exact(Math.ceil(visibleGap.need - visibleGap.have))} ${visibleGap.material}`,
             ariaLabel: `${visibleGap.action}，还差 ${exact(visibleGap.need - visibleGap.have)} ${visibleGap.material}`,
             onInspect: open('gap', visibleGap.key),

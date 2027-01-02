@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Gift, Info, Lock, RotateCcw, ScrollText, Sparkles, Swords } from 'lucide-react';
+import { Gift, Lock, RotateCcw, ScrollText, Sparkles, Swords } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import type { RelicSlot } from '../../data/gearSets';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
@@ -13,13 +13,13 @@ import { weaponDamageRatio } from '../../engine/natalCraft/growth/battle';
 import {
   enhanceBonusFor,
   enhanceCapFor,
-  enhanceCumulativeCost,
   enhanceStepDelta,
   isEnhanceMilestone,
   nextEnhanceMilestone,
   trainingPrice24,
 } from '../../engine/natalCraft/growth/training';
-import { body23, projectLifetime, readLifetime } from '../../engine/natalCraft/lifetime/core';
+import { applyLifetime } from '../../engine/natalCraft/lifetime/actions';
+import { body23 } from '../../engine/natalCraft/lifetime/core';
 import { previewRelicEnhanceDelta, previewRelicEquipDelta, previewRelicStarUpDelta } from '../../engine/powerDeltaPreview';
 import { trainWeapon } from '../../engine/progressionEconomy/investment';
 import { getEffectiveCapsWithDao } from '../../engine/realmCapEngine';
@@ -111,6 +111,15 @@ export default function Stage({
   const [flash, shine] = useState('');
   const [pulse, bumpPulse] = useState(0);
   const [inheritEnhance, setInheritEnhance] = useState(true);
+  const [rack, setRack] = useState(false);
+  const [wide, setWide] = useState(() => window.matchMedia?.('(min-width: 1024px)').matches ?? false);
+  const originRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const screen = window.matchMedia?.('(min-width: 1024px)');
+    const layout = () => setWide(!!screen?.matches);
+    screen?.addEventListener?.('change', layout);
+    return () => screen?.removeEventListener?.('change', layout);
+  }, []);
   const [infoOpen, setInfoOpen] = useState(false);
   const [resonanceOpen, setResonanceOpen] = useState(false);
   const [essenceShortPrompt, setEssenceShortPrompt] = useState<{ need: number; have: number } | null>(null);
@@ -226,36 +235,22 @@ export default function Stage({
     ? (enhanceBonusFor(equippedEnhance) + (equippedInSlot.quality ?? 0) * qualityWeight) * 100
     : 0;
   const canTransfer = !worn && owned && !!equippedInSlot && equippedEnhance > level;
-  const transferTo = canTransfer ? Math.min(cap, equippedEnhance) : level;
-  const transferRefund = canTransfer
-    ? Math.max(0, enhanceCumulativeCost(equippedEnhance) + enhanceCumulativeCost(level) - enhanceCumulativeCost(transferTo))
-    : 0;
-  const previewUnwornLevel = canTransfer && inheritEnhance ? transferTo : level;
+  const change = !worn && owned
+    ? applyLifetime(state, { kind: 'equip', id, inheritEnhance: canTransfer && inheritEnhance })
+    : null;
+  const previewState = change?.ok ? { ...state, ...change.patch } : null;
+  const previewUnwornLevel = previewState?.relicLifetime?.items.find(x => x.id === id)?.enhance ?? level;
+  const transferTo = previewUnwornLevel;
+  const transferRefund = previewState ? previewState.spiritStones - state.spiritStones : 0;
   const previewUnwornBoostPct = (enhanceBonusFor(previewUnwornLevel) + (o.quality ?? 0) * qualityWeight) * 100;
 
   const isCompareMode = !worn && owned;
 
   const unwornCompare =
-    isCompareMode && o.nativeSlot === 'weapon'
+    previewState && o.nativeSlot === 'weapon'
       ? (() => {
           const beforeStats = computeDerivedStats(state);
-          const bag = readLifetime(state);
-          const nextBag = {
-            ...bag,
-            slots: { ...bag.slots, weapon: o.id },
-            items: bag.items.map((item) =>
-              item.id === o.id && canTransfer && inheritEnhance ? { ...item, enhance: previewUnwornLevel } : item,
-            ),
-          };
-          const simulated = {
-            ...state,
-            ...projectLifetime(state, nextBag),
-            equippedBySlot: { ...state.equippedBySlot, weapon: o.species },
-            equippedRelics: Array.from(
-              new Set([...state.equippedRelics.filter((r) => r !== equippedInSlot?.species), o.species]),
-            ),
-          };
-          const afterStats = computeDerivedStats(simulated);
+          const afterStats = computeDerivedStats(previewState);
           return {
             beforeDamage: Math.round(beforeStats.swordDamage),
             afterDamage: Math.round(afterStats.swordDamage),
@@ -268,7 +263,7 @@ export default function Stage({
   // Build explicit Gain (实得) and Loss (失去) lists so losses are NEVER hidden behind total combat power
   const compareGains: string[] = [];
   const compareLosses: string[] = [];
-  if (isCompareMode) {
+  if (isCompareMode && previewState) {
     if (unwornCompare) {
       const dmgDiff = unwornCompare.afterDamage - unwornCompare.beforeDamage;
       if (dmgDiff > 0) compareGains.push(`飞剑伤害 +${formatNumber(dmgDiff)}（→ ${formatNumber(unwornCompare.afterDamage)}）`);
@@ -309,6 +304,8 @@ export default function Stage({
     setEssenceShortPrompt(null);
     shine('');
     say('');
+    setRack(false);
+    setInfoOpen(false);
     pick(x.id);
     inkSynth.play({ kind: 'draw' });
   }
@@ -316,6 +313,13 @@ export default function Stage({
   function quickEquip() {
     setEssenceShortPrompt(null);
     const beforePower = battlePower(computeDerivedStats(useWorldStore.getState()));
+    const live = api.listOriginals23();
+    if (!previewState || live.slots[o.nativeSlot] !== equippedInSlot?.id ||
+      live.items.find(item => item.id === id)?.enhance !== o.enhance ||
+      live.items.find(item => item.id === equippedInSlot?.id)?.enhance !== equippedInSlot?.enhance) {
+      say('兵架有变，请重新看过得失再换。');
+      return;
+    }
     const shouldTransfer = canTransfer && inheritEnhance;
     const action: api.OriginalAction23 = {
       type: 'life',
@@ -356,6 +360,11 @@ export default function Stage({
   function quickEnhance(steps = 1) {
     setEssenceShortPrompt(null);
     const beforePower = battlePower(computeDerivedStats(useWorldStore.getState()));
+    const live = api.listOriginals23();
+    if (!Object.values(live.slots).includes(id) || live.items.find(item => item.id === id)?.enhance !== o.enhance) {
+      say('实装或强化等级有变，请重新确认。');
+      return;
+    }
     let lastLevel = level;
     let totalGainPct = 0;
     let hitMilestone = 0;
@@ -478,8 +487,7 @@ export default function Stage({
   const form = COMBAT_FORMS[resolveCombatForm(state).id];
   const sealsCount = mechanismSummary(state).stamps.length;
   const pieces = book.items.filter((x) => x.nativeSlot === o.nativeSlot && x.owner === 'self' && x.phase !== 'absent');
-  const shelfPieces = pieces.slice(0, 3);
-  const hasMorePieces = pieces.length > 3;
+  const shelfPieces = pieces.filter(item => item.id !== id).slice(0, 2);
   const inspectItem = inspect ?? ((key: string) => openSheet(`gear:relic:${key}`));
   const capStatusLabel =
     grandWeapon && !disclosure.showStarBreakthrough
@@ -492,7 +500,6 @@ export default function Stage({
             ? '化神已满'
             : '凡阶圆满 · 化神后再开破限';
 
-  const progressPct = Math.min(100, Math.round((level / Math.max(1, cap)) * 100));
   const powerDelta = owned
     ? !worn
       ? previewRelicEquipDelta(state, o.nativeSlot, species)
@@ -590,33 +597,14 @@ export default function Stage({
               ? `战力 ${formatNumber(powerDelta.beforePower)} → ${formatNumber(powerDelta.afterPower)}`
               : `${statLabel} ${currentBoostPct.toFixed(1)}% → ${(currentBoostPct + nextStepPct).toFixed(1)}%`
         }
-        reason={nextMilestone ? `距 ${nextMilestone} 级淬锋差 ${nextMilestone - level} 级` : undefined}
       />
     );
   };
 
   const nextGoalRelic = nextRelic(state, o.nativeSlot, species);
 
-  return (
-    <div
-      className="wd-scroll-layout wd-sword-stage"
-      data-ui="v16"
-      data-scene="armory"
-      data-relic-id={id}
-      data-slot={o.nativeSlot}
-      data-phase={o.phase}
-      data-coach-scope=""
-      data-page="minimal"
-      data-grade={rarityKey(o)}
-    >
-      {/* Morning Celadon Bamboo-Screen Backdrop */}
-      <div className="wd-armory-backdrop" aria-hidden="true">
-        <img src="/art/summit/gear.webp" alt="" className="wd-armory-backdrop-art" draggable={false} />
-        <div className="wd-armory-backdrop-veil" />
-      </div>
-
-      {/* Desktop Left Rail (256px): Same-Slot Library & Equipment Slots */}
-      <aside className="wd-scroll-left" aria-label="藏剑兵架目录">
+  const directory = (
+    <>
         <div className="wd-armory-rail-card">
           <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>
             全身槽位
@@ -636,6 +624,7 @@ export default function Stage({
                 disabled={locked}
                 aria-pressed={active}
                 onClick={() => {
+                  setRack(false);
                   if (item || spare) choose((item ?? spare)!);
                   else if (slot === 'natal') inspectItem(current?.species ?? species);
                   else library?.(slot, true);
@@ -675,152 +664,80 @@ export default function Stage({
             ))}
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--wd-space-8)' }}>
-            <Action tone="secondary" size="compact" verb="全部法宝图录" onIntent={() => library?.(o.nativeSlot)} />
+            <Action tone="secondary" size="compact" verb="全部法宝图录" dataAttrs={{ 'data-gear': 'library' }} onIntent={() => { setRack(false); library?.(o.nativeSlot); }} />
             {openTechniques && (
-              <Action tone="secondary" size="compact" verb="功法秘籍" onIntent={openTechniques} />
+              <Action tone="secondary" size="compact" verb="功法秘籍" dataAttrs={{ 'data-guide': 'gear-techniques' }} onIntent={() => { setRack(false); openTechniques(); }} />
             )}
           </div>
         </div>
-      </aside>
+    </>
+  );
+  const comparison = (
+    <div className="wd-sword-diff-grid" aria-label="完整换兵得失">
+      <div className="wd-sword-diff-box" data-dir="gain">
+        <strong>↑ 实得</strong>
+        {compareGains.map(line => <span key={line}>{line}</span>)}
+        {previewState && !compareGains.length && <span>暂无增益</span>}
+      </div>
+      <div className="wd-sword-diff-box" data-dir="loss">
+        <strong>↓ 失去</strong>
+        {compareLosses.map(line => <span key={line}>{line}</span>)}
+        {previewState && !compareLosses.length && <span>未见关键项损失</span>}
+      </div>
+    </div>
+  );
+  return (
+    <div
+      className="wd-scroll-layout wd-sword-stage"
+      data-ui="v16"
+      data-scene="armory"
+      data-relic-id={id}
+      data-slot={o.nativeSlot}
+      data-phase={o.phase}
+      data-coach-scope=""
+      data-page="minimal"
+      data-grade={rarityKey(o)}
+    >
+      {/* Morning Celadon Bamboo-Screen Backdrop */}
+      <div className="wd-armory-backdrop" aria-hidden="true">
+        <img src="/art/summit/gear.webp" alt="" className="wd-armory-backdrop-art" draggable={false} />
+        <div className="wd-armory-backdrop-veil" />
+      </div>
 
-      {/* Center Stage (Mobile 100% / Desktop 704px) */}
+      {wide && <aside className="wd-scroll-left" data-local-scroll="" aria-label="藏剑兵架目录">{directory}</aside>}
+      {!wide && rack && (
+        <SilkScroll title="全身兵架" sheetId="weapon-rack" onClose={() => setRack(false)} origin={originRef.current}>
+          {directory}
+        </SilkScroll>
+      )}
+
       <div className="wd-scroll-center">
-        <div className="wd-sword-core" data-local-scroll="">
-          {/* Compact Top Strip: Slot Switcher + Companion Seals (Seals/Info/Resonance) */}
-          <div className="wd-sword-top-strip">
-            <div className="wd-sword-slot-pills" role="group" aria-label="全身装备槽位">
-              {slots.map((slot) => {
-                const item = book.items.find((x) => x.id === book.slots[slot]);
-                const locked = !book.allowedSlots.includes(slot);
-                const spare = book.items.find(
-                  (x) => x.nativeSlot === slot && stateOf(x) === '真品' && !Object.values(book.slots).includes(x.id),
-                );
-                return (
-                  <button
-                    key={slot}
-                    type="button"
-                    className="wd-sword-slot-pill wd-num"
-                    disabled={locked}
-                    aria-pressed={item ? item.id === id : slot === o.nativeSlot}
-                    onClick={() => {
-                      if (item || spare) choose((item ?? spare)!);
-                      else if (slot === 'natal') inspectItem(current?.species ?? species);
-                      else library?.(slot, true);
-                    }}
-                  >
-                    {locked && <Lock size={12} aria-hidden="true" />}
-                    <span>{SLOT_LABELS[slot]}</span>
-                    {locked && (
-                      <small style={{ fontSize: '0.68rem', color: 'var(--wd-quiet)' }}>
-                        {{ armor: '金丹启', ornament: '元婴启', natal: '剑道四阶', weapon: '', artifact: '' }[slot]}
-                      </small>
-                    )}
-                    {item && <span>+{item.enhance ?? 0}</span>}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-4)' }}>
-              {isCompareMode && equippedInSlot ? (
-                <Action
-                  tone="secondary"
-                  size="compact"
-                  verb="取消预览"
-                  onIntent={() => choose(equippedInSlot)}
-                />
-              ) : (
-                <>
-                  <Action
-                    tone="secondary"
-                    size="compact"
-                    icon={<Swords size={14} aria-hidden="true" />}
-                    verb={`${form.name}${sealsCount > 0 ? ` · ${sealsCount}` : ''}`}
-                    ariaLabel="实战流派与特效"
-                    dataAttrs={{ 'data-gear': 'seals' }}
-                    onIntent={() => openSheet('gear:seals')}
-                  />
-                  {hasResonanceAvailable && (
-                    <Action
-                      tone="secondary"
-                      size="compact"
-                      icon={<Sparkles size={14} aria-hidden="true" />}
-                      verb={resonance.donorId ? '共鸣中' : '共鸣'}
-                      dataAttrs={{ 'data-v13': 'resonance-bar' }}
-                      onIntent={() => setResonanceOpen(true)}
-                    />
-                  )}
-                  <Action
-                    tone="secondary"
-                    size="icon"
-                    icon={<Info size={16} aria-hidden="true" />}
-                    verb=""
-                    ariaLabel={`${nameOf(o)}兵器玉简`}
-                    onIntent={() => setInfoOpen(true)}
-                  />
-                </>
-              )}
-            </div>
-          </div>
-
+        <div className="wd-sword-core" data-local-scroll="" data-comparing={isCompareMode}>
           {/* Main Showcase: Either Normal Equipped Display OR Left-Current / Right-Candidate Comparison */}
           {isCompareMode ? (
             <section className="wd-sword-compare-stage" aria-label="同槽兵刃对比">
               <div className="wd-sword-compare-pair">
                 <div className="wd-sword-compare-card" data-side="current">
-                  <span className="wd-t1" style={{ color: 'var(--wd-quiet)', fontWeight: 700 }}>现用</span>
-                  {equippedInSlot ? (
-                    <>
-                      <ItemMark id={equippedInSlot.species} size={56} />
-                      <strong className="wd-t3">{nameOf(equippedInSlot)}</strong>
-                      <span className="wd-t1 wd-num" style={{ color: 'var(--wd-ochre)' }}>
-                        {starGlyphs(equippedInSlot.stars)} · +{equippedEnhance}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="wd-t2" style={{ color: 'var(--wd-quiet)' }}>空槽</span>
-                  )}
+                  {equippedInSlot && <Portrait o={equippedInSlot} bound={false} />}
+                  <strong>现用 · {equippedInSlot ? nameOf(equippedInSlot) + ' +' + equippedEnhance : '空槽'}</strong>
                 </div>
-
                 <div className="wd-sword-compare-card" data-side="candidate">
-                  <span className="wd-t1" style={{ color: 'var(--wd-jade)', fontWeight: 700 }}>候选</span>
-                  <ItemMark id={o.species} size={56} />
-                  <strong className="wd-t3">{nameOf(o)}</strong>
-                  <span className="wd-t1 wd-num" style={{ color: 'var(--wd-jade)' }}>
-                    {starGlyphs(o.stars)} · +{previewUnwornLevel}
-                  </span>
+                  <Portrait o={o} bound={bound} />
+                  <strong>候选 · {nameOf(o)} +{previewUnwornLevel}</strong>
                 </div>
               </div>
-
-              <div className="wd-sword-diff-grid" aria-label="换兵得失对照">
-                <div className="wd-sword-diff-box" data-dir="gain">
-                  <strong>↑ 实得</strong>
-                  {compareGains.length > 0 ? (
-                    compareGains.map((line, idx) => <span key={idx}>{line}</span>)
-                  ) : (
-                    <span style={{ color: 'var(--wd-quiet)' }}>同槽属性持平</span>
-                  )}
-                </div>
-
-                <div className="wd-sword-diff-box" data-dir="loss">
-                  <strong>↓ 失去</strong>
-                  {compareLosses.length > 0 ? (
-                    compareLosses.map((line, idx) => <span key={idx}>{line}</span>)
-                  ) : (
-                    <span style={{ color: 'var(--wd-quiet)' }}>无关键项损失</span>
-                  )}
-                </div>
-              </div>
+              {!previewState ? <OneLine kind="blocker" value={change && !change.ok ? explain(change.reason) : '暂无法比较'} />
+                : !wide && <div className="wd-compare-first">
+                  <span>↑ 实得　{compareGains[0] ?? '暂无增益'}</span>
+                  <span>↓ 失去　{compareLosses[0] ?? '未见关键项损失'}</span>
+                  {compareLosses.find(line => line.startsWith('失去：')) && <span>{compareLosses.find(line => line.startsWith('失去：'))}</span>}
+                </div>}
 
               {canTransfer && (
                 <JadeControl
                   kind="toggle"
-                  label={`无损移渡锋芒 +${equippedEnhance} → +${transferTo}`}
-                  hint={
-                    transferRefund > 0
-                      ? `换上时生效，溢出退还 ${formatNumber(transferRefund)} 灵石`
-                      : '换上时把原兵强化无损移至此兵'
-                  }
+                  label={inheritEnhance ? `原兵归零 · 新兵 +${transferTo}/${cap}` : `原兵保留 +${equippedEnhance} · 新兵 +${level}`}
+                  hint={transferRefund > 0 ? `换上时退 ${formatNumber(transferRefund)} 灵石` : undefined}
                   onLabel="移渡"
                   offLabel="不移渡"
                   value={inheritEnhance}
@@ -830,17 +747,11 @@ export default function Stage({
             </section>
           ) : (
             <div className="wd-sword-display">
-              <button
-                type="button"
-                className="wd-sword-pedestal"
-                aria-label={`${identity(o)}，点击查看详情`}
-                onClick={() => inspectItem(species)}
-              >
-                <span className="wd-sword-pedestal-tilt">
+              <div className="wd-sword-pedestal">
+                <span key={id} className="wd-sword-pedestal-tilt">
                   <Portrait o={o} bound={bound} />
                 </span>
-                <span className="wd-sword-level-seal wd-num">+{level}</span>
-              </button>
+              </div>
 
               {flash && (
                 <span key={pulse} role="status" className="wd-sword-flash">
@@ -848,20 +759,20 @@ export default function Stage({
                 </span>
               )}
 
-              <div className="wd-sword-title-row">
-                <span className="wd-sword-grade">{grades[rarityKey(o)]}</span>
-                <h2 className="wd-sword-name">
-                  {nameOf(o)}
-                  {bound ? ' · 本命' : ''}
-                </h2>
-                <span className="wd-sword-stars" aria-label={`${o.stars}星`}>
-                  {starGlyphs(o.stars)}
-                </span>
-              </div>
-
-              <div className="wd-sword-progress wd-num">
-                <div className="wd-sword-meta-row">
-                  <span>强化 {level} / {cap} 级</span>
+              <button type="button" className="wd-sword-title-row"
+                aria-label={`${identity(o)}，强化 ${level} 级，上限 ${cap}，查看详情`}
+                onClick={() => inspectItem(species)}>
+                <span className="wd-sword-name">{nameOf(o)}{bound ? ' · 本命' : ''}</span>
+                <strong className="wd-num">+{level} / {cap} ›</strong>
+              </button>
+              <div className="wd-sword-shelf" aria-label="同槽候选与初备">
+                {!wide && !rack && shelfPieces.map(x => (
+                  <ObjectSlot key={x.id} id={x.id}
+                    name={`比较 ${identity(x)} +${x.enhance ?? 0}`} shortName={nameOf(x)}
+                    art={<ItemMark id={x.species} size={36} />} grade={gradeOf(x)} size={48}
+                    count={`+${x.enhance ?? 0}`} state="owned" onSelect={() => choose(x)} />
+                ))}
+                {!wide && <Action tone="secondary" size="compact" verb="兵架" buttonRef={originRef} onIntent={() => setRack(true)} />}
                   {hasStarterGift && (
                     <Action
                       tone="rite"
@@ -878,64 +789,10 @@ export default function Stage({
                       }}
                     />
                   )}
-                </div>
-                <div className="wd-sword-progress-track" aria-hidden="true">
-                  <span className="wd-sword-progress-fill" style={{ width: `${progressPct}%` }} />
-                </div>
               </div>
             </div>
           )}
-
-          {/* Bottom Same-Slot 3-Object Shelf + More */}
-          <div className="wd-sword-shelf" aria-label="同槽兵刃">
-            {shelfPieces.map((x) => (
-              <ObjectSlot
-                key={x.id}
-                id={x.id}
-                name={`${identity(x)} +${x.enhance ?? 0} ${stateOf(x)}`}
-                shortName={nameOf(x)}
-                art={<ItemMark id={x.species} size={36} />}
-                grade={gradeOf(x)}
-                size={48}
-                count={`+${x.enhance ?? 0}`}
-                selected={x.id === id}
-                state={Object.values(book.slots).includes(x.id) ? 'equipped' : 'owned'}
-                onSelect={() => choose(x)}
-              />
-            ))}
-            <Action
-              tone="secondary"
-              size="compact"
-              icon={<BookOpen size={15} aria-hidden="true" />}
-              verb={hasMorePieces ? `更多(${pieces.length})` : '图录'}
-              ariaLabel="全部法宝图录"
-              dataAttrs={{ 'data-gear': 'library' }}
-              onIntent={() => library?.(o.nativeSlot)}
-            />
-            {openTechniques && (
-              <Action
-                tone="secondary"
-                size="compact"
-                verb="功法"
-                dataAttrs={{ 'data-guide': 'gear-techniques' }}
-                onIntent={openTechniques}
-              />
-            )}
-          </div>
-
-          {nextGoalRelic && (
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <Action
-                tone="link"
-                size="compact"
-                verb={`下一阶 · ${nextGoalRelic.name}`}
-                onIntent={() => inspectItem(nextGoalRelic.id)}
-              />
-            </div>
-          )}
-
-          {/* Single P04 Micro-Status Strip */}
-          <div style={{ display: 'flex', justifyContent: 'center' }}>{renderOneLine()}</div>
+          {(!isCompareMode || note) && <div className="wd-weapon-reading">{renderOneLine()}</div>}
         </div>
 
         {/* Bottom 80px Action Band (<= 3 targets; Equip and Enhance remain separate decisions) */}
@@ -955,10 +812,11 @@ export default function Stage({
                 fullWidth
                 verb={o.nativeSlot === 'weapon' ? '换上此兵' : '换上此物'}
                 consequence={canTransfer && inheritEnhance ? `移渡至 +${transferTo}` : undefined}
-                state={!book.canWrite || !book.allowedSlots.includes(o.nativeSlot) ? 'disabled' : 'idle'}
+                state={!previewState || !book.canWrite || !book.allowedSlots.includes(o.nativeSlot) ? 'disabled' : 'idle'}
                 dataAttrs={{ 'data-try-equip': '', 'data-guide': 'gear-inspect' }}
                 onIntent={quickEquip}
               />
+              {!wide && <Action tone="secondary" size="compact" verb="完整对比" onIntent={() => setInfoOpen(true)} />}
             </>
           ) : (
             <>
@@ -967,7 +825,7 @@ export default function Stage({
                 size="compact"
                 icon={<ScrollText size={15} aria-hidden="true" />}
                 verb="兵录"
-                onIntent={() => library?.(o.nativeSlot)}
+                onIntent={() => setInfoOpen(true)}
               />
 
               {canStarUp ? (
@@ -1029,7 +887,7 @@ export default function Stage({
       </div>
 
       {/* Desktop Right Desk (320-384px): Live JadeLedger for Comparison / Weapon Reading / Resonance */}
-      <aside className="wd-scroll-right" aria-label="藏剑玉简">
+      {wide && <aside className="wd-scroll-right" data-local-scroll="" aria-label="藏剑玉简">
         <JadeLedger
           mode="inline"
           subject={isCompareMode ? `同槽对比 · ${nameOf(o)}` : `${nameOf(o)} · 兵器玉简`}
@@ -1038,18 +896,7 @@ export default function Stage({
             {
               id: 'summary',
               title: isCompareMode ? '换兵得失' : '器物来由与兵形',
-              content: isCompareMode ? (
-                <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
-                  <div className="wd-sword-diff-box" data-dir="gain">
-                    <strong>↑ 实得</strong>
-                    {compareGains.length ? compareGains.map((l, i) => <span key={i}>{l}</span>) : <span>无新增项</span>}
-                  </div>
-                  <div className="wd-sword-diff-box" data-dir="loss">
-                    <strong>↓ 失去</strong>
-                    {compareLosses.length ? compareLosses.map((l, i) => <span key={i}>{l}</span>) : <span>无损失项</span>}
-                  </div>
-                </div>
-              ) : (
+              content: isCompareMode ? comparison : (
                 <div style={{ display: 'grid', gap: 'var(--wd-space-4)' }} className="wd-t2">
                   <p>
                     {stateOf(o)} · {source(o)} · {bodyTrait(species, o.innate, o.aspect27)}
@@ -1061,7 +908,6 @@ export default function Stage({
                     </p>
                   )}
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--wd-space-8)', paddingTop: 'var(--wd-space-4)' }}>
-                    {grandWeapon && weapon && !atCap && <InvestmentReading />}
                     {grandWeapon && owned && (!atCap || canStarUp) && (
                       <Action
                         tone="secondary"
@@ -1131,17 +977,32 @@ export default function Stage({
               : []),
           ]}
         />
-      </aside>
+      </aside>}
 
       {/* Weapon Detail Ledger (Mobile & Info Trigger) */}
       {infoOpen && (
         <JadeLedger
           mode="dialog"
-          subject={`${nameOf(o)} · 兵器玉简`}
+          subject={isCompareMode ? '换兵得失 · ' + nameOf(o) : nameOf(o) + ' · 兵器玉简'}
           snapshot={`${starGlyphs(o.stars)} · 强化 ${level} / ${cap} 级`}
           onClose={() => setInfoOpen(false)}
           footer={<Action tone="secondary" size="compact" verb="收起" onIntent={() => setInfoOpen(false)} />}
         >
+          {isCompareMode && comparison}
+          <div className="wd-weapon-notes">
+            {isCompareMode && equippedInSlot && <p>换下的{nameOf(equippedInSlot)}留在行囊。{canTransfer && inheritEnhance
+              ? `强化移至新兵 +${transferTo}，原兵归零。` : '两兵保留各自强化。'}</p>}
+            {nextMilestone && <p>距 {nextMilestone} 级淬锋差 {nextMilestone - level} 级</p>}
+            <Action tone="secondary" size="compact" icon={<Swords size={14} aria-hidden="true" />}
+              verb={`${form.name} · ${sealsCount} 印`} ariaLabel="实战流派与特效"
+              dataAttrs={{ 'data-gear': 'seals' }}
+              onIntent={() => { setInfoOpen(false); openSheet('gear:seals'); }} />
+            {nextGoalRelic && <Action tone="link" size="compact" verb={`下一阶 · ${nextGoalRelic.name}`}
+              onIntent={() => { setInfoOpen(false); inspectItem(nextGoalRelic.id); }} />}
+            {hasResonanceAvailable && <Action tone="secondary" size="compact" icon={<Sparkles size={14} aria-hidden="true" />}
+              verb={resonance.donorId ? '共鸣中' : '共鸣'} dataAttrs={{ 'data-v13': 'resonance-bar' }}
+              onIntent={() => { setInfoOpen(false); setResonanceOpen(true); }} />}
+          </div>
           <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }} className="wd-t2">
             <p>
               {stateOf(o)} · {source(o)} · {bodyTrait(species, o.innate, o.aspect27)}

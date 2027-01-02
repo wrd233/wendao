@@ -40,8 +40,10 @@ function Reading({ floor, onClose }: { floor?: number; onClose: () => void }) {
   const [quote, setQuote] = useState(refresh);
   const [target, setTarget] = useState<number>();
   const [message, setMessage] = useState('');
+  const stones = useWorldStore(s => s.spiritStones);
 
   function buy(row: Extract<NonNullable<typeof quote>['choices'][number], { ok: true }>) {
+    if (floor !== undefined) return;
     const live = useWorldStore.getState();
     const book = readLifetime(live);
     const sameWeapon = row.command.objectId === book.slots.weapon;
@@ -50,7 +52,11 @@ function Reading({ floor, onClose }: { floor?: number; onClose: () => void }) {
     if (
       !sameWeapon ||
       !offer?.ok ||
+      offer.command.objectId !== row.command.objectId ||
       offer.cost !== row.cost ||
+      current?.cap !== quote?.cap ||
+      offer.intrinsic !== row.intrinsic ||
+      JSON.stringify(offer.combatQuote) !== JSON.stringify(row.combatQuote) ||
       offer.attained !== row.attained ||
       quote?.from !== current?.from ||
       quote?.floor !== current?.floor ||
@@ -60,7 +66,7 @@ function Reading({ floor, onClose }: { floor?: number; onClose: () => void }) {
       setQuote(current);
       return;
     }
-    const ticket = previewOriginalAction23({ type: 'growth', action: row.command });
+    const ticket = previewOriginalAction23({ type: 'growth', action: offer.command });
     const result = ticket.ok && commitOriginalAction23(ticket.ticket, { deliberate: true });
     setMessage(
       result && result.ok && !result.duplicate
@@ -118,7 +124,7 @@ function Reading({ floor, onClose }: { floor?: number; onClose: () => void }) {
               verb={`${q.to} 级`}
               pressed={q.to === selected}
               testId={'investment-level-' + q.to}
-              onIntent={() => setTarget(q.to)}
+              onIntent={() => { setQuote(refresh()); setTarget(q.to); setMessage(''); }}
             />
           ))}
         </div>
@@ -137,15 +143,15 @@ function Reading({ floor, onClose }: { floor?: number; onClose: () => void }) {
               <div className="wd-t2" style={{ display: 'grid', gap: '4px' }}>
                 <p>
                   需 {activeChoice.cost.toLocaleString('zh-CN')} 灵石
-                  {' · '}用后还剩 {Math.max(0, liveState.spiritStones - activeChoice.cost).toLocaleString('zh-CN')} 灵石
+                  {' · '}用后还剩 {Math.max(0, stones - activeChoice.cost).toLocaleString('zh-CN')} 灵石
                   {budget && budget.price > 0
                     ? ` · 破境留石 ${budget.held.toLocaleString('zh-CN')}`
                     : ''}
                 </p>
-                {budget && budget.price > 0 && liveState.spiritStones - activeChoice.cost < budget.price && (
+                {budget && budget.price > 0 && stones - activeChoice.cost < budget.price && (
                   <p style={{ color: 'var(--wd-loss)' }}>
                     动用后，破境前还需再补{' '}
-                    {(budget.price - Math.max(0, liveState.spiritStones - activeChoice.cost)).toLocaleString('zh-CN')} 灵石。
+                    {(budget.price - Math.max(0, stones - activeChoice.cost)).toLocaleString('zh-CN')} 灵石。
                   </p>
                 )}
                 <p style={{ color: 'var(--wd-quiet)' }}>
@@ -154,7 +160,7 @@ function Reading({ floor, onClose }: { floor?: number; onClose: () => void }) {
                     ? activeChoice.delay === 0
                       ? ' · 不推迟冲关'
                       : ` · 冲关约晚 ${activeChoice.delay} 分钟`
-                    : ''}
+                    : ' · 冲关会晚多久尚不确定'}
                 </p>
               </div>
 
@@ -205,7 +211,7 @@ function Reading({ floor, onClose }: { floor?: number; onClose: () => void }) {
                 主兵本体变化 {pct(activeChoice.intrinsic)}
               </p>
 
-              {!floor ? (
+              {floor === undefined ? (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--wd-space-8)', paddingTop: 'var(--wd-space-4)' }}>
                   <Action tone="secondary" size="compact" verb="保留原状" onIntent={onClose} />
                   <Action

@@ -179,7 +179,7 @@ export const CombatPanel = memo(function CombatPanel({
         sessionId: Date.now(),
         setup: started.setup,
         startStage: target,
-        idleStart: started.idleStart,
+        idleStart: started.idleStart * readArtifactAggregateBonuses(useGameStore.getState()).idleStonesMult,
         clears: 0,
         lastCleared: target - 1,
         stonesGained: 0,
@@ -391,6 +391,8 @@ export const CombatPanel = memo(function CombatPanel({
                     if (prev) {
                       setChainReport({
                         reason,
+                        foe: battle.setup.enemy.name,
+                        stoppedAt: battle.setup.floor,
                         defeat:
                           reason === 'defeat'
                             ? { floor: battle.setup.floor, timeout: battle.status !== 'lose', reading }
@@ -468,10 +470,11 @@ export const CombatPanel = memo(function CombatPanel({
               {chainReport && !(activeMilestone?.stage === 50) && (
                 <GrandChainReport
                   data={chainReport}
+                  nextFloor={chainReport.defeat?.floor ?? Math.min(limit, best + 1)}
                   onAdvice={(action) => {
                     setChainReport(null);
                     setGrandChain(null);
-                    setSelected(null);
+                    setSelected(chainReport.defeat?.floor ?? null);
                     if (action.system === 'hub') returnToHub();
                     else if (action.anchor.startsWith('shell:')) openSheet(action.anchor as Parameters<typeof openSheet>[0]);
                     else if (action.system !== 'combat') {
@@ -484,7 +487,7 @@ export const CombatPanel = memo(function CombatPanel({
                     }
                   }}
                   onContinue={() => {
-                    const next = Math.min(limit, useGameStore.getState().bestTowerWave + 1);
+                    const next = chainReport.defeat?.floor ?? Math.min(limit, useGameStore.getState().bestTowerWave + 1);
                     setChainReport(null);
                     setGrandChain(null);
                     prepare(next);
@@ -492,7 +495,8 @@ export const CombatPanel = memo(function CombatPanel({
                   onReturn={() => {
                     setChainReport(null);
                     setGrandChain(null);
-                    setSelected(null);
+                    setSelected(chainReport.defeat?.floor ?? null);
+                    requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-guide="tower-enter"]')?.focus());
                   }}
                   onOpenBoxes={() => setBoxModalOpen(true)}
                 />

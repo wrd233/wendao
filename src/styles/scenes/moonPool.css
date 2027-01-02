@@ -1,0 +1,317 @@
+/* Same ridgeline by moonlight. The painting never moves. */
+@layer scenes {
+  :where([data-ui="v16"]).wd-meeting { --wd-panorama: #102d38; }
+  :where([data-ui="v16"]) :is(.wd-altar, .wd-arrival) {
+    --night-text: #fff4d5;
+    color: var(--night-text);
+    background: #102d38;
+    isolation: isolate;
+  }
+  :where([data-ui="v16"]) .wd-moon-pool {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
+    pointer-events: none;
+    background:
+      linear-gradient(#09223ded, #18364c38 53%, #0b2b38 89%),
+      url("/art/exploration/star-p.webp") center / cover;
+    background-blend-mode: normal, luminosity;
+    background-color: #264e65;
+  }
+  :where([data-ui="v16"]) .wd-moon {
+    position: absolute;
+    top: 11%;
+    right: 7%;
+    width: clamp(72px, 18vw, 165px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 64% 33%, #fffce3, #fff6d9aa 67%, #e3f8ff88 70%);
+    box-shadow: 0 0 78px 14px #ffe8be6b;
+  }
+  :where([data-ui="v16"]) .wd-night-cloud {
+    position: absolute;
+    top: 7%;
+    right: -10%;
+    width: min(74%, 820px);
+    height: 26%;
+    opacity: .43;
+    background: url("/art/summit/cloud.webp") center / contain no-repeat;
+  }
+  :where([data-ui="v16"]) .wd-water {
+    position: absolute;
+    inset: 63% 0 0;
+    background:
+      linear-gradient(transparent, #0a242f 98%),
+      repeating-linear-gradient(178deg,transparent 0 6px, #b6f2ee32 7px,transparent 8px 17px),
+      radial-gradient(ellipse 10% 80% at 82% 40%, #ebd7a077, transparent),
+      linear-gradient(transparent,#194c58 24%);
+    mask-image: linear-gradient(transparent,#000 17%);
+  }
+  :where([data-ui="v16"]) .wd-arrival-figure {
+    position: absolute;
+    pointer-events: none;
+    left: 50%;
+    top: 32%;
+    width: min(100%, 58dvh, 512px);
+    transform: translate(-50%, calc(-1 * var(--eye)));
+  }
+  :where([data-ui="v16"]) .wd-arrival-figure img {
+    width: 100%;
+    display: block;
+    height: auto;
+    mask-image: linear-gradient(90deg,transparent, #000 12%,#000 88%,transparent),
+      linear-gradient(transparent, #000 10%, #000 65%, transparent 99%),
+      radial-gradient(ellipse 64% 66% at 50% 43%, #000 48%, #000d 65%, transparent 91%);
+    mask-composite: intersect;
+  }
+  :where([data-ui="v16"]) .wd-arrival-figure[data-art="standing"] {
+    width: min(112%, 61dvh, 620px);
+  }
+  :where([data-ui="v16"]) .wd-arrival-figure[data-art="standing"] img {
+    mask-image: linear-gradient(#000 73%,transparent);
+    mask-composite: add;
+  }
+  :where([data-ui="v16"]) .wd-arrival-figure[data-ready="false"] { opacity: 0; }
+  :where([data-ui="v16"]) .wd-arrival-sigil {
+    display: block;
+    text-align: center;
+    font: 36px var(--wd-face-title);
+  }
+  :where([data-ui="v16"]) .wd-altar-scene {
+    position: relative;
+    min-height: 0;
+    overflow: clip;
+  }
+  :where([data-ui="v16"]) .wd-altar .wd-arrival-figure { top: 36%; }
+  :where([data-ui="v16"]) .wd-pool-edge {
+    position: absolute;
+    inset: 56px 14px auto;
+    display: flex;
+    justify-content: space-between;
+  }
+  :where([data-ui="v16"]) .wd-night-key {
+    background: #112c3cbd;
+    border-bottom: 1px solid #f3cf8f91;
+    min-height: 44px;
+    min-width: 48px;
+    padding: 0 8px;
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    font: 16px var(--wd-face-title);
+    color: var(--night-text);
+  }
+  :where([data-ui="v16"]) .wd-altar-name {
+    position: absolute;
+    left: 5%;
+    bottom: 22%;
+    text-shadow: 0 2px 5px #081523, 0 0 15px #000;
+  }
+  :where([data-ui="v16"]) .wd-altar-name h2 {
+    font: bold clamp(28px, 8vw, 44px)/1.25 var(--wd-face-title);
+    letter-spacing: .1em;
+    color: var(--night-text);
+  }
+  :where([data-ui="v16"]) .wd-altar-name span,
+  :where([data-ui="v16"]) .wd-star-sample { font-size: 13px; }
+  :where([data-ui="v16"]) .wd-star-foot {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    align-items: center;
+  }
+  :where([data-ui="v16"]) .wd-star-sample { color: #f2d597; text-shadow: 0 1px 4px #000; }
+  :where([data-ui="v16"]) .wd-star-funds {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  :where([data-ui="v16"]) .wd-star-gift {
+    min-height: 44px;
+    padding: 2px 12px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffe2a3;
+    border-block: 1px solid #efc47577;
+    background: linear-gradient(90deg, transparent, #173c45, transparent);
+  }
+  :where([data-ui="v16"]) .wd-star-gift small { font-size: 12px; }
+  :where([data-ui="v16"]) .wd-call-band {
+    display: grid;
+    align-items: center;
+    gap: 8px;
+    padding-inline: var(--wd-gutter);
+    grid-template-columns: auto 1fr 1fr;
+    height: var(--wd-action-h);
+  }
+  :where([data-ui="v16"]) .wd-star-options { display: flex; gap: 8px; flex-wrap: wrap; }
+  :where([data-ui="v16"]) .wd-altar :is(.wd-scroll-left,.wd-scroll-right) {
+    padding-top: 92px;
+    gap: 22px;
+    font-size: 15px;
+    text-shadow: 0 1px 5px #081523;
+    background: linear-gradient(#0e263960,#0d2837bc);
+  }
+  :where([data-ui="v16"]) .wd-altar .wd-scroll-left .wd-star-options { flex-direction: column; }
+  :where([data-ui="v16"]) .wd-altar button { text-shadow: none; }
+  :where([data-ui="v16"]) .wd-arrival {
+    position: relative;
+    height: 100%;
+    flex: none;
+    outline: none;
+    overflow: clip;
+  }
+  :where([data-ui="v16"]) .wd-meet-top,
+  :where([data-ui="v16"]) .wd-meet-bottom {
+    position: absolute;
+    z-index: 2;
+    right: calc(18px + var(--wd-safe-right));
+    top: calc(18px + var(--wd-safe-top));
+  }
+  :where([data-ui="v16"]) .wd-meet-bottom {
+    top: auto;
+    bottom: calc(18px + var(--wd-safe-bottom));
+  }
+  :where([data-ui="v16"]) .wd-meet-words {
+    position: absolute;
+    inset: auto 0 calc(96px + var(--wd-safe-bottom));
+    padding: 22px clamp(18px,6vw,68px) 0;
+    background: linear-gradient(transparent, #0c2636be 30%, #0c263681);
+    text-shadow: 0 1px 7px #071b28;
+  }
+  :where([data-ui="v16"]) .wd-single-detail {
+    font-size: 15px;
+    padding-top: 16px;
+    display: grid;
+    gap: 10px;
+  }
+  :where([data-ui="v16"]) .wd-seat-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-shadow: none;
+  }
+  :where([data-ui="v16"]) .wd-meet-cost { font-size: 13px; color: #dbe8df; }
+  :where([data-ui="v16"]) .wd-call-summary {
+    position: absolute;
+    inset: 12% 12px 16%;
+    width: min(calc(100% - 24px), 540px);
+    margin: auto;
+    padding: clamp(12px, 4vw, 24px);
+    border-radius: 12px;
+    background: #fff6dff5;
+    color: var(--wd-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 14px;
+  }
+  :where([data-ui="v16"]) .wd-sum-body { flex: 1; min-height: 0; }
+  :where([data-ui="v16"]) .wd-new-friend {
+    border-block-end: 1px solid var(--wd-line-soft);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    margin-bottom: 4px;
+  }
+  :where([data-ui="v16"]) .wd-new-friend > button:first-child {
+    text-align: left;
+    min-height: 48px;
+    line-height: 1.5;
+  }
+  :where([data-ui="v16"]) .wd-new-friend strong {
+    display: block;
+    font: bold 20px/1.45 var(--wd-face-title);
+    color: var(--wd-jade);
+  }
+  :where([data-ui="v16"]) .wd-new-friend small { font: 13px var(--wd-face-ui); }
+  :where([data-ui="v16"]) .wd-summary-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  @media (max-height: 710px) {
+    :where([data-ui="v16"]) .wd-altar-name { bottom: 29%; }
+    :where([data-ui="v16"]) .wd-altar .wd-arrival-figure { top: 37%; width: min(90%, 54vh); }
+    :where([data-ui="v16"]) .wd-star-foot { gap: 4px; }
+    :where([data-ui="v16"]) .wd-meet-words { bottom: 76px; }
+    :where([data-ui="v16"]) .wd-single-detail { padding-top: 8px; gap: 4px; }
+    :where([data-ui="v16"]) .wd-arrival .wd-arrival-figure { top: 27%; }
+    :where([data-ui="v16"]) .wd-arrival-figure[data-art="standing"] { width: 49vh; }
+    :where([data-ui="v16"]) .wd-call-summary { inset-block: 11% 15%; }
+  }
+  @media (min-width: 800px) {
+    :where([data-ui="v16"]) .wd-moon-pool {
+      background-image: linear-gradient(#071e32d4, #11394231 60%, #0b2b38cc), url("/art/exploration/star.webp");
+    }
+    :where([data-ui="v16"]) .wd-arrival .wd-arrival-figure {
+      left: 66%;
+      width: min(58vw, 78vh, 650px);
+      top: 32%;
+    }
+    :where([data-ui="v16"]) .wd-arrival .wd-arrival-figure[data-art="standing"] {
+      width: min(54vw, 68vh, 620px);
+    }
+    :where([data-ui="v16"]) .wd-meet-words {
+      inset: 36% auto auto 8%;
+      padding: 0;
+      width: min(42vw, 480px);
+      background: none;
+    }
+  }
+  @media (min-width: 1024px) {
+    :where([data-ui="v16"]) .wd-pool-edge { display: none; }
+    :where([data-ui="v16"]) .wd-altar .wd-arrival-figure { width: min(93%, 70vh); top: 31%; }
+    :where([data-ui="v16"]) .wd-altar .wd-arrival-figure[data-art="standing"] { width: min(93%, 58vh); }
+    :where([data-ui="v16"]) .wd-altar-name { bottom: 20%; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-ui="v16"]) .wd-night-cloud { animation: wd-night-cloud 24s linear alternate infinite; }
+    :where([data-ui="v16"]) .wd-arrival[data-fast="false"][data-summary="false"] .wd-falling-star {
+      position: absolute;
+      left: 50%;
+      top: 66%;
+      height: 52px;
+      width: 2px;
+      transform-origin: center bottom;
+      background: linear-gradient(transparent, #ffedbb);
+      animation: wd-starfall .42s ease-in both;
+    }
+    :where([data-ui="v16"]) .wd-arrival[data-fast="false"][data-summary="false"] .wd-ripple {
+      position: absolute;
+      inset: 70% 36% auto;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid #fff2c1;
+      animation: wd-ripple .65s .34s ease-out both;
+    }
+    :where([data-ui="v16"]) .wd-arrival[data-fast="false"] .wd-arrival-figure[data-ready="true"] {
+      animation: wd-stand .72s .46s ease-out both;
+      -webkit-box-reflect: below -23% linear-gradient(transparent 68%,#0004 88%,transparent);
+    }
+    :where([data-ui="v16"]) .wd-arrival[data-fast="false"] .wd-meet-words :is(.wd-rite-title,.wd-rite-seal) {
+      animation: wd-ink-clear .38s 1s ease-out both;
+    }
+    :where([data-ui="v16"]) .wd-arrival[data-fast="false"] .wd-meet-words q {
+      animation: wd-ink-clear .43s 1.25s ease-out both;
+    }
+    :where([data-ui="v16"]) .wd-arrival[data-fast="false"] .wd-single-detail {
+      animation: wd-ink-clear .38s 1.68s ease-out both;
+    }
+    @keyframes wd-night-cloud { to { transform: translateX(-32px); } }
+    @keyframes wd-starfall { from { transform: translateY(-52vh); opacity: 0; } 70% { opacity: 1; } to { opacity: 0; } }
+    @keyframes wd-ripple { from { transform: scale(.2); opacity: 0; } 30% { opacity: 1; } to { transform: scale(2.7); opacity: 0; } }
+    @keyframes wd-stand { from { opacity: 0; clip-path: inset(73% 0 -48%); } 45% { opacity: .8; } to { opacity: 1; clip-path: inset(0 0 -48%); } }
+    @keyframes wd-ink-clear { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
+  }
+}

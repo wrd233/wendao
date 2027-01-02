@@ -60,7 +60,8 @@
     min-width: 0;
     min-height: 0;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     align-items: center;
     padding: 58px var(--wd-gutter) 0;
@@ -71,7 +72,7 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    padding: var(--wd-space-4) var(--wd-space-16);
+    padding: var(--wd-space-4) var(--wd-space-8);
     border-radius: var(--wd-radius-small);
     background: rgba(246, 237, 215, 0.84);
     border: var(--wd-border) solid rgba(24, 54, 57, 0.14);
@@ -81,9 +82,9 @@
 
   :where([data-ui="v16"][data-scene="meridian"]) .wd-zen-realm-name {
     font-family: var(--wd-face-title);
-    font-size: var(--wd-t5);
+    font-size: min(23px, var(--wd-t5));
     font-weight: var(--wd-weight-strong);
-    line-height: var(--wd-lh5);
+    line-height: 28px;
     color: var(--wd-ink);
     letter-spacing: 0.04em;
   }
@@ -135,7 +136,7 @@
   }
 
   :where([data-ui="v16"][data-scene="meridian"]) .wd-seat-v16 {
-    --seat: min(216px, 56vw, 34dvh);
+    --seat: min(232px, 59vw, 31dvh);
     --breathing: 4.8s;
     --lift: 0%;
     --reach: 3%;
@@ -145,7 +146,7 @@
     inline-size: var(--seat);
     block-size: var(--seat);
     border-radius: var(--wd-radius-round);
-    touch-action: none;
+    pointer-events: none;
     user-select: none;
   }
 
@@ -173,46 +174,6 @@
   }
 
   /* External gate clasps around the Dantian ring (distinct shapes for stones vs tower/meridian) */
-  :where([data-ui="v16"][data-scene="meridian"]) .wd-gate-clasps {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: var(--wd-space-8);
-    padding-bottom: var(--wd-space-4);
-  }
-
-  :where([data-ui="v16"][data-scene="meridian"]) .wd-clasp {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--wd-space-4);
-    min-block-size: 36px;
-    padding: var(--wd-space-4) var(--wd-space-12);
-    border: var(--wd-border) dashed rgba(152, 61, 50, 0.52);
-    border-radius: var(--wd-radius-small);
-    background: var(--wd-paper-veil);
-    color: var(--wd-loss);
-    font-size: var(--wd-t1);
-    font-weight: var(--wd-weight-strong);
-    line-height: var(--wd-lh1);
-    box-shadow: var(--wd-shadow);
-  }
-
-  :where([data-ui="v16"][data-scene="meridian"]) .wd-clasp[data-met="true"] {
-    border-style: solid;
-    border-color: var(--wd-jade);
-    color: var(--wd-jade);
-    background: var(--wd-silk);
-  }
-
-  :where([data-ui="v16"][data-scene="meridian"]) .wd-clasp[data-shape="stone"] {
-    border-radius: 4px;
-  }
-
-  :where([data-ui="v16"][data-scene="meridian"]) .wd-clasp[data-shape="tower"] {
-    border-radius: var(--wd-radius-round);
-  }
-
   :where([data-ui="v16"][data-scene="meridian"]) .wd-float-layer {
     position: absolute;
     inset: 0;
@@ -249,6 +210,8 @@
   :where([data-ui="v16"][data-scene="meridian"]) .wd-zen-status-slot {
     display: flex;
     justify-content: center;
+    min-width: 0;
+    max-width: 100%;
     padding-bottom: var(--wd-space-8);
   }
 
@@ -262,7 +225,7 @@
     min-block-size: var(--wd-action-h);
     inline-size: min(100%, 460px);
     margin-inline: auto;
-    padding: var(--wd-space-12) var(--wd-gutter);
+    padding: var(--wd-space-8) var(--wd-gutter);
   }
 
   /* Left rail navigation on desktop 1280x800 */
@@ -328,9 +291,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: var(--wd-space-8);
-    padding-top: var(--wd-space-4);
+    min-height: 44px;
   }
 
   :where([data-ui="v16"][data-scene="meridian"]) .wd-meridian-canvas {
@@ -338,7 +301,7 @@
     inline-size: min(100%, 440px);
     block-size: min(100%, 380px);
     margin: auto;
-    min-block-size: 256px;
+    min-block-size: 0;
     border-radius: var(--wd-radius-sheet);
     background: radial-gradient(ellipse at 50% 48%, rgba(255, 248, 230, 0.76) 0%, rgba(199, 230, 222, 0.42) 66%, transparent 100%);
   }
@@ -433,14 +396,14 @@
   :where([data-ui="v16"][data-scene="meridian"]) .wd-dantian-node {
     position: absolute;
     left: 50%;
-    top: 80%;
+    top: 86%;
     transform: translate(-50%, -50%);
     display: inline-flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-inline-size: 64px;
-    min-block-size: 64px;
+    min-inline-size: 56px;
+    min-block-size: 56px;
     padding: var(--wd-space-4);
     border-radius: var(--wd-radius-round);
     border: 2px solid var(--wd-jade);
@@ -471,12 +434,32 @@
     }
   }
 
-  :where([data-ui="v16"][data-scene="meridian"]) .wd-meridian-jump-stamp {
-    position: absolute;
-    top: var(--wd-space-8);
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: var(--wd-z-notice);
+  .wd-zen-shortcuts { display: flex; gap: 6px; }
+  .wd-inhale { position: absolute; inline-size: 82px; block-size: 108px; pointer-events: auto;
+    touch-action: none; border-radius: 42%; }
+  .wd-zen-core .wd-dantian-ring { animation: wd-qi-fold 1.25s both; }
+  @keyframes wd-qi-fold {
+    0% { opacity: 0; transform: scale(1.15) }
+    30%, 65% { opacity: 1 }
+    100% { opacity: 0; transform: scale(.62) }
+  }
+  .wd-meridian-stage { grid-template-columns: minmax(0,1fr); }
+  .wd-pulse-current { font-size: 14px; color: var(--wd-ink); text-shadow: 0 1px var(--wd-silk); }
+  .wd-meridian-stage .wd-acupoint[data-parent="true"] .wd-acupoint-bead { outline: 2px dotted var(--wd-jade); }
+  .wd-meridian-stage .wd-acupoint[data-flash="true"] .wd-acupoint-bead { box-shadow: 0 0 0 10px #ffe1a577; }
+  .wd-meridian-backdrop::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(#f7efd8bb, #e6f4eed9), url(/art/summit/pine.webp) center/cover; }
+  .wd-pulse-index { display: grid; gap: 3px; }
+  @media (min-width: 1024px) {
+    .wd-cultivation-scene .wd-zen-shortcuts { display: none; }
+  }
+  @media (max-height: 665px) {
+    .wd-zen-core .wd-zen-figure-zone { block-size: 100%; }
+    .wd-zen-core .wd-seat-v16 { --seat: min(145px, 25dvh); }
+    .wd-cultivation-scene .wd-zen-realm-name { font-size: 20px; line-height: 24px; }
+    .wd-zen-core .wd-seat-v16-badge { bottom: -4px; }
+    .wd-meridian-canvas .wd-dantian-node { min-block-size: 48px; }
+    .wd-cultivation-scene .wd-cult-action-band { padding-block: 4px; }
   }
 
   :where([data-ui="v16"]) .meridian-route-pill {

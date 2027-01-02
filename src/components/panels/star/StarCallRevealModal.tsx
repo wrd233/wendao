@@ -1,25 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
-import { FastForward, RotateCw, Shield, Swords } from 'lucide-react';
-import { inkSynth } from '../../../audio/inkSynth';
-import {
-  GUARDIAN_FACTIONS,
-  GUARDIAN_ROLES,
-  STAR_CALL_POOLS,
-  STAR_GUARDIAN_MAP,
-  type GuardianId,
-  type GuardianPoolId,
-} from '../../../data/starGuardians';
-import { factionEmblemAsset, guardianPortraitAsset, starIconAsset } from '../../../data/towerEcology';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { GUARDIAN_FACTIONS, STAR_CALL_POOLS, STAR_GUARDIAN_MAP, type GuardianId, type GuardianPoolId } from '../../../data/starGuardians';
 import { readStarGuardians, unlockedGuardianSlots } from '../../../engine/starGuardians/engine';
 import type { StarCallOutcome } from '../../../engine/starGuardians/types';
 import { useWorldStore } from '../../../store/worldStore';
-import { formatNumber } from '../../../utils/format';
-import { Action, LootTray, ObjectSlot, RiteStamp, SilkScroll, type LootTrayEntry } from '../../system';
-import '../../../styles/scenes/armory.css';
+import { Action, LootTray, RiteStamp, SilkScroll, type LootTrayEntry } from '../../system';
+import { ArrivalFigure, arrivals, MoonPool } from './GuardianArrival';
+import '../../../styles/scenes/moonPool.css';
 
 export interface StarCallRevealModalProps {
   outcomes: StarCallOutcome[];
   pool: GuardianPoolId;
+  paid?: number;
+  exchange?: boolean;
+  bonus?: string;
+  failure?: string;
   count: 1 | 10;
   currencyCount: number;
   currencyName: string;
@@ -32,322 +26,132 @@ export interface StarCallRevealModalProps {
   onClose: () => void;
 }
 
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+// Never sort or splice the receipt. A film index is a reference into the original draw.
+export function arrivalsInOrder(rows: StarCallOutcome[]) {
+  return rows.flatMap((row, index) =>
+    row.kind === 'guardian' && row.guardianId && row.isNew && !row.convertedShards
+      ? [{ id: row.guardianId, index }] : []);
 }
 
-function highestTierOf(outcomes: readonly StarCallOutcome[]): 'venerable' | 'guardian' | 'trace' {
-  if (outcomes.some((o) => o.kind === 'guardian' && o.isVenerable)) return 'venerable';
-  if (outcomes.some((o) => o.kind === 'guardian')) return 'guardian';
-  return 'trace';
+export function starLine(row: StarCallOutcome, i: number): LootTrayEntry {
+  const key = String(i + 1).padStart(2, '0');
+  const name = row.guardianId && STAR_GUARDIAN_MAP[row.guardianId].name;
+  const base = {id: key, label: key + '　'};
+  if (row.kind === 'guardian' && name) {
+    return { ...base, label: base.label + name,
+      amount: row.convertedShards ? '折算碎玉 +' + row.convertedShards : row.isNew ? '新得本体' : '魂印 +1',
+      bucket: row.convertedShards ? 'converted' : 'settled' };
+  }
+  if (row.kind === 'traces' && row.tracesFaction) {
+    return { ...base, label: base.label + GUARDIAN_FACTIONS[row.tracesFaction].short + '道痕',
+      amount: '×' + row.tracesAmount + (row.bonusLabel ? '（含' + row.bonusLabel + '）' : '') };
+  }
+  return { ...base, amount: row.bonusLabel ?? '星道资粮' };
 }
 
 export function StarCallRevealModal({
-  outcomes,
-  pool,
-  count,
-  currencyCount,
-  currencyName,
-  canDraw1,
-  canDraw10,
-  deployedIds,
-  onDrawAgain,
-  onOpenRoster,
-  onGoTower,
-  onClose,
+  outcomes, pool, count, paid = count, currencyCount, currencyName, exchange, bonus, failure,
+  canDraw1, canDraw10, onDrawAgain, onOpenRoster, onGoTower, onClose,
 }: StarCallRevealModalProps) {
-  const state = useWorldStore();
-  const sg = readStarGuardians(state);
-  const slotCap = unlockedGuardianSlots(state);
-  const squad = deployedIds ?? sg.activeSquad;
+  const s = useWorldStore();
+  const sg = readStarGuardians(s);
+  const squad = sg.activeSquad;
+  const slots = unlockedGuardianSlots(s);
+  const [position, setPosition] = useState(0);
+  const [again, setAgain] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [fast, skip] = useState(false);
+  const surface = useRef<HTMLDivElement>(null);
+  const heroes = arrivalsInOrder(outcomes);
+  const hero = heroes[position];
+  const id = hero?.id;
+  const single = outcomes.length === 1;
+  const seat = id ? squad.indexOf(id) : -1;
+  const full = slots > 0 && squad.length >= slots;
+  const lead = full && squad[0] ? STAR_GUARDIAN_MAP[squad[0]].name : null;
+  const source = exchange ? '天机碎玉兑换' : STAR_CALL_POOLS[pool].name + (count === 10 ? ' · 十连' : ' · 单抽');
+  const cost = source + '　用 ' + paid + ' ' + currencyName + ' · 余 ' + currencyCount;
+  const summary = () => { setPosition(heroes.length); setAgain(false); skip(true); };
+  useLayoutEffect(() => { surface.current?.focus({preventScroll: true}); }, [position]);
 
-  const tier = useMemo(() => highestTierOf(outcomes), [outcomes]);
-  const [skipped, setSkipped] = useState(prefersReducedMotion);
-  const [selectedIdx, setSelectedIdx] = useState<number>(() => {
-    const hi = outcomes.findIndex((o) => o.kind === 'guardian' && o.isVenerable);
-    if (hi >= 0) return hi;
-    const g = outcomes.findIndex((o) => o.kind === 'guardian');
-    return g >= 0 ? g : 0;
-  });
-
-  useEffect(() => {
-    const hi = outcomes.findIndex((o) => o.kind === 'guardian' && o.isVenerable);
-    const g = outcomes.findIndex((o) => o.kind === 'guardian');
-    setSelectedIdx(hi >= 0 ? hi : g >= 0 ? g : 0);
-    setSkipped(prefersReducedMotion());
-    if (tier !== 'trace') inkSynth.playBreakthrough();
-    else inkSynth.playChime(2);
-  }, [outcomes, tier]);
-
-  const poolCfg = STAR_CALL_POOLS[pool];
-  const guardianHits = outcomes.filter((o): o is StarCallOutcome & { guardianId: GuardianId } =>
-    o.kind === 'guardian' && Boolean(o.guardianId),
-  );
-  const firstHeroId = guardianHits[0]?.guardianId;
-  const inspected = outcomes[selectedIdx];
-  const inspectedHero =
-    inspected?.kind === 'guardian' && inspected.guardianId ? STAR_GUARDIAN_MAP[inspected.guardianId] : null;
-  const inspectedOwned = inspectedHero ? Boolean(sg.owned[inspectedHero.id]) : false;
-  const inspectedDeployedIdx = inspectedHero ? squad.indexOf(inspectedHero.id) : -1;
-  const fullSquad = squad.length >= slotCap && slotCap > 0;
-  const leadName = squad[0] ? STAR_GUARDIAN_MAP[squad[0]]?.name : undefined;
-
-  function deployHeroNow(heroId: GuardianId) {
-    if (!sg.owned[heroId] || squad.includes(heroId)) return;
-    const next = squad.length >= slotCap ? [...squad.slice(1), heroId] : [...squad, heroId];
-    state.setActiveGuardians(next);
+  function deploy(target: GuardianId) {
+    const live = useWorldStore.getState();
+    const now = readStarGuardians(live);
+    const current = now.activeSquad;
+    if (live.saveEpoch !== s.saveEpoch || live.reincarnationCount !== s.reincarnationCount ||
+        !now.owned[target] || current.includes(target) || !slots ||
+        unlockedGuardianSlots(live) !== slots || current.join('|') !== squad.join('|')) {
+      setNotice('阵位有变，请再看一眼。');
+      return;
+    }
+    const ok = live.setActiveGuardians([...(full ? current.slice(1) : current), target]);
+    setNotice(ok ? '' : '未能更换，请检查阵位与存档。');
   }
 
-  // Group into P10 LootTray buckets: settled vs converted (distinctly separated)
-  const settledEntries: LootTrayEntry[] = [];
-  const convertedEntries: LootTrayEntry[] = [];
-  outcomes.forEach((o, i) => {
-    if (o.kind === 'guardian' && o.guardianId) {
-      const cfg = STAR_GUARDIAN_MAP[o.guardianId];
-      if (o.convertedShards) {
-        convertedEntries.push({
-          id: `conv-${i}`,
-          label: `${cfg.name}·满转折算`,
-          amount: `碎玉 +${o.convertedShards}`,
-          bucket: 'converted',
-          note: '折算',
-        });
-      } else {
-        settledEntries.push({
-          id: `hero-${i}`,
-          label: cfg.name,
-          amount: o.isNew ? '新得本体' : '重复魂印 +1',
-          bucket: 'settled',
-          note: o.isVenerable ? '九转尊者' : o.isNew ? '已收好' : '魂印',
-        });
-      }
-    } else if (o.kind === 'traces' && o.tracesFaction) {
-      settledEntries.push({
-        id: `trace-${i}`,
-        label: `${GUARDIAN_FACTIONS[o.tracesFaction].short}道痕`,
-        amount: `×${o.tracesAmount ?? 1}`,
-        bucket: 'settled',
-        note: '本派道痕',
-      });
-    } else {
-      settledEntries.push({
-        id: `gift-${i}`,
-        label: o.bonusLabel ?? '星道资粮',
-        amount: '×1',
-        bucket: 'settled',
-        note: '已收好',
-      });
-    }
-  });
-
-  const receiptKey = `starcall-${pool}-${count}-${outcomes.length}-${sg.pity.totalCalls}`;
-  const revealMode = skipped ? 'instant' : 'animated';
-
-  const title =
-    tier === 'venerable'
-      ? '尊者临凡'
-      : guardianHits.length >= 2
-        ? `喜逢 ${guardianHits.length} 位护道大能`
-        : guardianHits.length === 1
-          ? '护道大能赴约'
-          : '星辉落定 · 道痕归囊';
-
+  const roster = (who: GuardianId) => { onClose(); onOpenRoster(who); };
+  const lines = outcomes.map(starLine);
+  const label = id ? STAR_GUARDIAN_MAP[id].name : '星光落定';
   return (
-    <SilkScroll
-      title={title}
-      eyebrow={`${poolCfg.name} · 实用 ${count} ${currencyName}`}
-      purpose="brief"
-      wide
-      onClose={onClose}
-      actions={
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 'var(--wd-space-8)',
-            inlineSize: '100%',
-            flexWrap: 'wrap',
-          }}
-        >
-          <span className="wd-t2 wd-num" style={{ color: 'var(--wd-quiet)' }}>
-            余 {currencyName} <strong>{formatNumber(currencyCount)}</strong>
-          </span>
-
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }}>
-            <Action tone="secondary" size="compact" verb="收起" onIntent={onClose} />
-            {firstHeroId && (
-              <Action
-                tone="secondary"
-                size="compact"
-                icon={<Shield size={14} aria-hidden="true" />}
-                verb="布阵"
-                onIntent={() => {
-                  onClose();
-                  onOpenRoster(firstHeroId);
-                }}
-              />
-            )}
-            {firstHeroId && onGoTower && (
-              <Action
-                tone="battle"
-                size="compact"
-                icon={<Swords size={14} aria-hidden="true" />}
-                verb="进塔试手"
-                onIntent={() => {
-                  onClose();
-                  onGoTower();
-                }}
-              />
-            )}
-            <Action
-              tone="secondary"
-              size="compact"
-              icon={<RotateCw size={14} aria-hidden="true" />}
-              verb={count === 10 ? '再请十连' : '再请一抽'}
-              price={`${count} ${currencyName}`}
-              state={(count === 10 ? !canDraw10 : !canDraw1) ? 'disabled' : 'idle'}
-              onIntent={() => onDrawAgain(count)}
-            />
+    <SilkScroll title={label} panoramic immersive className="wd-meeting" onClose={again ? summary : onClose}>
+      <div ref={surface} tabIndex={-1} className="wd-arrival" data-fast={fast} data-summary={!hero}>
+        <MoonPool key={position} />
+        {hero && id ? <>
+          <ArrivalFigure key={id} id={id} next={!again ? heroes[position + 1]?.id : undefined} />
+          {(!single || !fast) && <div className="wd-meet-top">
+            <Action tone="secondary" size="compact" verb={again ? '返回所得' : '跳过'}
+              onIntent={single ? () => skip(true) : summary} />
+          </div>}
+          <div className="wd-meet-words" key={'words-' + id} aria-live="polite">
+            <RiteStamp inline outcome="win" sealText={STAR_GUARDIAN_MAP[id].sigil}
+              title={label} evidence={<q>{arrivals[id].line}</q>} />
+            {single && <div className="wd-single-detail">
+              <LootTray inline receiptKey={id} settled={[{id, label: '新得', amount: arrivals[id].use}]} reveal="instant" />
+              <p>{seat >= 0 ? '已入阵 · 第 ' + (seat + 1) + ' 席'
+                : lead ? '满席，上阵将换下 ' + lead : slots ? '尚未入阵' : '阵位未开'}</p>
+              {notice && <p role="status">{notice}</p>}
+              <div className="wd-seat-actions">
+                <Action tone="secondary" size="compact" verb="布阵细选" onIntent={() => roster(id)} />
+                {seat < 0 && sg.owned[id] && slots > 0 && <Action tone="rite"
+                  verb={lead ? '上阵 · 换下' + lead : '上阵'} onIntent={() => deploy(id)} />}
+                {seat >= 0 && onGoTower && <Action tone="battle" verb="进塔试手" onIntent={() => { onClose(); onGoTower(); }} />}
+              </div>
+              <p className="wd-meet-cost">{cost}</p>
+            </div>}
           </div>
-        </div>
-      }
-    >
-      <div className="wd-reveal-stage" data-pool={pool}>
-        <RiteStamp
-          outcome={tier === 'trace' ? 'unseal' : 'win'}
-          sealText={tier === 'venerable' ? '尊者' : guardianHits.length > 0 ? '赴约' : '道痕'}
-          title={title}
-          evidence={
-            <span className="wd-num">
-              {poolCfg.name} · 实用 {count} {currencyName} · 共得 {outcomes.length} 项（已收好）
-            </span>
-          }
-          onSkip={!skipped ? () => setSkipped(true) : undefined}
-        />
-
-        {/* ObjectSlot Grid showing every outcome in original order (body / duplicate / traces / converted) */}
-        <div
-          className="wd-reveal-grid"
-          data-single={outcomes.length === 1 ? 'true' : undefined}
-          role="group"
-          aria-label="本次请星所得"
-        >
-          {outcomes.map((o, i) => {
-            const isSelected = selectedIdx === i;
-            if (o.kind === 'guardian' && o.guardianId) {
-              const cfg = STAR_GUARDIAN_MAP[o.guardianId];
-              return (
-                <ObjectSlot
-                  key={i}
-                  id={`${o.guardianId}-${i}`}
-                  name={`${cfg.name}，${o.isNew ? '新得本体' : o.convertedShards ? `折算碎玉 ${o.convertedShards}` : '重复魂印 +1'}`}
-                  shortName={cfg.name}
-                  art={guardianPortraitAsset(o.guardianId, Boolean(o.isVenerable))}
-                  grade={o.isVenerable ? 'mythic' : 'legendary'}
-                  size={64}
-                  selected={isSelected}
-                  state={o.isNew ? 'pending' : 'owned'}
-                  stateLabel={o.convertedShards ? `碎玉+${o.convertedShards}` : o.isNew ? '新大能' : '魂印+1'}
-                  onSelect={() => setSelectedIdx(i)}
-                />
-              );
-            }
-            if (o.kind === 'traces' && o.tracesFaction) {
-              const faction = GUARDIAN_FACTIONS[o.tracesFaction];
-              return (
-                <ObjectSlot
-                  key={i}
-                  id={`trace-${i}`}
-                  name={`${faction.short}道痕 ×${o.tracesAmount ?? 1}`}
-                  shortName={`${faction.short}道痕`}
-                  art={factionEmblemAsset(o.tracesFaction)}
-                  grade="rare"
-                  size={64}
-                  count={`×${o.tracesAmount ?? 1}`}
-                  selected={isSelected}
-                  state="owned"
-                  stateLabel="道痕"
-                  onSelect={() => setSelectedIdx(i)}
-                />
-              );
-            }
-            return (
-              <ObjectSlot
-                key={i}
-                id={`gift-${i}`}
-                name={o.bonusLabel ?? '星道资粮'}
-                shortName={o.bonusLabel ?? '资粮'}
-                art={starIconAsset('essence_stone')}
-                grade="uncommon"
-                size={64}
-                selected={isSelected}
-                state="owned"
-                stateLabel="资粮"
-                onSelect={() => setSelectedIdx(i)}
-              />
-            );
-          })}
-        </div>
-
-        {/* Selected Guardian Action Card: explicit auto-deploy vs full-squad replacement warning */}
-        {inspectedHero && (
-          <div className="wd-reveal-hero-banner">
-            <img
-              src={guardianPortraitAsset(inspectedHero.id, Boolean(inspected?.isVenerable))}
-              alt={inspectedHero.name}
-              style={{ inlineSize: 64, blockSize: 64, borderRadius: 'var(--wd-radius-small)', objectFit: 'cover' }}
-              draggable={false}
-            />
-            <div style={{ display: 'grid', gap: 'var(--wd-space-4)', minWidth: 0 }}>
-              <strong className="wd-t3">
-                {inspectedHero.name} · {GUARDIAN_FACTIONS[inspectedHero.faction].short} · {GUARDIAN_ROLES[inspectedHero.role].short}
-              </strong>
-              <p className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
-                「{inspectedHero.tagline}」 · {inspectedHero.ultimateName}
-              </p>
-              {inspectedOwned && inspectedDeployedIdx >= 0 ? (
-                <span className="wd-t1" style={{ color: 'var(--wd-jade)', fontWeight: 700 }}>
-                  已在阵中（第 {inspectedDeployedIdx + 1} 席）
-                </span>
-              ) : inspectedOwned && slotCap > 0 ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }}>
-                  {fullSquad && leadName && (
-                    <span className="wd-t1" style={{ color: 'var(--wd-loss)', fontWeight: 700 }}>
-                      满席，上阵将换下 {leadName}
-                    </span>
-                  )}
-                  <Action
-                    tone="battle"
-                    size="compact"
-                    verb={fullSquad && leadName ? `上阵（换下${leadName}）` : '编入出战席'}
-                    onIntent={() => deployHeroNow(inspectedHero.id)}
-                  />
-                </div>
-              ) : null}
+          <footer className="wd-meet-bottom">
+            {single ? <Action tone="secondary" verb="收起" onIntent={onClose} /> :
+              <Action tone="secondary" verb={!again && position + 1 < heroes.length ? '下一位' : '看所得'}
+                consequence={`${position + 1} / ${heroes.length}`}
+                onIntent={() => !again && position + 1 < heroes.length ? setPosition(position + 1) : summary()} />}
+          </footer>
+        </> : (
+          <section className="wd-call-summary">
+            <RiteStamp inline outcome="unseal" sealText="星"
+              title={heroes.length ? `今夜初见 · ${heroes.length} 位` : '星光落定'} evidence={cost} />
+            <div className="wd-sum-body" data-local-scroll="">
+              {heroes.map(({ id, index }, n) => {
+                const place = squad.indexOf(id);
+                return <div className="wd-new-friend" key={index}>
+                  <button type="button" aria-label={'重看' + STAR_GUARDIAN_MAP[id].name}
+                    onClick={() => { setAgain(true); setPosition(n); }}>
+                    <strong>{STAR_GUARDIAN_MAP[id].name}　<small>重看</small></strong>
+                    <span>{arrivals[id].use}</span>
+                  </button>
+                  <Action tone="secondary" size="compact" verb="布阵" consequence={place >= 0 ? `第 ${place + 1} 席` : '未入阵'}
+                    onIntent={() => roster(id)} />
+                </div>;
+              })}
+              {bonus && <p>星潮另赠 · {bonus}</p>}
+              <LootTray inline receiptKey={source} settled={lines} reveal="instant" title="按所得先后逐笔列出" />
             </div>
-          </div>
-        )}
-
-        <LootTray
-          receiptKey={receiptKey}
-          title="本批清点"
-          settled={settledEntries}
-          converted={convertedEntries}
-          reveal={revealMode}
-          onSkip={!skipped ? () => setSkipped(true) : undefined}
-        />
-
-        {!skipped && (
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <Action
-              tone="link"
-              size="compact"
-              icon={<FastForward size={14} aria-hidden="true" />}
-              verb="跳过演出"
-              onIntent={() => setSkipped(true)}
-            />
-          </div>
+            {failure && <p role="alert">{failure}</p>}
+            <footer className="wd-summary-controls">
+              {!exchange && <Action tone="secondary" size="compact" verb={count === 10 ? '再请十连' : '再请一抽'}
+                price={count + ' ' + currencyName} state={(count === 10 ? canDraw10 : canDraw1) ? 'idle' : 'disabled'}
+                onIntent={() => onDrawAgain(count)} />}
+              <Action tone="battle" verb="收起" onIntent={onClose} />
+            </footer>
+          </section>
         )}
       </div>
     </SilkScroll>

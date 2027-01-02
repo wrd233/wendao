@@ -1,3 +1,5 @@
+import { toGrandStageRef } from '../../../data/grandTowerContract';
+import { surfaceKeys } from '../../system/surfaceKeys';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Lock, UserPlus } from 'lucide-react';
@@ -9,7 +11,7 @@ import { practiceSetup, type PracticeOverrides } from '../../../engine/towerInk/
 import type { InkResult } from '../../../engine/towerFusion';
 import { useWorldStore } from '../../../store/worldStore';
 import { InkDuel } from '../../towerInk/InkDuel';
-import { defeatReading, encounterId } from '../../towerInk/battleReport';
+import { defeatReading, encounterId, type DefeatReading } from '../../towerInk/battleReport';
 import type { ExamTrace } from '../../towerInk/examTrace';
 import { Action, JadeControl, ObjectSlot, RiteStamp } from '../../system';
 import { ARTS, FORMS, STANCES } from './approach';
@@ -49,7 +51,28 @@ export function reviewPractice(trial: Trial, result: InkResult) {
   };
 }
 
+// Check the recorded real inputs against the read-only arena before making a comparison.
+// An ambush or carried state may be impossible to reproduce in an isolated bout.
+export function verifyPrior(prior: DefeatReading) {
+  const w = prior.witness;
+  const s = useWorldStore.getState();
+  if (!w || w.epoch !== s.saveEpoch || w.intrusion) return false;
+  try {
+    const replay = s.previewPractice(prior.floor, prior.plan, {
+      ...EXAM_PRODUCER, seed: prior.seed, tape: w.tape, attemptID: 'tower/' + prior.floor + '/0',
+    });
+    return Boolean(replay && replay.seed === prior.seed &&
+      replay.observations[0]?.setupFingerprint === w.fingerprint &&
+      replay.guardians.join('|') === w.guardians.join('|') &&
+      replay.summary.reason === prior.reason && replay.summary.ticks === prior.ticks &&
+      replay.summary.hp === w.hp && replay.summary.enemyHp === prior.enemyHp);
+  } catch {
+    return false;
+  }
+}
+
 export default function PracticeRoom({ floor, plan, prior, close }: PracticeProps & { close: () => void }) {
+  const [matched] = useState(() => prior?.floor === floor && verifyPrior(prior));
   const [roster] = useState(() => {
     const s = useWorldStore.getState();
     return { sg: readStarGuardians(s), slots: Math.min(2, unlockedGuardianSlots(s)) };
@@ -127,6 +150,12 @@ export default function PracticeRoom({ floor, plan, prior, close }: PracticeProp
   const originalNames = roster.sg.activeSquad.map((id) => STAR_GUARDIANS.find((g) => g.id === id)?.name).join('、') || '独战';
   const temporaryNames = seats.filter(Boolean).map((id) => STAR_GUARDIANS.find((g) => g.id === id)?.name).join('、') || '独战';
 
+  const changed = [
+    plan.form !== form && ARTS[form].name,
+    plan.stance !== stance && STANCES[stance] + '式',
+    plan.auto !== auto && (auto ? '托管' : '亲控'),
+    edited && temporaryNames !== originalNames && temporaryNames,
+  ].filter(Boolean).join('、');
   const content = (
     <div
       className="wd-practice-shade"
@@ -136,20 +165,15 @@ export default function PracticeRoom({ floor, plan, prior, close }: PracticeProp
       onClick={(e) => {
         if (e.target === e.currentTarget && !running) close();
       }}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && !running) {
-          e.preventDefault();
-          e.stopPropagation();
-          close();
-        }
-      }}
+      onKeyDown={event => surfaceKeys(event, running ? undefined : pickingSeat !== null
+        ? () => setPickingSeat(null) : close)}
     >
       <section className="wd-practice-room" role="dialog" aria-modal="true" aria-label="免费同敌试演">
         <header className="wd-practice-head">
           <div>
-            <strong className="wd-t4">心镜演武 · 第 {floor} 关</strong>
+            <strong className="wd-t4">心镜 · {toGrandStageRef(floor).label}</strong>
             <p className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
-              不耗资粮，不算通关。镜里改的，出镜便散。
+              免费无奖 · 出镜还原。
             </p>
           </div>
           <Action
@@ -170,9 +194,10 @@ export default function PracticeRoom({ floor, plan, prior, close }: PracticeProp
             data-encounter-id={encounterId(floor)}
           >
             <p className="wd-t2" style={{ color: 'var(--wd-quiet)' }}>
-              {prior
-                ? '还是上回那场敌情，用你眼下的装束再试。无丹耗、无掉落、无首通与经验，镜中变化不带出。'
-                : '按当下装束同敌试演。无丹耗、无掉落、无首通与经验，镜中变化不带出。'}
+              {prior ? matched
+                ? `同敌复盘 · 已核对原局。${changed ? '这次换' + changed : '沿用原阵'}。`
+                : '原局未能复现。只试当前整备，不作胜负对照。'
+                : '按当前整备试招。'} 不耗丹，不算通关，不得经验。
             </p>
 
             {recommendation?.kind === 'offerSameEnemyPractice' && (
@@ -189,6 +214,16 @@ export default function PracticeRoom({ floor, plan, prior, close }: PracticeProp
               />
             )}
 
+            <Action tone="secondary" size="compact" verb="只换一式"
+              consequence={`${STANCES[plan.stance]}式 → ${STANCES[plan.stance === 'A' ? 'B' : 'A']}式 · 其余还原`}
+              testId="practice-change-one" onIntent={() => {
+                choose(plan.form);
+                setAuto(plan.auto);
+                setSeats(Array.from({length: 2}, (_, i) => i < roster.slots ? roster.sg.activeSquad[i] ?? '' : ''));
+                setPickingSeat(null);
+                edit(false);
+                switchStance(plan.stance === 'A' ? 'B' : 'A');
+              }} />
             <JadeControl
               kind="single"
               label="兵形"
@@ -321,13 +356,6 @@ export default function PracticeRoom({ floor, plan, prior, close }: PracticeProp
                   testId="exam-local-mute"
                   onIntent={() => mute(!muted)}
                 />
-                <Action
-                  tone="secondary"
-                  size="compact"
-                  verb="只换一式"
-                  testId="practice-change-one"
-                  onIntent={() => switchStance(stance === 'A' ? 'B' : 'A')}
-                />
               </div>
             </div>
 
@@ -341,6 +369,7 @@ export default function PracticeRoom({ floor, plan, prior, close }: PracticeProp
             <Action
               tone="rite"
               fullWidth
+              className="wd-start-practice"
               verb="开始试演"
               consequence="1 倍速 · 无消耗"
               testId="practice-start"
@@ -388,7 +417,6 @@ export default function PracticeRoom({ floor, plan, prior, close }: PracticeProp
                   dataAttrs={{ 'data-reward': 'none' }}
                   next={
                     <>
-                      <Action tone="secondary" size="compact" verb="退出试演" onIntent={close} />
                       <Action
                         tone="battle"
                         size="compact"
@@ -402,20 +430,27 @@ export default function PracticeRoom({ floor, plan, prior, close }: PracticeProp
                     </>
                   }
                 >
-                  {result.diagnosis && <p className="wd-t2">{result.diagnosis.text}</p>}
+                  {!prior && result.diagnosis && <p className="wd-t2">{result.diagnosis.text}</p>}
                   {prior && (
-                    <JadeControl
+                    <>
+                      {matched ? <div className="wd-stat-grid" aria-label="两战比较">
+                        <div className="wd-stat-cell">原局 · {STANCES[plan.stance]}式<strong>敌余 {Math.ceil(prior.enemyHp)}</strong></div>
+                        <div className="wd-stat-cell">试局 · {changed || '原阵'}<strong>敌余 {Math.ceil(result.summary.enemyHp)}</strong></div>
+                      </div> : <p>原局未能复现，不能作同局比较。</p>}
+                      <JadeControl
                       kind="disclosure"
-                      defaultOpen
                       label={`原局 · ${prior.ticks} 刻 · 敌余气血 ${Math.ceil(prior.enemyHp)}`}
                       triggerTestId="practice-result-review"
                     >
                       <p className="wd-t2">{prior.diagnosis.text}</p>
+                      {result.diagnosis && <p className="wd-t2">试局 · {result.diagnosis.text}</p>}
                     </JadeControl>
+                    </>
                   )}
-                  <p className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
-                    不耗资粮，不算通关。镜里改的，出镜便散。
-                  </p>
+                  {matched && prior && <p className="wd-t2">
+                    {prior.enemyHp === result.summary.enemyHp ? '两场敌人余血相同。'
+                      : `这一场，敌人${prior.enemyHp > result.summary.enemyHp ? '少' : '多'}剩 ${Math.abs(Math.ceil(prior.enemyHp) - Math.ceil(result.summary.enemyHp)).toLocaleString('zh-CN')} 气血。`}
+                  </p>}
                 </RiteStamp>
               </div>
             )}

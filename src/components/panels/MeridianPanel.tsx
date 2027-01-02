@@ -19,8 +19,8 @@ import {
   REGULAR_MERIDIANS,
   type GreaterMeridianRoute,
 } from '../../data/meridians';
-import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
-import { immortalRankName, isGreaterPass, realmStageDisplay } from '../../data/heartDemon';
+import { REALMS } from '../../data/realms';
+import { stageName, qiReading } from '../system/cultivationReading';
 import { JadePopover } from '../gameUi';
 import { computeSixAttributes } from '../../engine/attributeEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
@@ -132,10 +132,9 @@ export function MeridianPanel({
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
   const income = nextSecondQi(state, stats.qiPerSec);
-  const realm = getRealmByIndex(state.realmIndex);
-  const nextRealm = state.realmIndex < REALMS.length - 1 ? getRealmByIndex(state.realmIndex + 1) : null;
+  const nextRealm = state.realmIndex < REALMS.length - 1 ? REALMS[state.realmIndex + 1] : null;
   const goal = cultivationGoal(state, stats.caveQiPerSec, cave);
-  const overview = () => openSheet(pathRealm(state.realmIndex) ? 'shell:dao-paths' : 'shell:gates');
+  const overview = () => openSheet(goal.paths && pathRealm(state.realmIndex) ? 'shell:dao-paths' : 'shell:gates');
   const canBreakthrough = goal.ready;
   const overflowQi = overflowQiAmount(state);
   const reveal = meridianDisclosure(state);
@@ -148,16 +147,12 @@ export function MeridianPanel({
   const [jumpStamp, setJumpStamp] = useState<{ key: number; seal: string; title: string; delta: string } | null>(null);
   const jumpSeq = useRef(0);
   const nodeRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const prevRealmRef = useRef({
-    realmIndex: state.realmIndex,
-    realmSubStage: state.realmSubStage,
-    income,
-    atk: stats.swordDamage,
-  });
-
+  const currentStage = stageName(state);
+  const { target: qiTarget, fill, percent, capacity, label } = qiReading(state, goal);
+  const nearBreakthrough = !canBreakthrough && fill >= .85;
+  const prevStage = useRef(currentStage);
   const triggerJumpStamp = useCallback((seal: string, title: string, delta: string) => {
-    const key = ++jumpSeq.current;
-    setJumpStamp({ key, seal, title, delta });
+    setJumpStamp({ key: ++jumpSeq.current, seal, title, delta });
   }, []);
 
   useEffect(() => {
@@ -166,50 +161,12 @@ export function MeridianPanel({
     return () => window.clearTimeout(timer);
   }, [jumpStamp]);
 
-  const realmDisplay = isGreaterPass(state.realmIndex)
-    ? realmStageDisplay(realm.name, state.realmSubStage)
-    : { name: state.realmIndex === IMMORTAL_REALM_INDEX ? immortalRankName(state.immortalRank) : realm.name };
-
   useEffect(() => {
-    const prev = prevRealmRef.current;
-    const steppedUp =
-      state.realmIndex > prev.realmIndex ||
-      (state.realmIndex === prev.realmIndex && state.realmSubStage > prev.realmSubStage);
-    if (steppedUp && !state.tribulationResult) {
-      const dAtk = Math.round(stats.swordDamage - prev.atk);
-      const dQi = income - prev.income;
-      const parts: string[] = [];
-      if (dAtk > 0) parts.push(`攻势 +${formatNumber(dAtk)}`);
-      if (dQi >= 0.1) parts.push(`聚气 +${dQi < 10 ? dQi.toFixed(1) : formatNumber(dQi)}/秒`);
-      const stageTitle = realmDisplay.badge ? `${realmDisplay.name} · ${realmDisplay.badge}` : realmDisplay.name;
-      triggerJumpStamp('破境', stageTitle, parts.join(' · ') || '境界稳固，气海扩容');
-      inkSynth.playBreakthrough();
-    }
-    prevRealmRef.current = {
-      realmIndex: state.realmIndex,
-      realmSubStage: state.realmSubStage,
-      income,
-      atk: stats.swordDamage,
-    };
-  }, [
-    state.realmIndex,
-    state.realmSubStage,
-    state.tribulationResult,
-    stats.swordDamage,
-    income,
-    realmDisplay.name,
-    realmDisplay.badge,
-    triggerJumpStamp,
-  ]);
-
-  const qiGate = goal.gates.find((g) => g.id === 'qi');
-  const qiTarget = Math.max(1, qiGate?.required ?? realm.qiCap);
-  const qiProgress = Math.min(100, Math.floor((state.qi / qiTarget) * 100));
-  const metGateCount = goal.gates.filter((g) => g.current >= g.required).length;
-  const nearBreakthrough =
-    !canBreakthrough &&
-    !!nextRealm &&
-    (qiProgress >= 85 || (goal.gates.length > 0 && metGateCount >= goal.gates.length - 1 && qiProgress >= 65));
+    if (prevStage.current === currentStage) return;
+    prevStage.current = currentStage;
+    setLastOpening('');
+    setJumpStamp(null);
+  }, [currentStage]);
 
   const automatic = state.daoUpgrades.dao_auto_meridian > 0 || immortalTalentRank(state, 'primordial_memory') > 0;
   useEffect(() => {
@@ -261,6 +218,11 @@ export function MeridianPanel({
     visibleNodes.find((n) => !unlocked.has(n.id) && n.parents.every((id) => unlocked.has(id))) ??
     visibleNodes.find((n) => !unlocked.has(n.id)) ??
     visibleNodes[visibleNodes.length - 1];
+
+  useEffect(() => {
+    if (guide?.anchor && ['meridian-qi','meridian-spirit','meridian-sword','meridian-temper'].includes(guide.anchor)
+        && window.matchMedia?.('(max-width: 1023px)').matches) openSheet('meridian:map');
+  }, [guide]);
 
   const firstMissing = inspected.parents.find((id) => !unlocked.has(id));
   let firstBlock = ALL_MERIDIANS.find((n) => n.id === firstMissing);
@@ -335,21 +297,17 @@ export function MeridianPanel({
       : null;
 
   function openPoint() {
-    if (!projected) return;
-    const afterStats = computeDerivedStats(projected, cave);
-    const dQi = nextSecondQi(projected, afterStats.qiPerSec) - income;
+    const before = useGameStore.getState();
+    if (!projected || !canUnlockMeridian(before, inspected)) return;
+    witnessPoint(inspected.id, () => before.unlockMeridian(inspected.id));
+    const fresh = useGameStore.getState();
+    if (!fresh.unlockedMeridians.includes(inspected.id)) return;
+    setFocused(inspected.id);
+    const afterStats = computeDerivedStats(fresh, evaluateGameCave(fresh));
+    const dQi = nextSecondQi(fresh, afterStats.qiPerSec) - income;
     const dAtk = Math.round(afterStats.swordDamage - stats.swordDamage);
     const dSpirit = Math.round(afterStats.spiritMax - stats.spiritMax);
-    witnessPoint(inspected.id, () => state.unlockMeridian(inspected.id));
-    setFocused(null);
-    // Same-frame breakthrough re-read from authoritative store state (05 §5.2)
-    const fresh = useGameStore.getState();
-    const freshCave = evaluateGameCave(fresh);
-    const freshStats = computeDerivedStats(fresh, freshCave);
-    const freshGoal = cultivationGoal(fresh, freshStats.caveQiPerSec, freshCave);
-    setLastOpening(
-      `${inspected.name}已通 · 花费 ${formatNumber(inspected.qiCost)} 灵气${freshGoal.ready ? ' · 可破境' : ''}`,
-    );
+    setLastOpening(`${inspected.name}已通 · 花费 ${formatNumber(inspected.qiCost)} 灵气`);
     const jumpParts: string[] = [];
     if (dQi >= 0.05) jumpParts.push(`聚气 +${dQi < 10 ? dQi.toFixed(1) : formatNumber(dQi)}/秒`);
     if (dAtk > 0) jumpParts.push(`攻势 +${formatNumber(dAtk)}`);
@@ -380,11 +338,11 @@ export function MeridianPanel({
   const layerHint = alreadyOpen ? '已通 · ' + layerNeeds + '生效' : layerNeeds + '可冲';
   const points = {
     small: [
-      [50, 80],
+      [50, 86],
       [20, 64],
       [22, 36],
-      [50, 56],
-      [50, 32],
+      [50, 59],
+      [50, 36],
       [80, 64],
       [78, 36],
       [48, 12],
@@ -481,6 +439,7 @@ export function MeridianPanel({
     </div>
   );
 
+  const parentNames = inspected.parents.map(id => ALL_MERIDIANS.find(n => n.id === id)?.name).filter(Boolean).join('、');
   const primaryStatusText =
     temperNote || lastOpening
       ? temperNote ?? lastOpening
@@ -488,14 +447,14 @@ export function MeridianPanel({
         ? layerHint
         : nextLayer
           ? '十二正经已通'
-          : `${inspected.name} · ${benefit}`;
+          : `${inspected.name}${alreadyOpen ? '已通' : ''} · ${benefit}`;
 
   return (
     <div className="wd-scroll-layout" data-ui="v16" data-scene="meridian">
       <div className="wd-meridian-backdrop" aria-hidden="true" />
 
       {/* Desktop Left Rail (256px): Layers, Flow Focus & Meridian Classics */}
-      <aside className="wd-scroll-left" aria-label="脉道分卷与导流">
+      <aside className="wd-scroll-left" data-local-scroll="" aria-label="脉道分卷与导流">
         {showRegularTab && (
           <div className="wd-rail-card" role="group" aria-label="切换经脉图">
             <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>经脉图卷</span>
@@ -507,7 +466,7 @@ export function MeridianPanel({
 
         <div className="wd-rail-card">
           <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>周天导流</span>
-          {flowControls(false)}
+          {flowControls(sheet !== 'meridian:map')}
         </div>
 
         <div className="wd-rail-card">
@@ -559,6 +518,7 @@ export function MeridianPanel({
             <button
               type="button"
               className="wd-rail-btn"
+              data-guide={sheet !== 'meridian:map' ? 'meridian-temper' : undefined}
               aria-disabled={!overflowQi}
               onClick={handleDirectTemper}
             >
@@ -583,19 +543,16 @@ export function MeridianPanel({
           }
         >
           <div className="wd-meridian-top-strip">
-            {showRegularTab && (
-              <div style={{ display: 'inline-flex', gap: 'var(--wd-space-4)', flexWrap: 'wrap' }} role="group" aria-label="经脉层级">
-                {layerButtons(false)}
-              </div>
-            )}
+            <strong className="wd-pulse-current">{currentStage} · {label} {percent}</strong>
             {available.length > 0 && (
               <Action
                 tone="secondary"
                 size="compact"
-                verb={`直达可冲 (${available.length})`}
+                verb={`可冲 ${available.length} 穴 ›`}
                 ariaLabel={`直达可冲穴位（${available.length}）`}
                 onIntent={() => {
-                  const node = available[0];
+                  const index = available.findIndex(node => node.id === inspected.id);
+                  const node = available[(index + 1) % available.length];
                   setLayer(node.group ?? 'small');
                   setFocused(node.id);
                   setLastOpening('');
@@ -605,17 +562,11 @@ export function MeridianPanel({
           </div>
 
           <div className="wd-meridian-canvas" role="region" aria-label="经脉脉道图">
-            {jumpStamp && (
-              <div key={jumpStamp.key} className="wd-meridian-jump-stamp">
-                <OneLine kind="progress" value={`${jumpStamp.seal} · ${jumpStamp.title}`} reason={jumpStamp.delta} />
-              </div>
-            )}
-
             <svg className="wd-meridian-svg" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true">
               {visibleNodes.map((n, i) =>
                 n.parents.map((id) => {
                   const [x, y] = points[i];
-                  const [u, v] = points[visibleNodes.findIndex((p) => p.id === id)] ?? [50, 80];
+                  const [u, v] = points[visibleNodes.findIndex((p) => p.id === id)] ?? [50, 86];
                   const lit = unlocked.has(n.id);
                   const d = `M${u} ${v} Q${(x + u) / 2 + (x < 50 ? -5 : 5)} ${(y + v) / 2 + 4} ${x} ${y}`;
                   return (
@@ -643,7 +594,7 @@ export function MeridianPanel({
             >
               <span>吐纳</span>
               <span className="wd-t1">
-                {state.qi > 0 && state.qi < realm.qiCap * 0.01 ? '<1' : Math.floor((state.qi / realm.qiCap) * 100)}%
+                +{formatNumber(gain)}
               </span>
             </button>
 
@@ -661,6 +612,8 @@ export function MeridianPanel({
                   style={{ left: points[i][0] + '%', top: points[i][1] + '%' }}
                   aria-pressed={node === inspected}
                   data-open={unlocked.has(node.id)}
+                  data-parent={inspected.parents.includes(node.id)}
+                  data-flash={!!lastOpening && !!jumpStamp && inspected === node}
                   data-ready={canUnlockMeridian(state, node)}
                   aria-label={
                     node.name +
@@ -690,61 +643,12 @@ export function MeridianPanel({
             <OneLine
               kind={!layerAllowed ? 'blocker' : projected ? 'progress' : 'info'}
               value={primaryStatusText}
-              reason={
-                !alreadyOpen && layerAllowed && !blocker && inspected.qiCost > state.qi
-                  ? `还差 ${formatNumber(Math.ceil(inspected.qiCost - state.qi))} 灵气`
-                  : undefined
-              }
+              reason={lastOpening && jumpStamp ? jumpStamp.delta : blocker ? '先通' + blocker.name
+                : parentNames ? '接' + parentNames : undefined}
               inspect={() => openSheet('meridian:map')}
               inspectLabel="查看经脉周天图详情"
             />
           </div>
-        </div>
-
-        {/* Mobile Secondary Strip (hidden on desktop where Left Rail owns these) */}
-        <div className="wd-meridian-tools-mobile">
-          {flowControls(true)}
-          <Action
-            tone="secondary"
-            size="compact"
-            icon={<Moon size={14} aria-hidden="true" />}
-            verb="六试"
-            dataAttrs={{ 'data-inner-open': 'trials' }}
-            onIntent={() => {
-              inkSynth.play({ kind: 'unroll' });
-              setEntry('trials');
-            }}
-          />
-          <Action
-            tone="secondary"
-            size="compact"
-            icon={<BookOpen size={14} aria-hidden="true" />}
-            verb="手记"
-            dataAttrs={{ 'data-inner-open': 'journal' }}
-            onIntent={() => {
-              inkSynth.play({ kind: 'unroll' });
-              setEntry('journal');
-            }}
-          />
-          {showOverclock && (
-            <Action
-              tone="secondary"
-              size="compact"
-              verb={overclockLevel > 0 ? `灵纹 ${overclockLevel}` : '灵纹'}
-              dataAttrs={{ 'data-inner-open': 'overclock' }}
-              onIntent={() => openSheet('meridian:overclock')}
-            />
-          )}
-          {showTemper && (
-            <Action
-              tone="secondary"
-              size="compact"
-              verb="淬体"
-              state={overflowQi > 0 ? 'idle' : 'disabled'}
-              dataAttrs={{ 'data-guide': 'meridian-temper' }}
-              onIntent={handleDirectTemper}
-            />
-          )}
         </div>
 
         {/* Bottom 80px Action Band */}
@@ -752,7 +656,7 @@ export function MeridianPanel({
           <Action
             tone="secondary"
             size="compact"
-            verb={showRoutes ? '路线' : '详情'}
+            verb={showRoutes ? '路线' : '脉谱'}
             dataAttrs={{ 'data-inner-open': 'map' }}
             onIntent={() => openSheet('meridian:map')}
           />
@@ -807,8 +711,10 @@ export function MeridianPanel({
             <Action
               tone={canBreakthrough ? 'rite' : 'secondary'}
               size="compact"
-              verb={canBreakthrough ? '破境' : `${qiProgress}%`}
-              ariaLabel={canBreakthrough ? '立即突破' : `破境进度 ${qiProgress}%`}
+              verb={canBreakthrough && !goal.paths ? '破境' : '条件'}
+              price={canBreakthrough && !goal.paths ? goal.minor ? formatNumber(qiTarget) + ' 灵气'
+                : goal.gates.some(g => g.id === 'stones') ? formatNumber(goal.gates.find(g => g.id === 'stones')!.required) + ' 灵石' : undefined : undefined}
+              ariaLabel={canBreakthrough ? undefined : `查看破境条件，灵气 ${percent}`}
               dataAttrs={{
                 'data-guide': 'breakthrough',
                 'data-ready': String(canBreakthrough),
@@ -822,11 +728,11 @@ export function MeridianPanel({
       </div>
 
       {/* Desktop Right Desk (320-384px): Selected Acupoint Inspector & Accessible Sequence List */}
-      <aside className="wd-scroll-right" aria-label="穴位明细玉简">
+      <aside className="wd-scroll-right" data-local-scroll="" aria-label="穴位明细玉简">
         <JadeLedger
           mode="inline"
           subject={inspected.name}
-          snapshot={`${realmDisplay.name} · 气海 ${formatNumber(state.qi)} / ${formatNumber(realm.qiCap)}`}
+          snapshot={`${currentStage} · 气海总容量 ${formatNumber(capacity)}`}
           sections={[
             {
               id: 'selected-node',
@@ -942,7 +848,8 @@ export function MeridianPanel({
                 {preview !== null && preview.toFixed(1) !== income.toFixed(1) && ` → ${preview.toFixed(1)}`}
               </span>
               <span>吐纳 +{formatNumber(gain)}</span>
-              <span>气海 {formatNumber(state.qi)} / {formatNumber(realm.qiCap)}</span>
+              <span>{goal.title} · {formatNumber(state.qi)} / {formatNumber(qiTarget)} 灵气</span>
+              <span>气海总容量 {formatNumber(capacity)}</span>
             </div>
           </div>
 
@@ -961,6 +868,62 @@ export function MeridianPanel({
               {layerButtons(true)}
             </div>
           )}
+
+          <div className="wd-pulse-index">
+            {selectableNodes.map(point => (
+              <button type="button" className="wd-rail-btn" key={point.id} aria-pressed={point === inspected}
+                onClick={() => { setFocused(point.id); setLastOpening(''); closeSheet(); }}>
+                {point.parents.map(id => ALL_MERIDIANS.find(n => n.id === id)?.name).join('、')} → {point.name}
+                <span>{unlocked.has(point.id) ? '已通' : formatNumber(point.qiCost) + ' 灵气'}</span>
+              </button>
+            ))}
+          </div>
+        <div className="wd-meridian-tools-mobile">
+          {flowControls(true)}
+          <Action
+            tone="secondary"
+            size="compact"
+            icon={<Moon size={14} aria-hidden="true" />}
+            verb="六试"
+            dataAttrs={{ 'data-inner-open': 'trials' }}
+            onIntent={() => {
+              inkSynth.play({ kind: 'unroll' });
+              closeSheet();
+              setEntry('trials');
+            }}
+          />
+          <Action
+            tone="secondary"
+            size="compact"
+            icon={<BookOpen size={14} aria-hidden="true" />}
+            verb="手记"
+            dataAttrs={{ 'data-inner-open': 'journal' }}
+            onIntent={() => {
+              inkSynth.play({ kind: 'unroll' });
+              closeSheet();
+              setEntry('journal');
+            }}
+          />
+          {showOverclock && (
+            <Action
+              tone="secondary"
+              size="compact"
+              verb={overclockLevel > 0 ? `灵纹 ${overclockLevel}` : '灵纹'}
+              dataAttrs={{ 'data-inner-open': 'overclock' }}
+              onIntent={() => openSheet('meridian:overclock')}
+            />
+          )}
+          {showTemper && (
+            <Action
+              tone="secondary"
+              size="compact"
+              verb="淬体"
+              state={overflowQi > 0 ? 'idle' : 'disabled'}
+              dataAttrs={{ 'data-guide': 'meridian-temper' }}
+              onIntent={handleDirectTemper}
+            />
+          )}
+        </div>
 
           {automatic && <p className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>自动冲穴到小周天，命门往后自己选。</p>}
 

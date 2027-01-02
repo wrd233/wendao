@@ -1,3 +1,5 @@
+/* A legacy island owns its element defaults. New V16 surfaces restart the scope. */
+@scope ([data-ui="v16"]) to ([data-ui="v15"]) {
 /* V16 structural reset — strictly scoped to [data-ui="v16"] */
 
 :where([data-ui="v16"]),
@@ -49,4 +51,6 @@
   background: transparent;
   max-width: none;
   max-height: none;
+}
+
 }
