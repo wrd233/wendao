@@ -222,18 +222,30 @@ export function ArmoryDomainHub({
         onSelectRoute={handleSelectRoute}
         back={fromMountain && onReturnMountain ? { label: '仙山', onBack: onReturnMountain } : undefined}
         trailing={
-          <Action
-            tone="secondary"
-            size="compact"
-            icon={section === 'gear' ? <Star size={14} aria-hidden="true" /> : <Swords size={14} aria-hidden="true" />}
-            verb={section === 'gear' ? '请星台' : '藏剑阁'}
-            dataAttrs={
-              section === 'gear'
-                ? { 'data-armory-section': 'stars', 'data-tutorial': 'stars' }
-                : { 'data-armory-section': 'gear' }
-            }
-            onIntent={handleSwitchCoreHall}
-          />
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-4)' }}>
+            {section === 'stars' && (
+              <Action
+                tone="secondary"
+                size="compact"
+                icon={starTab === 'roster' ? <Star size={14} aria-hidden="true" /> : <Users size={14} aria-hidden="true" />}
+                verb={starTab === 'roster' ? '请星台' : '护道培养'}
+                dataAttrs={{ 'data-star-nav': starTab === 'roster' ? 'call' : 'roster' }}
+                onIntent={() => setStarTab(starTab === 'roster' ? 'call' : 'roster')}
+              />
+            )}
+            <Action
+              tone="secondary"
+              size="compact"
+              icon={section === 'gear' ? <Star size={14} aria-hidden="true" /> : <Swords size={14} aria-hidden="true" />}
+              verb={section === 'gear' ? '请星台' : '藏剑阁'}
+              dataAttrs={
+                section === 'gear'
+                  ? { 'data-armory-section': 'stars', 'data-tutorial': 'stars' }
+                  : { 'data-armory-section': 'gear' }
+              }
+              onIntent={handleSwitchCoreHall}
+            />
+          </div>
         }
       />
 

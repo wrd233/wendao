@@ -109,7 +109,7 @@ export function StarGuardianRoster({ initialGuardianId, onGoCall }: StarGuardian
               护道出战小队（{sg.activeSquad.length} / {slotCap} 席） · {aura.label}
             </h3>
             <p className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
-              星台共鸣生效中：护道人基础修为随主角当世境界同步。
+              星台共鸣生效中：基础修为随主角当世境界同步。点任一护道人可破转、养仙蛊、开仙窍与铭刻。
               {loneActive && `「孤星破军」空出 ${Math.max(0, slotCap - sg.activeSquad.length)} 席。`}
             </p>
           </div>
@@ -211,7 +211,7 @@ export function StarGuardianRoster({ initialGuardianId, onGoCall }: StarGuardian
                 <ObjectSlot
                   id={`roster-${cfg.id}`}
                   name={cfg.name}
-                  shortName={cfg.name}
+                  shortName=""
                   art={guardianPortraitAsset(cfg.id, (owned?.rank ?? 0) >= 4 || cfg.rarity === 'venerable')}
                   grade={cfg.rarity === 'venerable' ? 'mythic' : 'epic'}
                   size={48}
@@ -238,9 +238,9 @@ export function StarGuardianRoster({ initialGuardianId, onGoCall }: StarGuardian
 
               <div className="wd-roster-card-actions">
                 <Action
-                  tone="secondary"
+                  tone={readyUp ? 'rite' : 'secondary'}
                   size="compact"
-                  verb={readyUp ? '破转' : '详情'}
+                  verb={readyUp ? '破转培养' : owned ? '培养' : '图鉴'}
                   onIntent={() => openDetail(cfg.id)}
                 />
                 {owned ? (

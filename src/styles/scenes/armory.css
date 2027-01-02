@@ -249,6 +249,7 @@
   :where([data-ui="v16"]) .wd-compare-first span:first-child { color: var(--wd-jade); }
   :where([data-ui="v16"]) .wd-weapon-reading { text-align: center; }
   :where([data-ui="v16"]) .wd-weapon-notes { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 12px; }
+  :where([data-ui="v16"]) .wd-weapon-notes > p { flex: 1 0 100%; margin: 0; }
   @media (prefers-reduced-motion: no-preference) {
     :where([data-ui="v16"]) .wd-sword-pedestal-tilt { animation: wd-sword-take .46s ease-out; }
     :where([data-ui="v16"]) .wd-sword-compare-card[data-side="candidate"] { animation: wd-sword-choose .36s ease-out; }
@@ -449,6 +450,10 @@
     align-items: flex-start;
     gap: var(--wd-space-12);
     flex-wrap: wrap;
+  }
+
+  :where([data-ui="v16"][data-scene="armory"]) .wd-roster-card .wd-slot-name:empty {
+    display: none;
   }
 
   :where([data-ui="v16"][data-scene="armory"]) .wd-roster-grid {

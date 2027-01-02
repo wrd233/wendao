@@ -185,7 +185,7 @@
     position: absolute;
     top: 14%;
     left: 50%;
-    transform: translateX(calc(-50% + var(--float-dx, 0px)));
+    transform: translate3d(calc(-50% + var(--float-dx, 0px)), 0, 0);
     padding: 2px var(--wd-space-8);
     border-radius: var(--wd-radius-round);
     background: var(--wd-paper-veil);
@@ -194,7 +194,8 @@
     font-weight: var(--wd-weight-strong);
     white-space: nowrap;
     box-shadow: var(--wd-shadow);
-    animation: wd-float-rise 1s var(--wd-ease-out) forwards;
+    will-change: transform, opacity;
+    animation: wd-float-rise 0.9s var(--wd-ease-out) forwards;
   }
 
   :where([data-ui="v16"][data-scene="meridian"]) .wd-float-note[data-tone="gold"] {
@@ -202,9 +203,9 @@
   }
 
   @keyframes wd-float-rise {
-    0% { opacity: 0; transform: translate(calc(-50% + var(--float-dx, 0px)), 8px); }
+    0% { opacity: 0; transform: translate3d(calc(-50% + var(--float-dx, 0px)), 8px, 0); }
     20% { opacity: 1; }
-    100% { opacity: 0; transform: translate(calc(-50% + var(--float-dx, 0px)), -28px); }
+    100% { opacity: 0; transform: translate3d(calc(-50% + var(--float-dx, 0px)), -28px, 0); }
   }
 
   :where([data-ui="v16"][data-scene="meridian"]) .wd-zen-status-slot {
@@ -442,12 +443,7 @@
   .wd-zen-shortcuts { display: flex; gap: 6px; }
   .wd-inhale { position: absolute; inline-size: 82px; block-size: 108px; pointer-events: auto;
     touch-action: none; border-radius: 42%; }
-  .wd-zen-core .wd-dantian-ring { animation: wd-qi-fold 1.25s both; }
-  @keyframes wd-qi-fold {
-    0% { opacity: 0; transform: scale(1.15) }
-    30%, 65% { opacity: 1 }
-    100% { opacity: 0; transform: scale(.62) }
-  }
+  .wd-zen-core .wd-dantian-ring { opacity: 0.88; }
   .wd-meridian-stage { grid-template-columns: minmax(0,1fr); }
   .wd-pulse-current { font-size: 14px; color: var(--wd-ink); text-shadow: 0 1px var(--wd-silk); }
   .wd-meridian-stage .wd-acupoint[data-parent="true"] .wd-acupoint-bead { outline: 2px dotted var(--wd-jade); }

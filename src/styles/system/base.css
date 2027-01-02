@@ -31,6 +31,7 @@
 
 :where([data-ui="v16"]).wd-shell[data-fullscreen="true"] {
   grid-template-rows: minmax(0, 1fr);
+  background: #092023;
 }
 
 :where([data-ui="v16"]) .wd-shell-main {

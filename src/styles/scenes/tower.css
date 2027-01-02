@@ -264,18 +264,23 @@
     :where([data-ui="v16"]) .wd-tower-island { padding-top: 0; }
   }
 
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-live .ti-stage {
+    border-radius: 0;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    :where([data-ui="v16"]) .wd-tower-live:has([data-grand-chain="true"])::after {
+    html[data-ink-power="rich"] :where([data-ui="v16"]) .wd-tower-live:has([data-grand-chain="true"])::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: url("/art/summit/combat.webp") center 38% / auto 44% no-repeat;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 44%, rgba(23, 52, 56, 0.36), rgba(9, 32, 35, 0.88) 72%);
       pointer-events: none;
-      animation: wd-enter-gate .32s ease-out both;
+      animation: wd-enter-gate .24s ease-out forwards;
     }
     @keyframes wd-enter-gate {
-      from { opacity: .75; transform: scale(.94); }
-      to { opacity: 0; transform: scale(1.24); }
+      from { opacity: .82; }
+      to { opacity: 0; }
     }
   }
 

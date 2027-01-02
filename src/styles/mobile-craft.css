@@ -1599,37 +1599,37 @@ button.ui-action[data-tone='crimson']:not(:disabled) {
 
 .mg-fly-orb {
   position: absolute;
-  left: var(--sx);
-  top: var(--sy);
-  width: 11px;
-  height: 11px;
-  margin: -5.5px 0 0 -5.5px;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ffe08a 45%, #cf8428 100%);
-  box-shadow: 0 0 12px rgba(246, 204, 112, 0.9), 0 0 4px #fff8da;
-  animation: mg-fly-to-hud 640ms var(--fd, 0ms) cubic-bezier(0.32, 0.04, 0.28, 1) forwards;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ffe08a 52%, #cf8428 100%);
+  contain: layout style;
+  will-change: transform, opacity;
+  animation: mg-fly-to-hud 580ms var(--fd, 0ms) cubic-bezier(0.32, 0.04, 0.28, 1) forwards;
 }
 
 .mg-fly-orb.is-qi {
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #8ff5da 48%, #2e9a87 100%);
-  box-shadow: 0 0 12px rgba(120, 236, 206, 0.9), 0 0 4px #eafff9;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #8ff5da 52%, #2e9a87 100%);
 }
 
 @keyframes mg-fly-to-hud {
   0% {
     opacity: 0;
-    transform: translate(0, 0) scale(0.5);
+    transform: translate3d(var(--sx), var(--sy), 0) scale(0.5);
   }
   18% {
     opacity: 1;
-    transform: translate(var(--mx), var(--my)) scale(1.15);
+    transform: translate3d(calc(var(--sx) + var(--mx)), calc(var(--sy) + var(--my)), 0) scale(1.1);
   }
   88% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: translate(var(--tx), var(--ty)) scale(0.45);
+    transform: translate3d(calc(var(--sx) + var(--tx)), calc(var(--sy) + var(--ty)), 0) scale(0.45);
   }
 }
 

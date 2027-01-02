@@ -149,7 +149,7 @@ export function CloudSeat({
   const figure = (
     <>
       {v16 && (
-        <svg key={breath} className="wd-dantian-ring" viewBox="0 0 228 228" aria-hidden="true">
+        <svg className="wd-dantian-ring" viewBox="0 0 228 228" aria-hidden="true">
           <circle className="wd-dantian-ring-track" cx="114" cy="114" r="106" />
           <circle
             className="wd-dantian-ring-fill"

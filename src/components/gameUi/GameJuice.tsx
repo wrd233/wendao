@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import { onTactile, tapPoint, triggerTactile, type TactileKind } from './tactileFeedback';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { formatNumber } from '../../utils/format';
+import { getPowerMode } from '../../utils/powerProfile';
 
 export type JuiceOrbKind = 'qi' | 'stones';
 
@@ -127,63 +128,75 @@ export function GameJuiceLayer() {
   const [banner, setBanner] = useState<ActiveBanner | null>(null);
 
   useEffect(() => {
-    const reduced = () =>
-      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const motionOff = () =>
+      getPowerMode() !== 'rich' ||
+      (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
-    const onFly: FlyListener = ({ kind, x, y, count = 5 }) => {
-      if (reduced()) return;
+    let layoutCache: {
+      at: number;
+      rect: DOMRect;
+      targets: Partial<Record<JuiceOrbKind, { x: number; y: number }>>;
+    } | null = null;
+    const clearCache = () => {
+      layoutCache = null;
+    };
+    window.addEventListener('resize', clearCache);
+
+    const onFly: FlyListener = ({ kind, x, y, count = 4 }) => {
+      if (motionOff()) return;
       const host = hostRef.current;
       if (!host) return;
-      const rect = host.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-
-      const shell = host.closest('.app-shell') ?? document;
-      const targetEl = shell.querySelector<HTMLElement>(`[data-hud-target="${kind}"]`);
-      const targetRect = targetEl?.getBoundingClientRect();
-      const destX = targetRect
-        ? targetRect.left - rect.left + targetRect.width * 0.5
-        : kind === 'stones'
-          ? Math.min(rect.width * 0.44, 170)
-          : Math.min(rect.width * 0.24, 96);
-      const destY = targetRect ? targetRect.top - rect.top + targetRect.height * 0.5 : 60;
+      const now = performance.now();
+      if (!layoutCache || now - layoutCache.at > 2000) {
+        const rect = host.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        layoutCache = { at: now, rect, targets: {} };
+      }
+      const { rect, targets } = layoutCache;
+      let dest = targets[kind];
+      if (!dest) {
+        const shell = host.closest('.app-shell,.wd-shell') ?? document;
+        const targetEl = shell.querySelector<HTMLElement>(`[data-hud-target="${kind}"]`);
+        const targetRect = targetEl?.getBoundingClientRect();
+        dest = {
+          x: targetRect
+            ? targetRect.left - rect.left + targetRect.width * 0.5
+            : kind === 'stones'
+              ? Math.min(rect.width * 0.44, 170)
+              : Math.min(rect.width * 0.24, 96),
+          y: targetRect ? targetRect.top - rect.top + targetRect.height * 0.5 : 44,
+        };
+        targets[kind] = dest;
+      }
 
       const startX = typeof x === 'number' ? x - rect.left : rect.width * 0.5;
       const startY = typeof y === 'number' ? y - rect.top : rect.height * 0.52;
 
-      const clampedCount = Math.max(2, Math.min(8, count));
+      const clampedCount = Math.max(2, Math.min(5, count));
       const batch: ActiveOrb[] = [];
       for (let i = 0; i < clampedCount; i++) {
         const angle = (Math.PI * 2 * i) / clampedCount + (i % 2 ? 0.3 : -0.2);
-        const spread = 24 + (i % 3) * 14;
+        const spread = 22 + (i % 3) * 12;
         batch.push({
           id: ++seqRef.current,
           kind,
           sx: startX,
           sy: startY,
           mx: Math.cos(angle) * spread,
-          my: Math.sin(angle) * spread - 12,
-          tx: destX - startX,
-          ty: destY - startY,
-          delay: i * 48,
+          my: Math.sin(angle) * spread - 10,
+          tx: dest.x - startX,
+          ty: dest.y - startY,
+          delay: i * 40,
         });
       }
       const batchIds = new Set(batch.map((o) => o.id));
-      setOrbs((prev) => [...prev.slice(-14), ...batch]);
-
-      if (targetEl) {
-        window.setTimeout(() => {
-          targetEl.dataset.hudPulse = 'true';
-          window.setTimeout(() => {
-            if (targetEl.dataset.hudPulse === 'true') delete targetEl.dataset.hudPulse;
-          }, 300);
-        }, 560);
-      }
+      setOrbs((prev) => [...prev.slice(-8), ...batch]);
 
       window.setTimeout(
         () => {
           setOrbs((prev) => prev.filter((item) => !batchIds.has(item.id)));
         },
-        950 + clampedCount * 50,
+        720 + clampedCount * 45,
       );
     };
 
@@ -198,6 +211,7 @@ export function GameJuiceLayer() {
     flyListeners.add(onFly);
     powerListeners.add(onPower);
     return () => {
+      window.removeEventListener('resize', clearCache);
       flyListeners.delete(onFly);
       powerListeners.delete(onPower);
     };

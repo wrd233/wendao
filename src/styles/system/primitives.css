@@ -484,6 +484,25 @@
   flex: none;
 }
 
+@media (max-width: 359px) {
+  :where([data-ui="v16"]) .wd-scene-seal-bar {
+    gap: var(--wd-space-4);
+  }
+  :where([data-ui="v16"]) .wd-scene-seal {
+    gap: var(--wd-space-4);
+    padding: var(--wd-space-4) var(--wd-space-8);
+  }
+  :where([data-ui="v16"]) .wd-scene-seal-right {
+    gap: var(--wd-space-4);
+  }
+  :where([data-ui="v16"]) .wd-scene-seal-right .wd-action {
+    padding-inline: var(--wd-space-8);
+  }
+  :where([data-ui="v16"]) .wd-scene-seal-right .wd-action > svg {
+    display: none;
+  }
+}
+
 :where([data-ui="v16"]) .wd-route-list {
   display: grid;
   gap: var(--wd-space-8);
@@ -1230,6 +1249,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--wd-space-8);
+}
+
+:where([data-ui="v16"]) .wd-roster-stage > .wd-control .wd-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+:where([data-ui="v16"]) .wd-roster-stage [data-primitive="P06"] .wd-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 :where([data-ui="v16"]) .wd-choice-pill {

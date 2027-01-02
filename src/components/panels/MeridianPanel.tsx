@@ -21,7 +21,6 @@ import {
 } from '../../data/meridians';
 import { REALMS } from '../../data/realms';
 import { stageName, qiReading } from '../system/cultivationReading';
-import { JadePopover } from '../gameUi';
 import { computeSixAttributes } from '../../engine/attributeEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { overflowQiAmount } from '../../engine/glossaryCounters';
@@ -39,7 +38,7 @@ import type { StatId, StatModifier } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
 import { useViewSelection, useSceneUi } from '../layout/SceneUi';
 import { immortalTalentRank } from '../../data/ascension';
-import { Action, JadeLedger, OneLine, SilkScroll } from '../system';
+import { Action, JadeControl, JadeLedger, OneLine, SilkScroll } from '../system';
 import '../../styles/scenes/cultivation.css';
 
 const CombatLedger = lazy(() => import('../layout/CombatLedger').then((m) => ({ default: m.CombatLedger })));
@@ -854,13 +853,13 @@ export function MeridianPanel({
           </div>
 
           {projected && (
-            <div data-ui="v15">
-              <JadePopover title="冲穴前后变化" trigger="查看冲穴前后变化">
-                <Suspense fallback={<p>推演中…</p>}>
+            <JadeControl kind="disclosure" label="查看冲穴前后变化">
+              <div data-ui="v15">
+                <Suspense fallback={<p className="wd-t2">推演中…</p>}>
                   <BuildChanges state={state} patch={projected} />
                 </Suspense>
-              </JadePopover>
-            </div>
+              </div>
+            </JadeControl>
           )}
 
           {(showRegularTab || regularAllowed) && (

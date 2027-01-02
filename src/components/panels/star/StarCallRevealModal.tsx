@@ -3,6 +3,7 @@ import { GUARDIAN_FACTIONS, STAR_CALL_POOLS, STAR_GUARDIAN_MAP, type GuardianId,
 import { readStarGuardians, unlockedGuardianSlots } from '../../../engine/starGuardians/engine';
 import type { StarCallOutcome } from '../../../engine/starGuardians/types';
 import { useWorldStore } from '../../../store/worldStore';
+import { getPowerMode } from '../../../utils/powerProfile';
 import { Action, LootTray, RiteStamp, SilkScroll, type LootTrayEntry } from '../../system';
 import { ArrivalFigure, arrivals, MoonPool } from './GuardianArrival';
 import '../../../styles/scenes/moonPool.css';
@@ -61,7 +62,9 @@ export function StarCallRevealModal({
   const [again, setAgain] = useState(false);
   const [notice, setNotice] = useState('');
   const [fast, skip] = useState(
-    () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () =>
+      getPowerMode() !== 'rich' ||
+      (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches),
   );
   const surface = useRef<HTMLDivElement>(null);
   const heroes = arrivalsInOrder(outcomes);

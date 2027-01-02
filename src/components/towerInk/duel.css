@@ -202,6 +202,9 @@
   pointer-events: none;
   z-index: 3;
 }
+.ti-stage[data-grand-chain='true'] .ti-squad-bar {
+  top: 138px;
+}
 .ti-guardian-pill {
   display: inline-flex;
   align-items: center;
@@ -270,6 +273,7 @@
 .ti-gp-bars i.is-en { background: #e5b95c; }
 @container ink-stage (max-width: 619px) {
   .ti-squad-bar { top: 64px; right: 6px; gap: 3px; }
+  .ti-stage[data-grand-chain='true'] .ti-squad-bar { top: 138px; }
   .ti-guardian-pill { padding: 2px 6px 2px 4px; }
   .ti-gp-meta { min-width: 40px; }
   .ti-gp-bars { width: 40px; }

@@ -281,36 +281,38 @@
     :where([data-ui="v16"]) .wd-altar-name { bottom: 20%; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    :where([data-ui="v16"]) .wd-night-cloud { animation: wd-night-cloud 24s linear alternate infinite; }
-    :where([data-ui="v16"]) .wd-arrival[data-fast="false"][data-summary="false"] .wd-falling-star {
+    html[data-ink-power="rich"] :where([data-ui="v16"]) .wd-night-cloud { animation: wd-night-cloud 24s linear alternate infinite; }
+    html[data-ink-power="rich"] :where([data-ui="v16"]) .wd-arrival[data-fast="false"][data-summary="false"] .wd-falling-star {
       position: absolute;
       left: 50%;
       top: 66%;
       height: 52px;
       width: 2px;
+      opacity: 0;
       transform-origin: center bottom;
       background: linear-gradient(transparent, #ffedbb);
       animation: wd-starfall .42s ease-in both;
     }
-    :where([data-ui="v16"]) .wd-arrival[data-fast="false"][data-summary="false"] .wd-ripple {
+    html[data-ink-power="rich"] :where([data-ui="v16"]) .wd-arrival[data-fast="false"][data-summary="false"] .wd-ripple {
       position: absolute;
       inset: 70% 36% auto;
       height: 24px;
+      opacity: 0;
       border-radius: 50%;
       border: 1px solid #fff2c1;
       animation: wd-ripple .65s .34s ease-out both;
     }
-    :where([data-ui="v16"]) .wd-arrival[data-fast="false"] .wd-arrival-figure[data-ready="true"] {
+    html[data-ink-power="rich"] :where([data-ui="v16"]) .wd-arrival[data-fast="false"] .wd-arrival-figure[data-ready="true"] {
       animation: wd-stand .72s .46s ease-out both;
       -webkit-box-reflect: below -23% linear-gradient(transparent 68%,#0004 88%,transparent);
     }
-    :where([data-ui="v16"]) .wd-arrival[data-fast="false"] .wd-meet-words :is(.wd-rite-title,.wd-rite-seal) {
+    html[data-ink-power="rich"] :where([data-ui="v16"]) .wd-arrival[data-fast="false"] .wd-meet-words :is(.wd-rite-title,.wd-rite-seal) {
       animation: wd-ink-clear .38s 1s ease-out both;
     }
-    :where([data-ui="v16"]) .wd-arrival[data-fast="false"] .wd-meet-words q {
+    html[data-ink-power="rich"] :where([data-ui="v16"]) .wd-arrival[data-fast="false"] .wd-meet-words q {
       animation: wd-ink-clear .43s 1.25s ease-out both;
     }
-    :where([data-ui="v16"]) .wd-arrival[data-fast="false"] .wd-single-detail {
+    html[data-ink-power="rich"] :where([data-ui="v16"]) .wd-arrival[data-fast="false"] .wd-single-detail {
       animation: wd-ink-clear .38s 1.68s ease-out both;
     }
     @keyframes wd-night-cloud { to { transform: translateX(-32px); } }

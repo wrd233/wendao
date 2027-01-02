@@ -11,6 +11,7 @@ import { SceneUiContext } from '../layout/SceneUi';
 import { WalletProvider } from '../shell/wallet';
 import { arrivals } from './star/GuardianArrival';
 import { arrivalsInOrder, StarCallRevealModal, starLine } from './star/StarCallRevealModal';
+import { ArmoryDomainHub } from './ArmoryDomainHub';
 import { GrandChainReport, idleChange } from './tower/GrandTowerWidgets';
 import { qiReading, stageName } from '../system/cultivationReading';
 import { cultivationGoal } from '../../engine/attentionEngine';
@@ -305,5 +306,33 @@ describe('V16 G2 Deep Experience Regressions', () => {
     const goalAfter = cultivationGoal(after, computeDerivedStats(after, cave).caveQiPerSec, cave);
     expect(stageName(after)).toBe('筑基中期');
     expect(qiReading(after, goalAfter).fill).toBeLessThan(0.5);
+  });
+
+  it('ArmoryDomainHub exposes direct 护道培养 entry from StarCall and tower.css does not stamp combat.webp over live battle', () => {
+    const towerCss = fsMod.readFileSync(pathMod.resolve('src/styles/scenes/tower.css'), 'utf8');
+    expect(towerCss).not.toMatch(/wd-tower-live[^}]*combat\.webp/);
+
+    const s = { ...createGrandInitialState(1_767_571_200_000), realmIndex: 2, bestTowerWave: 64 };
+    let sg = readStarGuardians(s);
+    sg = grantGuardianCopy(sg, 'long_gong').sg;
+    useWorldStore.setState({ ...s, starGuardians: sg });
+
+    render(
+      wrap(
+        <ArmoryDomainHub
+          section="stars"
+          gearTab="enhance"
+          onChangeSection={vi.fn()}
+          onChangeGearTab={vi.fn()}
+        />,
+      ),
+    );
+
+    const rosterBtn = host.querySelector<HTMLButtonElement>('[data-star-nav="roster"]');
+    expect(rosterBtn).not.toBeNull();
+    expect(rosterBtn?.textContent).toContain('护道培养');
+    act(() => rosterBtn!.click());
+    expect(host.textContent).toContain('护道出战小队');
+    expect(host.textContent).toContain('培养');
   });
 });

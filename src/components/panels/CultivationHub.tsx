@@ -54,6 +54,8 @@ export function CultivationHub({
   const [breath, setBreath] = useState(0);
   const [floats, setFloats] = useState<FloatingNote[]>([]);
   const lastBreath = useRef(-Infinity);
+  const lastFly = useRef(-Infinity);
+  const seatPoint = useRef<{ x: number; y: number; at: number } | null>(null);
   const floatSeq = useRef(0);
   const meditateRef = useRef<HTMLButtonElement>(null);
 
@@ -98,17 +100,27 @@ export function CultivationHub({
   function handleMeditate() {
     state.manualMeditate();
     const now = performance.now();
-    if (now - lastBreath.current > 850) {
+    if (now - lastBreath.current > 1120) {
       lastBreath.current = now;
       setBreath((n) => n + 1);
     }
-    const rect = meditateRef.current?.getBoundingClientRect();
-    emitJuiceFly({
-      kind: 'qi',
-      x: rect ? rect.left + rect.width * 0.5 : undefined,
-      y: rect ? rect.top + rect.height * 0.42 : undefined,
-      count: 4,
-    });
+    if (now - lastFly.current > 190) {
+      lastFly.current = now;
+      let pt = seatPoint.current;
+      if (!pt || now - pt.at > 2000) {
+        const rect = meditateRef.current?.getBoundingClientRect();
+        if (rect && rect.width > 0) {
+          pt = { x: rect.left + rect.width * 0.5, y: rect.top + rect.height * 0.42, at: now };
+          seatPoint.current = pt;
+        }
+      }
+      emitJuiceFly({
+        kind: 'qi',
+        x: pt?.x,
+        y: pt?.y,
+        count: 3,
+      });
+    }
     pushFloat(`+${formatNumber(meditateGainVal)} 灵气`, 'qi');
   }
 

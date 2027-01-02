@@ -172,7 +172,7 @@ export function StarCallAltar({ onOpenRoster }: StarCallAltarProps) {
       <Action tone="secondary" size="compact" verb={`碎玉 ${sg.materials.starShards}`}
         dataAttrs={{'data-star-call': 'shard-shop'}}
         onIntent={() => { showDirectory(false); openSheet('talents:shards'); }} />
-      <Action tone="secondary" size="compact" verb="护道布阵" onIntent={() => onOpenRoster(spotlightId)} />
+      <Action tone="secondary" size="compact" verb="护道培养 · 布阵" onIntent={() => onOpenRoster(spotlightId)} />
     </div>
   );
   const preview = <div className="wd-star-options" aria-label="当池展示">

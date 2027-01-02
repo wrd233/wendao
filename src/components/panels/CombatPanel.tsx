@@ -260,6 +260,10 @@ export const CombatPanel = memo(function CombatPanel({
   const isClimb = route === 'climb' && !duel;
 
   useEffect(() => {
+    void import('../towerInk/InkDuel');
+  }, []);
+
+  useLayoutEffect(() => {
     onBattleFullscreenChange?.(Boolean(duel || isDream));
     return () => onBattleFullscreenChange?.(false);
   }, [duel, isDream, onBattleFullscreenChange]);
@@ -272,8 +276,17 @@ export const CombatPanel = memo(function CombatPanel({
   ];
 
   const loading = (
-    <div style={{ flex: 1, display: 'grid', placeItems: 'center' }} role="status">
-      <span className="wd-t2">云开见山…</span>
+    <div
+      style={{
+        flex: 1,
+        display: 'grid',
+        placeItems: 'center',
+        background: duel || isDream ? '#092023' : undefined,
+        color: duel || isDream ? '#f7efd6' : undefined,
+      }}
+      role="status"
+    >
+      <span className="wd-t2">{duel ? '引剑入阵…' : '云开见山…'}</span>
     </div>
   );
 

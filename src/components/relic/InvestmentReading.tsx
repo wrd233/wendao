@@ -184,7 +184,7 @@ function Reading({ floor, onClose }: { floor?: number; onClose: () => void }) {
                     <SymmetricalBar gain={activeChoice.combatQuote.targetDpsGain} />
                   </div>
                   <div className="wd-invest-metric-card">
-                    <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>· 本关预计能承受的伤害</span>
+                    <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>本关预计能承受的伤害</span>
                     <strong
                       className="wd-t3"
                       style={{

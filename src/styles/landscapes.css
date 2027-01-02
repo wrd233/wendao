@@ -142,7 +142,7 @@
 .young-spirit { width:28%; left:-3%; top:-23%; opacity:.75; filter:brightness(1.7) drop-shadow(0 0 4px #fff4a0); animation:spirit-visit 21s -4s infinite ease-in-out; }
 @keyframes spirit-visit { 0%,70%,100% {opacity:0; transform:translate(87%,148%)} 20%,45% {opacity:.88; transform:translate(0,-23%)} }
 .inner-world { width:46%; aspect-ratio:1; border-radius:50%; left:-20%; top:5%; background:url(/art/summit/void.webp) 35% center/cover; box-shadow:inset 2px 3px 8px #fff,inset -3px -7px 6px #041335,0 0 8px #fff5d0; animation:blade-rise 4s infinite alternate; }
-.summit-inhale { stroke:#fffee4; stroke-width:1.7; filter:drop-shadow(0 0 3px #ffe077); }
+.summit-inhale { stroke:#fffee4; stroke-width:1.8; will-change:opacity; }
 .summit-inhale path { stroke-dasharray:.36 1.1; stroke-dashoffset:-1; animation:qi-thread 1.1s ease-in-out; }
 .summit-inhale path:nth-child(2) { animation-delay:.09s; stroke:#bdfff7; }
 .summit-inhale path:nth-child(3) { animation-delay:.18s; stroke-width:.8; }
