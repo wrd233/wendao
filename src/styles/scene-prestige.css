@@ -3,8 +3,9 @@
 .v5-shell .game-scene[data-scene="prestige"]:has(.ferry-stage) {
   background: linear-gradient(150deg, var(--sf-bg-elevated), var(--sf-bg) 70%);
 }
-.v5-shell .game-scene[data-scene="prestige"]:has(.ferry-stage) > .scene-art-bg { opacity: .18; }
-.v5-shell .scene-stage:has(> .ferry-stage) {
+.v5-shell .game-scene[data-scene="prestige"]:has(.ferry-stage) > .scene-art-bg,
+.v5-shell .game-scene[data-scene="prestige"]:has(.ferry-stage) > picture > .scene-art-bg { opacity: .18; }
+.v5-shell .scene-stage:has(.ferry-stage) {
   width: 100%;
   margin: 0;
   padding: 0;
@@ -229,7 +230,10 @@
   outline: 2px solid #f2d99f;
   outline-offset: -2px;
 }
-.ferry-stage .ferry-board:focus-visible { outline-color: #2a2317 !important; outline-offset: -6px !important; }
+.game-scene[data-scene="prestige"] .ferry-stage .ferry-board:focus-visible {
+  outline-color: #2a2317;
+  outline-offset: -6px;
+}
 @media (prefers-reduced-motion: no-preference) {
   html[data-ink-power=rich] .ferry-lamp { animation: ferryGlow 6.5s ease-in-out infinite alternate; }
   html[data-ink-power=rich] .ferry-maple { animation: ferryDrift 16s ease-in-out infinite; }

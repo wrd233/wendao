@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Maximize2, Minimize2, Pause, RotateCcw, X } from 'lucide-react';
+import { JadeControl } from '../system';
 import { inkSynth } from '../../audio/inkSynth';
 import { useInkScene } from '../../audio/useInkScene';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
@@ -49,10 +50,8 @@ import {
   rtsRootName,
   rtsTraitName,
   type RtsAi,
-  type RtsMapId,
   type RtsNodeKind,
   type RtsRatio,
-  type RtsRoot,
   type RtsSide,
   type RtsTrait,
 } from '../../data/sectRts';
@@ -1786,57 +1785,53 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
             </button>
           )}
           {!formal && (
-            <>
-              <label>
-                灵脉
-                <select
-                  value={battle.mapId}
-                  onChange={(event) => {
-                    const map = event.target.value as RtsMapId;
-                    restart(map, battle.sides.player.root, rtsMap(map).defaultAi);
-                  }}
-                >
-                  {RTS_MAP_IDS.map((map) => <option key={map} value={map}>{rtsMapName(map)}</option>)}
-                </select>
-              </label>
-              <label title={command.passive}>
-                主帅
-                <select value={battle.sides.player.root} onChange={(event) => restart(battle.mapId, event.target.value as RtsRoot)}>
-                  {RTS_ROOTS.map((root) => <option key={root} value={root}>{rtsRootName(root)}</option>)}
-                </select>
-              </label>
-              <label title={playerFaith.trait ? RTS_TRAITS[playerFaith.trait].tip : undefined}>
-                天赋
-                <select
-                  value={playerFaith.trait ?? ''}
-                  onChange={(event) => restart(
-                    battle.mapId,
-                    battle.sides.player.root,
-                    battle.ai,
-                    battle.bonus,
-                    (event.target.value || null) as RtsTrait | null,
-                  )}
-                >
-                  <option value="">无</option>
-                  {RTS_TRAIT_IDS.map((trait) => <option key={trait} value={trait}>{rtsTraitName(trait)}</option>)}
-                </select>
-              </label>
-              <label>
-                对手
-                <select
-                  value={battle.ai}
-                  onChange={(event) => restart(
-                    battle.mapId,
-                    playerFaith.root,
-                    event.target.value as RtsAi,
-                    battle.bonus,
-                    playerFaith.trait,
-                    sandbox.current && { ...sandbox.current, template: undefined },
-                  )}
-                >
-                  {Object.entries(RTS_AI_LABELS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-                </select>
-              </label>
+            <div data-ui="v16" data-scene="sect" className="wd-sect-settings-aside">
+              <JadeControl
+                kind="single"
+                label="灵脉"
+                value={battle.mapId}
+                options={RTS_MAP_IDS.map((map) => ({ value: map, label: rtsMapName(map) }))}
+                onDraft={(map) => restart(map, battle.sides.player.root, rtsMap(map).defaultAi)}
+              />
+              <JadeControl
+                kind="single"
+                label="主帅"
+                hint={command.passive}
+                value={battle.sides.player.root}
+                options={RTS_ROOTS.map((root) => ({ value: root, label: rtsRootName(root) }))}
+                onDraft={(root) => restart(battle.mapId, root)}
+              />
+              <JadeControl
+                kind="single"
+                label="天赋"
+                hint={playerFaith.trait ? RTS_TRAITS[playerFaith.trait].tip : undefined}
+                value={playerFaith.trait ?? ''}
+                options={[
+                  { value: '', label: '无' },
+                  ...RTS_TRAIT_IDS.map((trait) => ({ value: trait, label: rtsTraitName(trait) })),
+                ]}
+                onDraft={(val) => restart(
+                  battle.mapId,
+                  battle.sides.player.root,
+                  battle.ai,
+                  battle.bonus,
+                  (val || null) as RtsTrait | null,
+                )}
+              />
+              <JadeControl
+                kind="single"
+                label="对手"
+                value={battle.ai}
+                options={Object.entries(RTS_AI_LABELS).map(([id, name]) => ({ value: id as RtsAi, label: name }))}
+                onDraft={(ai) => restart(
+                  battle.mapId,
+                  playerFaith.root,
+                  ai,
+                  battle.bonus,
+                  playerFaith.trait,
+                  sandbox.current && { ...sandbox.current, template: undefined },
+                )}
+              />
               {templates.length > 0 && (
                 <div className="rts-settings-templates" role="group" aria-label="破宗演武模板">
                   <button
@@ -1872,58 +1867,61 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
                   ))}
                 </div>
               )}
-              <label>
-                攻城
-                <select
-                  value={battle.bonus}
-                  onChange={(event) => restart(battle.mapId, battle.sides.player.root, battle.ai, Number(event.target.value))}
-                >
-                  <option value={0}>0%</option>
-                  <option value={0.1}>+10%</option>
-                  <option value={0.12}>+12%</option>
-                </select>
-              </label>
+              <JadeControl
+                kind="single"
+                label="攻城"
+                value={String(battle.bonus)}
+                options={[
+                  { value: '0', label: '0%' },
+                  { value: '0.1', label: '+10%' },
+                  { value: '0.12', label: '+12%' },
+                ]}
+                onDraft={(val) => restart(battle.mapId, battle.sides.player.root, battle.ai, Number(val))}
+              />
               <div className="rts-settings-tiers">
                 {(['player', 'enemy'] as const).map((side) => (
-                  <label key={side}>
-                    {side === 'player' ? `我方宗${battle.sides.player.daoTier}` : `敌宗宗${battle.sides.enemy.daoTier}`}
-                    <input
-                      type="range"
-                      min={1}
-                      max={7}
-                      step={1}
-                      value={battle.sides[side].daoTier}
-                      onChange={(event) => restart(
-                        battle.mapId,
-                        playerFaith.root,
-                        battle.ai,
-                        battle.bonus,
-                        playerFaith.trait,
-                        { ...sandbox.current, player: battle.sides.player.daoTier, enemy: battle.sides.enemy.daoTier, [side]: Number(event.target.value) },
-                      )}
-                    />
-                  </label>
+                  <JadeControl
+                    key={side}
+                    kind="range"
+                    label={side === 'player' ? `我方宗${battle.sides.player.daoTier}` : `敌宗宗${battle.sides.enemy.daoTier}`}
+                    min={1}
+                    max={7}
+                    step={1}
+                    value={battle.sides[side].daoTier}
+                    onDraft={(tier) => restart(
+                      battle.mapId,
+                      playerFaith.root,
+                      battle.ai,
+                      battle.bonus,
+                      playerFaith.trait,
+                      { ...sandbox.current, player: battle.sides.player.daoTier, enemy: battle.sides.enemy.daoTier, [side]: tier },
+                    )}
+                  />
                 ))}
               </div>
-            </>
+            </div>
           )}
-          <label className="rts-relaxed">
-            <input
-              type="checkbox"
-              checked={controls.speed === .75}
-              onChange={event => changeTempo(controls.paused, event.target.checked ? .75 : 1)}
+          <div data-ui="v16" data-scene="sect" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wd-space-8)' }}>
+            <JadeControl
+              kind="toggle"
+              label="缓行 · 四分之三速"
+              immediate
+              value={controls.speed === .75}
+              onLabel="缓行"
+              offLabel="常速"
+              onDraft={(next) => changeTempo(controls.paused, next ? .75 : 1)}
             />
-            缓行 · 四分之三速
-          </label>
-          <label className="rts-relaxed">
-            <input
-              type="checkbox"
-              checked={mainSound && !controls.muted}
+            <JadeControl
+              kind="toggle"
+              label={mainSound ? '战场音效' : '战场音效（主游戏已静音）'}
+              immediate
               disabled={!mainSound}
-              onChange={(event) => { controls.muted = !event.target.checked; refresh(); }}
+              value={mainSound && !controls.muted}
+              onLabel="开启"
+              offLabel="静音"
+              onDraft={(next) => { controls.muted = !next; refresh(); }}
             />
-            {mainSound ? '战场音效' : '战场音效（主游戏已静音）'}
-          </label>
+          </div>
           {formal ? <button type="button" className="rts-retreat-btn" onClick={formal.onExit}>撤退回山门</button> : (
             <div className="rts-orders">
               <button type="button" onClick={() => { closeSettings(); restart(); }}><RotateCcw size={14} />重开</button>

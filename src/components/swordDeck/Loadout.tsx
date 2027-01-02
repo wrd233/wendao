@@ -1,4 +1,3 @@
-import type { SyntheticEvent } from 'react';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { CARDS } from '../../data/swordDeck/cards';
 import { SCROLLS, SPIRITS } from '../../data/swordDeck/relics';
@@ -6,6 +5,7 @@ import { shortEffect } from '../../data/swordDeck/plainText';
 import { COMBAT_FORMS, type CombatFormId } from '../../engine/combat/combatForm';
 import { swordForms } from '../../engine/swordDeck/equipment';
 import type { GameState } from '../../types/game';
+import { JadeControl } from '../system';
 import type { Phase } from './disclosure';
 import { readEmbers } from './glory';
 import { forms } from './journey';
@@ -20,11 +20,6 @@ const cues = {
   venom_aura: '先下毒，等毒积多了再一并引爆。',
   orbit_array: '留牌等时机，积攒星力反击。',
 };
-
-function revealGear({ currentTarget }: SyntheticEvent<HTMLDetailsElement>) {
-  if (currentTarget.open && currentTarget.getBoundingClientRect().bottom > window.innerHeight)
-    currentTarget.scrollIntoView({ block: 'nearest' });
-}
 
 function Signature({ id }: { id: string }) {
   const card = CARDS[id];
@@ -47,7 +42,7 @@ export function Loadout({ world, phase, tomb, form, secondary, scrolls, onSecond
   const weapon = main && RELIC_MAP[main]?.name;
   const [first, ...others] = kit.signatures;
 
-  return <section className="sd-set" aria-label="本局行装">
+  return <section className="sd-set" data-ui="v16" data-scene="swordDeck" aria-label="本局行装">
     <div className="sd-kit-title"><h3>行装</h3><span>主兵 · {weapon || '未佩兵器'}</span></div>
     {phase === 3 && learned.length > 1 && <div className="sd-forms" role="group" aria-label="主兵形">
       {learned.map(id => <SwordChoice key={id} data-sword-form={id} aria-pressed={form === id}
@@ -64,21 +59,33 @@ export function Loadout({ world, phase, tomb, form, secondary, scrolls, onSecond
     </div>}
     {embers > 0 && <p className="sd-seed" data-sword-embers={embers}>
       引雷留下 {embers} 枚劫雷余烬，入冢后可温养成剑。</p>}
-    {phase === 3 && kit.secondary && <label className="sd-swap">战中可换成
-      <select aria-label="副兵形" value={kit.secondary} onChange={e => {
-        const next = options.find(id => id === e.target.value);
-        if (next) onSecond(next);
-      }}>
-        {options.map(id => <option key={id} value={id}>{COMBAT_FORMS[id].name}</option>)}
-      </select>
-    </label>}
-    {phase === 3 && locked.length > 0 && <details name="sword-gear" onToggle={revealGear}>
-      <summary>另有 {locked.length} 种招式，怎样学？</summary>
-      <div className="sd-kit">{locked.map(id =>
-        <p key={id} data-sword-locked={id}>{COMBAT_FORMS[id].name} · {access[id].hint}</p>)}</div>
-    </details>}
-    <details name="sword-gear" onToggle={revealGear}>
-      <summary>{others.length ? '另有 ' + others.length + ' 张金简' : '行装详情'} · 气血 {kit.maxHp}　起手护盾 {kit.openingBlock}</summary>
+    {phase === 3 && kit.secondary && (
+      <JadeControl
+        kind="single"
+        label="战中可换成"
+        ariaLabel="副兵形"
+        value={kit.secondary}
+        options={options.map(id => ({ value: id, label: COMBAT_FORMS[id].name }))}
+        onDraft={(next) => onSecond(next)}
+      />
+    )}
+    {phase === 3 && locked.length > 0 && (
+      <JadeControl
+        kind="disclosure"
+        label={`另有 ${locked.length} 种招式，怎样学？`}
+      >
+        <div className="sd-kit">
+          {locked.map(id => (
+            <p key={id} data-sword-locked={id}>{COMBAT_FORMS[id].name} · {access[id].hint}</p>
+          ))}
+        </div>
+      </JadeControl>
+    )}
+    <JadeControl
+      kind="disclosure"
+      label={others.length ? `另有 ${others.length} 张金简` : '行装详情'}
+      summary={`气血 ${kit.maxHp} · 起手护盾 ${kit.openingBlock}`}
+    >
       <div className="sd-kit">
         {others.length > 0 && <div className="sd-impressions">
           {others.map(id => <Signature key={id} id={id} />)}
@@ -92,6 +99,6 @@ export function Loadout({ world, phase, tomb, form, secondary, scrolls, onSecond
         {kit.scrolls.map(id => <p key={id}>{SCROLLS[id].name} · <KeywordText text={SCROLLS[id].description} /></p>)}
         {kit.potions.length > 0 && <p>可用 {kit.potions.length} 味丹药，每战各用一次，不消耗真丹。</p>}
       </div>
-    </details>
+    </JadeControl>
   </section>;
 }

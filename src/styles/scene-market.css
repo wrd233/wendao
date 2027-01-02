@@ -954,8 +954,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bazaar-card, .bazaar-sold-stamp, .gacha-card, .gacha-pillar {
-    animation: none !important;
-    transition: none !important;
+    animation: none;
+    transition: none;
   }
   .gacha-card[data-rank="mythic"] { outline: 1px solid #f5c767; }
 }
@@ -1436,8 +1436,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bazaar-lock-btn.is-stamping, .bazaar-card {
-    animation: none !important;
-    transition: none !important;
+    animation: none;
+    transition: none;
   }
 }
 

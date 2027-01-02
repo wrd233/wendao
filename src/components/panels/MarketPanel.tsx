@@ -9,7 +9,9 @@ import { HEAVEN_EXCHANGE_COST } from '../../data/gacha';
 import { useWorldStore } from '../../store/worldStore';
 import { formatNumber } from '../../utils/format';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { Action } from '../system';
 import { CommonMarket } from './market/CommonMarket';
+import '../../styles/scenes/market.css';
 import './market/marketHall.css';
 
 const AppraisalStage = lazy(() => import('./market/AppraisalStage'));
@@ -111,35 +113,51 @@ function MarketHall() {
 
   return (
     <SceneFrame variant="market" title="万宝仙坊" status={<Purse seeking={gates.seeking} />}>
-      <div className="market-hall" data-stop={mode}>
-        <div className="hall-crossing">
-          <div className="hall-stops" role="tablist" aria-label="仙坊切换">
-            {stops.map(({ id, name, icon: Icon }, index) => (
-              <button key={id} role="tab" type="button" id={`market-stop-${id}`} data-market-tab={id}
-                data-guide={id === 'night' ? 'market-night' : id === 'gathering' ? 'market-gathering' : undefined}
-                aria-controls="market-content" aria-selected={mode === id} tabIndex={mode === id ? 0 : -1}
-                aria-label={name} onClick={() => setMode(id)} onKeyDown={event => move(event, index)}>
-                <Icon size={16} strokeWidth={1.5} aria-hidden />
-                {name}
-                {id === 'common' && free && <i title="有免费刷新" />}
-                {id === 'seeking' && ready && <i title="可寻宝" />}
-              </button>
-            ))}
-          </div>
-          {gates.appraisal && <button type="button" data-guide="market-appraisal" className="hall-ferry" aria-haspopup="dialog" onClick={() => setAppraising(true)}>
-            <span aria-hidden>渡</span>掌眼乘局
-          </button>}
+      <div className="wd-market-root" data-ui="v16" data-scene="market" data-stop={mode}>
+        <div className="wd-market-backdrop" aria-hidden="true">
+          <picture>
+            <source media="(max-aspect-ratio: 1/1)" srcSet="/art/scene-market-p.webp" />
+            <img src="/art/scene-market.webp" alt="" className="wd-market-backdrop-art" draggable={false} />
+          </picture>
+          <div className="wd-market-backdrop-veil" />
         </div>
-        {appraising && <Suspense fallback={<p className="hall-boarding" role="status">青灯引渡…</p>}>
-          <AppraisalStage close={() => setAppraising(false)} />
-        </Suspense>}
-        <div className="hall-body" role="tabpanel" id="market-content" aria-labelledby={`market-stop-${mode}`}>
-          <Suspense fallback={<p className="scene-empty" role="status">掌灯迎客…</p>}>
-            {mode === 'common' && <CommonMarket />}
-            {mode === 'night' && <NightMarket />}
-            {mode === 'gathering' && <Gathering />}
-            {mode === 'seeking' && <SeekingMarket />}
-          </Suspense>
+        <div className="market-hall" data-stop={mode}>
+          <div className="hall-crossing">
+            <div className="hall-stops" role="tablist" aria-label="仙坊切换">
+              {stops.map(({ id, name, icon: Icon }, index) => (
+                <button key={id} role="tab" type="button" id={`market-stop-${id}`} data-market-tab={id}
+                  data-guide={id === 'night' ? 'market-night' : id === 'gathering' ? 'market-gathering' : undefined}
+                  aria-controls="market-content" aria-selected={mode === id} tabIndex={mode === id ? 0 : -1}
+                  aria-label={name} onClick={() => setMode(id)} onKeyDown={event => move(event, index)}>
+                  <Icon size={16} strokeWidth={1.5} aria-hidden />
+                  {name}
+                  {id === 'common' && free && <i title="有免费刷新" />}
+                  {id === 'seeking' && ready && <i title="可寻宝" />}
+                </button>
+              ))}
+            </div>
+            {gates.appraisal && (
+              <Action
+                tone="rite"
+                size="compact"
+                verb="掌眼乘局"
+                className="wd-market-appraisal-btn"
+                dataAttrs={{ 'data-guide': 'market-appraisal' }}
+                onIntent={() => setAppraising(true)}
+              />
+            )}
+          </div>
+          {appraising && <Suspense fallback={<p className="hall-boarding" role="status">青灯引渡…</p>}>
+            <AppraisalStage close={() => setAppraising(false)} />
+          </Suspense>}
+          <div className="hall-body" role="tabpanel" id="market-content" aria-labelledby={`market-stop-${mode}`} data-local-scroll>
+            <Suspense fallback={<p className="scene-empty" role="status">掌灯迎客…</p>}>
+              {mode === 'common' && <CommonMarket />}
+              {mode === 'night' && <NightMarket />}
+              {mode === 'gathering' && <Gathering />}
+              {mode === 'seeking' && <SeekingMarket />}
+            </Suspense>
+          </div>
         </div>
       </div>
     </SceneFrame>

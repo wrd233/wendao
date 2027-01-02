@@ -15,7 +15,8 @@ import {
   ARTIFACT_STORY_COPY,
   ARTIFACT_TIER_LABELS,
 } from '../../data/v11StoryCopy';
-import { InkDialog } from '../modals/InkDialog';
+import { SilkScroll } from '../system';
+import '../../styles/scenes/artifacts.css';
 import './artifacts.css';
 
 export interface ArtifactHallModalProps {
@@ -212,7 +213,7 @@ export function ArtifactHallModal({
   const ceremonyPickedSpec = REINCARNATION_ARTIFACT_MAP[ceremonySelected] ?? choices[0];
 
   const body = isCeremony ? (
-    <div className={`art-ceremony ${className}`} data-artifact-mode="ceremony">
+    <div data-ui="v16" data-scene="artifacts" className={`art-ceremony ${className}`} data-artifact-mode="ceremony">
       {/* 墨金裂屏仪式横幅 */}
       <header className="art-ceremony-hero" data-surface="lacquer">
         <svg className="art-crack-svg" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
@@ -309,7 +310,7 @@ export function ArtifactHallModal({
       </footer>
     </div>
   ) : (
-    <div className={`art-codex ${className}`} data-artifact-mode="codex">
+    <div data-ui="v16" data-scene="artifacts" className={`art-codex ${className}`} data-artifact-mode="codex">
       {/* 顶栏收藏数 + 魂晶余额 */}
       <header className="art-codex-header" data-surface="lacquer">
         <div>
@@ -463,13 +464,13 @@ export function ArtifactHallModal({
   if (!asDialog) return body;
 
   return (
-    <InkDialog
+    <SilkScroll
       title={ARTIFACT_CEREMONY_COPY.title}
       eyebrow={isCeremony ? ARTIFACT_CEREMONY_COPY.eyebrow : `已藏 ${ownedCount}/9 件 · 镇世魂晶 ${crystals}`}
       wide
       onClose={onClose}
     >
-      <div className="ink-dialog-body">{body}</div>
-    </InkDialog>
+      {body}
+    </SilkScroll>
   );
 }

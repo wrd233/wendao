@@ -2,6 +2,7 @@ import { ArrowRight, Check, DoorOpen, ShieldAlert, Sparkles } from 'lucide-react
 import type { ReincarnationGateStatus } from '../../data/playerLoopContract';
 import type { SystemId } from '../../types/game';
 import { REBIRTH_GATE_COPY } from '../../data/v11StoryCopy';
+import '../../styles/scenes/artifacts.css';
 import './artifacts.css';
 
 export interface RebirthGateCardProps {
@@ -33,6 +34,8 @@ export function RebirthGateCard({
     return (
       <button
         type="button"
+        data-ui="v16"
+        data-scene="artifacts"
         className={`rg-compact-pill ${highlightReady ? 'is-ready glow-gold-ready' : ''} ${className}`}
         data-rebirth-compact
         data-ready={highlightReady ? 'true' : 'false'}
@@ -67,6 +70,8 @@ export function RebirthGateCard({
 
   return (
     <section
+      data-ui="v16"
+      data-scene="artifacts"
       className={`rg-card ${highlightReady ? 'is-ready' : ''} ${className}`}
       aria-label={gateStatus.spec.title}
       data-rebirth-gate

@@ -1,4 +1,5 @@
 import { Check, LockKeyhole, Shield, Sparkles, Swords } from 'lucide-react';
+import { JadeControl } from '../system';
 import { CURIO_MAP } from '../../data/curios';
 import { DISCIPLE_REALMS, DISCIPLE_TRAITS, SPIRIT_ROOTS, VEIN_MAP } from '../../data/sect';
 import {
@@ -217,11 +218,12 @@ export function ThreeLayerRoster({
       {!chosen ? (
         <p className="sect-roster-empty">须有一位未在出征的弟子挂帅。</p>
       ) : root && trait && (
-        <details className="sect-muster">
-          <summary>
-            <span><strong>{chosen.name}</strong> · {SPIRIT_ROOTS[root].name} · {DISCIPLE_TRAITS[trait].name}</span>
-            <span>查阵容</span>
-          </summary>
+        <JadeControl
+          kind="disclosure"
+          className="sect-muster"
+          label={`${chosen.name} · ${SPIRIT_ROOTS[root].name} · ${DISCIPLE_TRAITS[trait].name}`}
+          summary="查阵容"
+        >
           <div className="sect-rts-brief">
             <span>
               <strong>{SPIRIT_ROOTS[root].name}</strong> ·{' '}
@@ -315,7 +317,7 @@ export function ThreeLayerRoster({
               )}
             </div>
           )}
-        </details>
+        </JadeControl>
       )}
 
       {auth.allowDeputy && steles.length > 0 && (

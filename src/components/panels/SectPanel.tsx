@@ -38,7 +38,7 @@ import { useGameStore } from '../../store/useGameStore';
 import { formatDuration, formatNumber } from '../../utils/format';
 import { DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
-import { InkSheet } from '../modals/InkSheet';
+import { Action, JadeControl, SilkScroll } from '../system';
 import { InkGlyph } from '../visuals/InkGlyph';
 import { SheetItem } from '../visuals/ItemTile';
 import { SpiritVeinMap } from '../visuals/SpiritVeinMap';
@@ -50,7 +50,8 @@ import { DrillsFiveTrialsContent, EnemyIntelCard, RivalsChronicleContent, ThreeL
 import { sectWatch } from '../sect/sectWatch';
 import { firstVeinLetter, hasSectRtsTutorialMark, sectDisclosure } from '../sect/sectRtsPresentation';
 import { FirstVeinReport, SectDock, SectMissive } from '../sect/sectDisclosureView';
-import sectPanelStyles from './sectPanel.css?inline';
+import '../../styles/scenes/sect.css';
+import './sectPanel.css';
 
 interface ActiveDefense {
   runKey: number;
@@ -252,21 +253,34 @@ export function SectPanel() {
       </>}
       tools={watch && <SectDock tier={tier} disciples={sect.disciples.length} veins={sect.controlledVeins.length} open={openSheet} />}
     >
-      <style href="sect-panel" precedence="scene">{sectPanelStyles}</style>
+      <div className="wd-sect-root" data-ui="v16" data-scene="sect">
       {sheet === 'sect:letters' && <Suspense fallback={null}><StoryHub /></Suspense>}
       {!watch ? (
         <div className="sect-foundation" data-sect-tier="1" data-sect-main="found">
           <InkGlyph kind="peak" tone="gold" />
           {!sectFoundingUnlocked(state) ? <div data-guide="sect-found"><DaoGate id="sect_court" tier={1} /></div>
-            : <form onSubmit={(event) => { event.preventDefault(); state.establishSect(name); }}>
-              <label data-guide="sect-found" className="sheet-field">
-                为山门题名
-                <input className="ink-select" value={name} maxLength={16} onChange={(event) => setName(event.target.value)} />
-              </label>
-              <button type="submit" className="ink-primary" disabled={!name.trim() || state.spiritStones < foundingCost}>
-                开山立宗 · {foundingCost ? `${formatNumber(foundingCost)} 灵石` : '真证免灵石'}
-              </button>
-            </form>}
+            : <div className="wd-sect-found-form" data-sect-form="unified" data-guide="sect-found" role="group" aria-label="开山立宗">
+              <JadeControl
+                kind="text"
+                label="为山门题名"
+                value={name}
+                maxLength={16}
+                placeholder="输入宗门名号"
+                testId="sect-name-input"
+                onDraft={setName}
+                onSubmit={() => {
+                  if (name.trim() && state.spiritStones >= foundingCost) state.establishSect(name);
+                }}
+              />
+              <Action
+                tone="rite"
+                fullWidth
+                verb="开山立宗"
+                price={foundingCost ? `${formatNumber(foundingCost)} 灵石` : '真证免灵石'}
+                state={!name.trim() || state.spiritStones < foundingCost ? 'disabled' : 'idle'}
+                onIntent={() => state.establishSect(name)}
+              />
+            </div>}
         </div>
       ) : (
         <div className="sect-atlas" data-sect-tier={tier} data-near={near}>
@@ -303,8 +317,8 @@ export function SectPanel() {
             setRead(true);
             if (visit) openSheet('sect:disciples');
           }} />}
-      {sheet === 'sect:halls' && <InkSheet id={sheet} title="山门宗务" eyebrow={sect.name ?? undefined}>
-        <div className="sect-hall-doors">
+      {sheet === 'sect:halls' && <SilkScroll sheetId={sheet} title="山门宗务" eyebrow={sect.name ?? undefined} onClose={closeSheet}>
+        <div data-ui="v16" data-scene="sect" className="sect-hall-doors">
           <button type="button" data-story="sect-lamp" onClick={() => openSheet('sect:letters')}>亲传弟子<span>灯下叙话</span></button>
           {sect.disciples.length > 0 && <button type="button" onClick={() => openSheet('sect:pill-tribute')}>丹堂供奉<span>余丹助修</span></button>}
           {state.unlockedSystems.includes('school') &&
@@ -313,83 +327,97 @@ export function SectPanel() {
           {invader && <button type="button" onClick={() => openSheet('sect:defense')}>守山迎战<span>{invadedVein?.name}</span></button>}
           {expedition && <button type="button" onClick={() => openSheet('sect:expedition')}>出征战况<span>{enemy?.name}</span></button>}
         </div>
-      </InkSheet>}
-      {sheet === 'sect:contest' && <InkSheet id={sheet} title="演武堂" eyebrow={sect.name ?? undefined}>
-        <p>想亲征时再点兵。已守灵脉照常供奉，大比可接着打，离开演武则从本战起点再来。</p>
-        <div className="sect-hall-doors">
-          <button type="button" data-guide="sect-rivals-entry" onClick={() => openSheet('sect:rivals')}>敌宗演武<span>九州宗门录</span></button>
-          <button type="button" data-guide="sect-rts-drills-entry" onClick={() => openSheet('sect:rts-drills')}>兵法五试<span>残局试手</span></button>
-          <button type="button" onClick={() => openSheet('sect:tournament')}>{playingMeet ? '继续' + meetName : '九州宗门大比'}
-            <span>{sectTier < 3 && !playingMeet ? '宗道三阶可报名' : '赴会'}</span></button>
-          <a className="sect-sandbox-link" href="?sandbox=sect-rts" target="_blank" rel="noopener">独立演武<span>另开一卷</span></a>
+      </SilkScroll>}
+      {sheet === 'sect:contest' && <SilkScroll sheetId={sheet} title="演武堂" eyebrow={sect.name ?? undefined} onClose={closeSheet}>
+        <div data-ui="v16" data-scene="sect" className="wd-sect-sheet-body">
+          <p className="wd-t2">想亲征时再点兵。已守灵脉照常供奉，大比可接着打，离开演武则从本战起点再来。</p>
+          <div className="sect-hall-doors">
+            <button type="button" data-guide="sect-rivals-entry" onClick={() => openSheet('sect:rivals')}>敌宗演武<span>九州宗门录</span></button>
+            <button type="button" data-guide="sect-rts-drills-entry" onClick={() => openSheet('sect:rts-drills')}>兵法五试<span>残局试手</span></button>
+            <button type="button" onClick={() => openSheet('sect:tournament')}>{playingMeet ? '继续' + meetName : '九州宗门大比'}
+              <span>{sectTier < 3 && !playingMeet ? '宗道三阶可报名' : '赴会'}</span></button>
+            <a className="sect-sandbox-link" href="?sandbox=sect-rts" target="_blank" rel="noopener">独立演武<span>另开一卷</span></a>
+          </div>
         </div>
-      </InkSheet>}
+      </SilkScroll>}
       {sheet === 'sect:tournament' && <SectTournamentSheet id={sheet} />}
       {sheet === 'sect:legacy' && <SectLegacySheet id={sheet} />}
 
       {sheet === 'sect:disciples' && (
-        <InkSheet
-          id="sect:disciples"
+        <SilkScroll
+          sheetId="sect:disciples"
           title="宗门弟子堂"
           eyebrow={`真传 ${innerList.length}/${innerLimit} · 总门人 ${sect.disciples.length}/${totalLimit}${chief ? ` · 首席 ${chief.name}` : ''}`}
+          wide
+          onClose={closeSheet}
         >
-          <SectDisciplesHallContent
-            simple={tier === 1}
-            guideAnchor={guide?.anchor}
-            onOpenDisciple={(id) => openSheet(`sect:disciple:${id}`)}
-            onCloseAfterRecruit={closeSheet}
-          />
-        </InkSheet>
+          <div data-ui="v16" data-scene="sect">
+            <SectDisciplesHallContent
+              simple={tier === 1}
+              guideAnchor={guide?.anchor}
+              onOpenDisciple={(id) => openSheet(`sect:disciple:${id}`)}
+              onCloseAfterRecruit={closeSheet}
+            />
+          </div>
+        </SilkScroll>
       )}
 
       {sheet && chosenDisciple && (
-        <InkSheet
-          id={sheet}
+        <SilkScroll
+          sheetId={sheet}
           title={chosenDisciple.name}
           eyebrow={`${isInnerDisciple(chosenDisciple) ? '内门真传' : '外门执事'} · ${DISCIPLE_REALMS[chosenDisciple.rank - 1]}${state.chiefDiscipleId === chosenDisciple.id ? ' · 首席护法' : ''}`}
+          wide
+          onClose={closeSheet}
         >
-          <SectDiscipleDetailContent
-            simple={tier === 1 && !guide && sheet !== 'sect:first-disciple'}
-            disciple={chosenDisciple}
-            sheetId={sheet}
-            guideAnchor={guide?.anchor}
-            onBackToHall={() => openSheet('sect:disciples')}
-            onCloseAfterJob={closeSheet}
-          />
-        </InkSheet>
+          <div data-ui="v16" data-scene="sect">
+            <SectDiscipleDetailContent
+              simple={tier === 1 && !guide && sheet !== 'sect:first-disciple'}
+              disciple={chosenDisciple}
+              sheetId={sheet}
+              guideAnchor={guide?.anchor}
+              onBackToHall={() => openSheet('sect:disciples')}
+              onCloseAfterJob={closeSheet}
+            />
+          </div>
+        </SilkScroll>
       )}
 
       {sheet === 'sect:rivals' && (
-        <InkSheet id="sect:rivals" title="九州宗门录" eyebrow={`已破宗 ${state.sectRts.clearedRivalSects.length}/7 · 破关 ${state.sectRts.clearedRivalStages.length}/21`}>
-          <RivalsChronicleContent
-            state={state}
-            sectTier={sectTier}
-            rivalId={rivalId}
-            commander={commander}
-            deputyId={deputy}
-            rivalLaunch={rivalLaunch}
-            onSelectStage={setRivalId}
-            onChooseCommander={setCommanderId}
-            onChooseDeputy={setDeputyId}
-            onStartBattle={beginRts}
-            blocker={commonRtsBlocker}
-            onOpenSheet={openSheet}
-          />
-        </InkSheet>
+        <SilkScroll sheetId="sect:rivals" title="九州宗门录" eyebrow={`已破宗 ${state.sectRts.clearedRivalSects.length}/7 · 破关 ${state.sectRts.clearedRivalStages.length}/21`} wide onClose={closeSheet}>
+          <div data-ui="v16" data-scene="sect">
+            <RivalsChronicleContent
+              state={state}
+              sectTier={sectTier}
+              rivalId={rivalId}
+              commander={commander}
+              deputyId={deputy}
+              rivalLaunch={rivalLaunch}
+              onSelectStage={setRivalId}
+              onChooseCommander={setCommanderId}
+              onChooseDeputy={setDeputyId}
+              onStartBattle={beginRts}
+              blocker={commonRtsBlocker}
+              onOpenSheet={openSheet}
+            />
+          </div>
+        </SilkScroll>
       )}
 
       {sheet === 'sect:rts-drills' && (
-        <InkSheet id="sect:rts-drills" title="兵法残局 · 演武五试" eyebrow={`已通 ${state.sectRts.clearedDrills.length}/${RTS_DRILLS.length} 试`}>
-          <DrillsFiveTrialsContent
-            state={state}
-            drillId={drillId}
-            drillLaunch={drillLaunch}
-            onSelectDrill={setDrillId}
-            onStartDrill={beginRts}
-            blocker={commonRtsBlocker}
-            onOpenSheet={openSheet}
-          />
-        </InkSheet>
+        <SilkScroll sheetId="sect:rts-drills" title="兵法残局 · 演武五试" eyebrow={`已通 ${state.sectRts.clearedDrills.length}/${RTS_DRILLS.length} 试`} wide onClose={closeSheet}>
+          <div data-ui="v16" data-scene="sect">
+            <DrillsFiveTrialsContent
+              state={state}
+              drillId={drillId}
+              drillLaunch={drillLaunch}
+              onSelectDrill={setDrillId}
+              onStartDrill={beginRts}
+              blocker={commonRtsBlocker}
+              onOpenSheet={openSheet}
+            />
+          </div>
+        </SilkScroll>
       )}
 
       {sheet === 'sect:defense' && invader && invadedVein && defenseReward && (
@@ -441,13 +469,15 @@ export function SectPanel() {
 
       {sheet && chosenVein && (
         chosenHeld && !contestable ? (
-          <InkSheet id={sheet} title={chosenVein.name} eyebrow={`${VEIN_TIER_LABEL[chosenVein.tier]} · 此脉正为山门添香火。`}>
-            <SheetItem glyph={{ kind: 'peak', tone: 'gold' }}><p>{chosenVein.description}</p></SheetItem>
-            <dl className="sheet-metrics">
-              <div><dt>香火</dt><dd>+{Number((chosenVein.faithRate * 60).toFixed(1))}/分</dd></div>
-              <div><dt>灵石</dt><dd>+{Number((chosenVein.stonesRate * 60).toFixed(1))}/分</dd></div>
-            </dl>
-          </InkSheet>
+          <SilkScroll sheetId={sheet} title={chosenVein.name} eyebrow={`${VEIN_TIER_LABEL[chosenVein.tier]} · 此脉正为山门添香火。`} onClose={closeSheet}>
+            <div data-ui="v16" data-scene="sect" className="wd-sect-sheet-body">
+              <SheetItem glyph={{ kind: 'peak', tone: 'gold' }}><p>{chosenVein.description}</p></SheetItem>
+              <dl className="sheet-metrics wd-num">
+                <div><dt>香火</dt><dd>+{Number((chosenVein.faithRate * 60).toFixed(1))}/分</dd></div>
+                <div><dt>灵石</dt><dd>+{Number((chosenVein.stonesRate * 60).toFixed(1))}/分</dd></div>
+              </dl>
+            </div>
+          </SilkScroll>
         ) : (
           <SectMuster {...muster} key={sheet} id={sheet} vein={chosenVein} launch={conquest}
             blocker={conquestBlocker} command={conquest?.duration === 60 ? '强攻 60 秒' : parley ? '亲临强攻' : '亲临夺脉'} roster={<>
@@ -507,73 +537,79 @@ export function SectPanel() {
       )}
 
       {sheet === 'sect:expedition' && state.rescueEvent?.source === 'sect' && (
-        <InkSheet id="sect:expedition" title="禁地遇险">
-          <p>弟子求援，劫修正守在{VEIN_MAP[state.rescueEvent.veinId].name}关口。</p>
-          <button type="button" className="ink-primary" onClick={() => openSheet('shell:rescue-duel')}>老祖救场</button>
-        </InkSheet>
+        <SilkScroll sheetId="sect:expedition" title="禁地遇险" onClose={closeSheet}>
+          <div data-ui="v16" data-scene="sect" className="wd-sect-sheet-body">
+            <p className="wd-t2">弟子求援，劫修正守在{VEIN_MAP[state.rescueEvent.veinId].name}关口。</p>
+            <Action tone="rite" size="compact" verb="老祖救场" onIntent={() => openSheet('shell:rescue-duel')} />
+          </div>
+        </SilkScroll>
       )}
 
       {sheet === 'sect:expedition' && state.rescueEvent?.source !== 'sect' && (
-        <InkSheet id="sect:expedition" title={enemy?.name ?? '出征战况'} eyebrow={expedition?.contested ? '强敌拦路' : '宗门出征'}>
-          {expedition && enemy ? (
-            <>
-              {expedition.contested ? (
-                <dl className="sheet-metrics">
-                  <div><dt>法相战力</dt><dd>{manifestationPower(state, stats)} / {enemy.defense}</dd></div>
-                  <div><dt>神识需求</dt><dd>{enemy.spiritMin}</dd></div>
-                  <div><dt>灵气消耗</dt><dd>{formatNumber(manifestationCost(state))}</dd></div>
-                </dl>
-              ) : (
-                <p>余 {formatDuration(Math.ceil(expedition.remainingSec))}</p>
-              )}
-              <div className="sheet-actions" data-guide={expedition.contested ? 'sect-manifest' : undefined}>
-                {expedition.contested && (
-                  <button
-                    type="button"
-                    className="ink-primary"
-                    disabled={!avatarReady}
-                    onClick={() => { state.manifestSectAvatar(); closeSheet(); }}
-                  >
-                    法相降临
-                  </button>
+        <SilkScroll sheetId="sect:expedition" title={enemy?.name ?? '出征战况'} eyebrow={expedition?.contested ? '强敌拦路' : '宗门出征'} onClose={closeSheet}>
+          <div data-ui="v16" data-scene="sect" className="wd-sect-sheet-body">
+            {expedition && enemy ? (
+              <>
+                {expedition.contested ? (
+                  <dl className="sheet-metrics wd-num">
+                    <div><dt>法相战力</dt><dd>{manifestationPower(state, stats)} / {enemy.defense}</dd></div>
+                    <div><dt>神识需求</dt><dd>{enemy.spiritMin}</dd></div>
+                    <div><dt>灵气消耗</dt><dd>{formatNumber(manifestationCost(state))}</dd></div>
+                  </dl>
+                ) : (
+                  <p className="wd-t2">余 {formatDuration(Math.ceil(expedition.remainingSec))}</p>
                 )}
-                <button type="button" className="ink-action" onClick={() => openSheet(`sect:vein:${enemy.id}`)}>另择主帅</button>
-                <button type="button" className="ink-action" onClick={() => { state.withdrawSectExpedition(); closeSheet(); }}>
-                  召回弟子
-                </button>
-              </div>
-            </>
-          ) : (
-            <p>弟子已归山。</p>
-          )}
-        </InkSheet>
+                <div className="sheet-actions" data-guide={expedition.contested ? 'sect-manifest' : undefined}>
+                  {expedition.contested && (
+                    <Action
+                      tone="rite"
+                      size="compact"
+                      verb="法相降临"
+                      state={avatarReady ? 'idle' : 'disabled'}
+                      onIntent={() => { state.manifestSectAvatar(); closeSheet(); }}
+                    />
+                  )}
+                  <Action tone="secondary" size="compact" verb="另择主帅" onIntent={() => openSheet(`sect:vein:${enemy.id}`)} />
+                  <Action tone="secondary" size="compact" verb="召回弟子" onIntent={() => { state.withdrawSectExpedition(); closeSheet(); }} />
+                </div>
+              </>
+            ) : (
+              <p className="wd-t2">弟子已归山。</p>
+            )}
+          </div>
+        </SilkScroll>
       )}
 
-      {sheet === 'sect:pill-tribute' && <InkSheet id="sect:pill-tribute" title="丹堂供奉" eyebrow="每十枚一份 · 同种丹保留二十枚 · 满 800 修为：夺脉祖庭 +4 兵、产兵 +6%">
-        {rosterForBattle.map((member) => {
-          const tr = Math.min(800, state.discipleTraining[member.id] ?? 0);
-          return <section className="sink-preview" key={member.id}>
-            <h3>
-              {member.name} · 修为 {tr}/800
-              <small style={{ marginLeft: 8, opacity: 0.8 }}>（夺脉：祖庭 +{Math.floor(tr / 200)} 兵 / 产兵 +{Number(((tr / 100) * 0.75).toFixed(1))}%）</small>
-            </h3>
-            <div className="sheet-actions">
-              {Object.keys(state.pills).filter((id) => basePillSurplus(state, id) >= 10).map((id) =>
-                <button className="ink-action" key={id} onClick={() => state.tributeBasePills(id, member.id)}>{PILL_MAP[id].name} · 供奉盈余</button>)}
-            </div>
-          </section>;
-        })}
-        {!Object.keys(state.pills).some((id) => basePillSurplus(state, id) >= 10) && <p>余丹至少十枚可供奉。</p>}
-      </InkSheet>}
+      {sheet === 'sect:pill-tribute' && <SilkScroll sheetId="sect:pill-tribute" title="丹堂供奉" eyebrow="每十枚一份 · 同种丹保留二十枚 · 满 800 修为：夺脉祖庭 +4 兵、产兵 +6%" onClose={closeSheet}>
+        <div data-ui="v16" data-scene="sect" className="wd-sect-sheet-body">
+          {rosterForBattle.map((member) => {
+            const tr = Math.min(800, state.discipleTraining[member.id] ?? 0);
+            return <section className="sink-preview" key={member.id}>
+              <h3>
+                {member.name} · 修为 {tr}/800
+                <small style={{ marginLeft: 8, opacity: 0.8 }}>（夺脉：祖庭 +{Math.floor(tr / 200)} 兵 / 产兵 +{Number(((tr / 100) * 0.75).toFixed(1))}%）</small>
+              </h3>
+              <div className="sheet-actions">
+                {Object.keys(state.pills).filter((id) => basePillSurplus(state, id) >= 10).map((id) =>
+                  <Action key={id} tone="secondary" size="compact" verb={`${PILL_MAP[id].name} · 供奉盈余`} onIntent={() => state.tributeBasePills(id, member.id)} />)}
+              </div>
+            </section>;
+          })}
+          {!Object.keys(state.pills).some((id) => basePillSurplus(state, id) >= 10) && <p className="wd-t2">余丹至少十枚可供奉。</p>}
+        </div>
+      </SilkScroll>}
       {sheet === 'sect:income' && (
-        <InkSheet id="sect:income" title="宗门供奉" eyebrow={`已胜守山 ${state.sectDefenseWins} 次`}>
-          <dl className="sheet-metrics">
-            <div><dt>香火愿力</dt><dd>{formatNumber(sect.faith)} / {formatNumber(FAITH_CAP)}</dd></div>
-            <div><dt>灵脉供奉</dt><dd>+{formatNumber(sect.controlledVeins.reduce((total, id) => total + VEIN_MAP[id].faithRate * 60, 0))}/分</dd></div>
-            <div><dt>护宗合击</dt><dd>{formatNumber(stats.sectFormationDps)} 真伤/秒</dd></div>
-          </dl>
-        </InkSheet>
+        <SilkScroll sheetId="sect:income" title="宗门供奉" eyebrow={`已胜守山 ${state.sectDefenseWins} 次`} onClose={closeSheet}>
+          <div data-ui="v16" data-scene="sect" className="wd-sect-sheet-body">
+            <dl className="sheet-metrics wd-num">
+              <div><dt>香火愿力</dt><dd>{formatNumber(sect.faith)} / {formatNumber(FAITH_CAP)}</dd></div>
+              <div><dt>灵脉供奉</dt><dd>+{formatNumber(sect.controlledVeins.reduce((total, id) => total + VEIN_MAP[id].faithRate * 60, 0))}/分</dd></div>
+              <div><dt>护宗合击</dt><dd>{formatNumber(stats.sectFormationDps)} 真伤/秒</dd></div>
+            </dl>
+          </div>
+        </SilkScroll>
       )}
+      </div>
     </SceneFrame>
   );
 }

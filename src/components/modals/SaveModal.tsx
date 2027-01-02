@@ -1,16 +1,15 @@
-import { Clipboard, Copy, Vibrate, Volume2, VolumeX } from 'lucide-react';
-import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from 'react';
+import { Clipboard, Copy } from 'lucide-react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { INK_PRESETS, inkSynth } from '../../audio/inkSynth';
 import type { InkMix } from '../../audio/inkTypes';
-import '../../audio/SoundMixer.css';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { saveSession } from '../../store/saveSession';
-import { InkDialog } from './InkDialog';
 import { CloudSealSection } from './CloudSealSection';
 import { PowerPwaSection } from './PowerPwaSection';
 import { getPowerMode, subscribePower } from '../../utils/powerProfile';
 import { cloudErrorMessage, restoreLocalBackup } from '../../cloud/client';
-import './SaveModal.css';
+import { Action, JadeControl, OneLine, SilkScroll } from '../system';
+import '../../styles/scenes/settings.css';
 
 const pages = [['cloud', '云存档'], ['power', '声音与画质'], ['local', '本地存档']] as const;
 type Page = typeof pages[number][0];
@@ -29,15 +28,14 @@ function setSound(on: boolean) {
   if (state.soundEnabled !== on) state.toggleSound();
 }
 
-function SoundMixer() {
+export function SoundMixer() {
   const enabled = useGameStore(s => s.soundEnabled);
   const shake = useGameStore(s => s.screenShakeEnabled);
   const still = useSyncExternalStore(subscribePower, getPowerMode) === 'still';
   const mix = useSyncExternalStore(inkSynth.subscribeMix, inkSynth.getMix);
-  const Icon = enabled ? Volume2 : VolumeX;
   const hint = !enabled ? '开声后可试听' : tracks.some(([id]) => mix[id]) ? '拨弦试听' : '轻拨便有声';
-  const selected = !enabled ? 'mute' : presets.find(([id]) =>
-    id !== 'mute' && tracks.every(([key]) => mix[key] === INK_PRESETS[id][key]))?.[0];
+  const selected = !enabled ? 'mute' : (presets.find(([id]) =>
+    id !== 'mute' && tracks.every(([key]) => mix[key] === INK_PRESETS[id][key]))?.[0] ?? 'all');
 
   function choose(id: typeof presets[number][0]) {
     if (id === 'mute') return setSound(false);
@@ -51,69 +49,88 @@ function SoundMixer() {
     if (enabled && value > 0) inkSynth.preview(track);
   }
 
-  return <section className="ink-mixer" aria-label="山中声息" data-muted={!enabled}>
-    <header>
-      <h3>山中声息<small>{hint}</small></h3>
-      <button type="button" data-ink-mute="settings" aria-pressed={enabled}
-        onClick={useGameStore.getState().toggleSound}><Icon size={16} aria-hidden /> 声音 {enabled ? '开' : '关'}</button>
-      <button type="button" disabled={still} aria-pressed={!still && shake} onClick={useGameStore.getState().toggleScreenShake}>
-        <Vibrate size={16} aria-hidden /> 震屏 {still ? '暂歇' : shake ? '开' : '关'}
-      </button>
-    </header>
-    <div className="ink-tunings" role="group" aria-label="一键调声">
-      {presets.map(([id, name]) => <button key={id} type="button" data-ink-preset={id}
-        aria-pressed={id === selected} data-ink-mute={id === 'mute' ? 'preset' : undefined}
-        onClick={() => choose(id)}>
-        {name}
-      </button>)}
-    </div>
-    {tracks.map(([id, name, example]) => {
-      const value = Math.round(mix[id] * 100);
-      return <label key={id}>
-        <span>{name}<small>{example}</small></span>
-        <input type="range" data-ink-track={id} aria-label={name} aria-valuetext={value + '%'}
-          min={0} max={100} step={1} value={value} style={{ backgroundSize: value + '% 2px, 100% 2px' }}
-          onChange={event => tune(id, event.currentTarget.valueAsNumber / 100)} />
-        <span aria-hidden="true">{value}%</span>
-      </label>;
-    })}
-  </section>;
+  return (
+    <section className="wd-settings-card" aria-label="山中声息" data-muted={!enabled}>
+      <div className="wd-settings-card-head">
+        <h3>山中声息</h3>
+        <span className="wd-settings-sub">{hint}</span>
+      </div>
+
+      <JadeControl
+        kind="toggle"
+        label="震屏反馈"
+        hint={still ? '极静护眼下暂歇' : '切换后立即生效'}
+        immediate
+        disabled={still}
+        value={!still && shake}
+        onLabel="已开"
+        offLabel={still ? '暂歇' : '已关'}
+        onDraft={() => useGameStore.getState().toggleScreenShake()}
+      />
+
+      <JadeControl
+        kind="single"
+        label="一键调声"
+        value={selected}
+        options={presets.map(([id, name]) => ({
+          value: id,
+          label: name,
+          dataAttrs: {
+            'data-ink-preset': id,
+            'data-ink-mute': id === 'mute' ? 'preset' : undefined,
+          },
+        }))}
+        onDraft={(next) => choose(next)}
+      />
+
+      {tracks.map(([id, name, example]) => {
+        const value = Math.round(mix[id] * 100);
+        return (
+          <JadeControl
+            key={id}
+            kind="range"
+            label={name}
+            hint={example}
+            min={0}
+            max={100}
+            step={1}
+            unit="%"
+            value={value}
+            ariaValueText={`${value}%`}
+            dataAttrs={{ 'data-ink-track': id }}
+            onDraft={(next) => tune(id, next / 100)}
+          />
+        );
+      })}
+    </section>
+  );
 }
 
 function StoryPreferenceSection() {
   const skip = useGameStore((s) => !!s.storyJournal?.skipStoryBeats);
   return (
-    <section className="ink-mixer" aria-label="剧情演出偏好">
-      <header>
-        <h3>
-          剧情演出偏好
-          <small>所有玩法均按境界与实力解锁，略过短剧不卡任何系统</small>
-        </h3>
-      </header>
-      <div className="ink-tunings" role="group" aria-label="剧情模式选择">
-        <button
-          type="button"
-          data-story-pref="full"
-          aria-pressed={!skip}
-          onClick={() => useGameStore.getState().setSkipStoryBeats(false)}
-        >
-          完整短剧（默认）
-        </button>
-        <button
-          type="button"
-          data-story-pref="skip"
-          aria-pressed={skip}
-          onClick={() => useGameStore.getState().setSkipStoryBeats(true)}
-        >
-          略过自动剧情
-        </button>
+    <section className="wd-settings-card" aria-label="剧情演出偏好">
+      <div className="wd-settings-card-head">
+        <h3>剧情演出偏好</h3>
+        <span className="wd-settings-sub">所有玩法均按境界与实力解锁，略过短剧不卡任何系统</span>
       </div>
+      <JadeControl
+        kind="single"
+        label="剧情模式选择"
+        value={skip ? 'skip' : 'full'}
+        options={[
+          { value: 'full', label: '完整短剧（默认）', dataAttrs: { 'data-story-pref': 'full' } },
+          { value: 'skip', label: '略过自动剧情', dataAttrs: { 'data-story-pref': 'skip' } },
+        ]}
+        onDraft={(next) => useGameStore.getState().setSkipStoryBeats(next === 'skip')}
+      />
     </section>
   );
 }
 
 export function SaveModal({ onClose }: { onClose: () => void }) {
   const status = useGameStore((state) => state.saveStatus);
+  const soundEnabled = useGameStore((state) => state.soundEnabled);
   const [requested, setPage] = useState<Page>(() => status === 'ready' ? 'cloud' : 'local');
   const page = status !== 'ready' && requested === 'cloud' ? 'local' : requested;
   const [writing, setWriting] = useState(false);
@@ -123,10 +140,8 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const output = useRef<HTMLTextAreaElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
 
-  // On phones that overlay the keyboard, dvh stays as tall as the page.
-  // Move just this drawer above the keys, leaving zoom and other sheets alone.
+  // Keep the drawer readable above mobile soft keyboard without affecting other dialogs.
   useEffect(() => {
     const viewport = window.visualViewport;
     const drawer = input.current?.closest('dialog');
@@ -168,10 +183,7 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
     }
   }
 
-  async function readBackupFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0];
-    event.currentTarget.value = '';
-    if (!file) return;
+  async function readBackupFile(file: File) {
     try {
       setIncoming(await file.text());
       setMessage(`已读取 ${file.name}。`);
@@ -225,94 +237,272 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
   }
 
   const locked = writing && page === 'cloud';
+
   return (
-    <InkDialog eyebrow="藏经玉匣" title="存档与设置" onClose={locked ? undefined : onClose} sheetId="shell:save">
-      <div className="jade-save">
-        <div role="tablist" className="jade-tabs" aria-label="藏经玉匣">
-          {pages.map(([id, label]) => <button key={id} id={'save-tab-' + id} data-save-tab={id}
-            type="button" role="tab" aria-controls={'save-pane-' + id} aria-selected={page === id}
-            tabIndex={page === id ? 0 : -1} disabled={locked || (id === 'cloud' && status !== 'ready')}
-            onClick={() => choose(id)}
-            onKeyDown={event => {
-              if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
-                event.preventDefault();
-                step(event.key, id);
-              }
-            }}>{label}</button>)}
+    <SilkScroll
+      eyebrow="藏经玉匣"
+      title="存档与设置"
+      purpose="brief"
+      closePolicy={locked ? 'locked' : 'dismissible'}
+      onClose={locked ? undefined : onClose}
+      sheetId="shell:save"
+    >
+      <div data-ui="v16" data-scene="settings">
+        {/* 小屏与设置抽屉首行固定放置声印开关，与主界面声印同源 */}
+        <div className="wd-settings-mute-row" data-settings-first-row="sound-mute">
+          <JadeControl
+            kind="toggle"
+            label="声印静音"
+            hint={soundEnabled ? '山中声息开启，切换立即生效' : '当前已静音，切换立即生效'}
+            immediate
+            value={soundEnabled}
+            onLabel="声音开"
+            offLabel="已静音"
+            dataAttrs={{ 'data-ink-mute': 'settings' }}
+            onDraft={() => useGameStore.getState().toggleSound()}
+          />
         </div>
-        <div role="tabpanel" id="save-pane-cloud" aria-labelledby="save-tab-cloud" className="jade-pane"
-          hidden={page !== 'cloud'} data-local-scroll>
+
+        <div role="tablist" className="wd-settings-tabs" aria-label="藏经玉匣">
+          {pages.map(([id, label]) => (
+            <button
+              key={id}
+              id={'save-tab-' + id}
+              className="wd-settings-tab"
+              data-save-tab={id}
+              type="button"
+              role="tab"
+              aria-controls={'save-pane-' + id}
+              aria-selected={page === id}
+              tabIndex={page === id ? 0 : -1}
+              disabled={locked || (id === 'cloud' && status !== 'ready')}
+              onClick={() => choose(id)}
+              onKeyDown={event => {
+                if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+                  event.preventDefault();
+                  step(event.key, id);
+                }
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div
+          role="tabpanel"
+          id="save-pane-cloud"
+          aria-labelledby="save-tab-cloud"
+          className="wd-settings-pane"
+          hidden={page !== 'cloud'}
+        >
           {page === 'cloud' && <CloudSealSection onWriting={setWriting} />}
         </div>
-        <div role="tabpanel" id="save-pane-power" aria-labelledby="save-tab-power" className="jade-pane"
-          hidden={page !== 'power'} data-local-scroll>
-          {page === 'power' && <PowerPwaSection><SoundMixer /><StoryPreferenceSection /></PowerPwaSection>}
-        </div>
-        <div role="tabpanel" id="save-pane-local" aria-labelledby="save-tab-local" className="jade-pane jade-local"
-          hidden={page !== 'local'} data-local-scroll>
-          {status !== 'ready' && (
-            <p role="status" className="text-sm text-[#f4a79b]">
-              {status === 'stale' ? '另一页已更新存档。本页已停存，可先导出本页进度。' :
-                status === 'invalid' ? '存档无法读取，已保护原码。关闭后仅临时试玩，进度不会保存。'
-                : '本地存储暂不可写。请复制一份备份码保留进度。'}
-            </p>
+
+        <div
+          role="tabpanel"
+          id="save-pane-power"
+          aria-labelledby="save-tab-power"
+          className="wd-settings-pane"
+          hidden={page !== 'power'}
+        >
+          {page === 'power' && (
+            <PowerPwaSection>
+              <SoundMixer />
+              <StoryPreferenceSection />
+            </PowerPwaSection>
           )}
-          {status !== 'ready' && <div className="sheet-actions">
-            <button className="ink-primary" onClick={() => location.reload()}>读取最新存档</button>
-            {status === 'invalid' && <>
-              <button className="ink-action" onClick={() => setBackup(saveSession.original() ?? '')}>导出原码到下框</button>
-              <button className="ink-action" onClick={() => recover(saveSession.previous,
-                '已填入上一份存档，请确认导入。', '尚无可用的旧卷。')}>找回上次存档</button>
-            </>}
-          </div>}
-          <section className="save-tools">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label htmlFor="save-export">导出当前进度</label>
-              <button className="ink-action" onClick={copyBackup}><Copy size={15} /> 复制存档</button>
+        </div>
+
+        <div
+          role="tabpanel"
+          id="save-pane-local"
+          aria-labelledby="save-tab-local"
+          className="wd-settings-pane"
+          hidden={page !== 'local'}
+        >
+          {status !== 'ready' && (
+            <OneLine
+              kind="blocker"
+              value={
+                status === 'stale'
+                  ? '另一页已更新存档。本页已停存，可先导出本页进度。'
+                  : status === 'invalid'
+                    ? '存档无法读取，已保护原码。关闭后仅临时试玩，进度不会保存。'
+                    : '本地存储暂不可写。请复制一份备份码保留进度。'
+              }
+            />
+          )}
+
+          {status !== 'ready' && (
+            <div className="wd-settings-row">
+              <Action tone="battle" size="compact" verb="读取最新存档" onIntent={() => location.reload()} />
+              {status === 'invalid' && (
+                <>
+                  <Action
+                    tone="secondary"
+                    size="compact"
+                    verb="导出原码到下框"
+                    onIntent={() => setBackup(saveSession.original() ?? '')}
+                  />
+                  <Action
+                    tone="secondary"
+                    size="compact"
+                    verb="找回上次存档"
+                    onIntent={() => recover(saveSession.previous, '已填入上一份存档，请确认导入。', '尚无可用的旧卷。')}
+                  />
+                </>
+              )}
             </div>
-            <textarea id="save-export" ref={output} value={backup} rows={2} readOnly placeholder="点击复制后显示备份码" />
-          </section>
-          <section className="save-tools">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label htmlFor="save-import">从备份恢复</label>
-              <div className="flex flex-wrap gap-2">
-                {status === 'ready' && <button className="ink-action" onClick={() => recover(saveSession.beforeReplace,
-                  '已填入替换前的存档。若恢复的是引云前的旧卷，本机会忘记道印，请先另存四词。', '还没有替换记录。')}>找回替换前进度</button>}
-                <button className="ink-action" onClick={pasteBackup}><Clipboard size={15} /> 粘贴存档码</button>
-                <button className="ink-action" onClick={() => fileInput.current?.click()}>读取备份文件</button>
-              </div>
+          )}
+
+          <section className="wd-settings-card" aria-label="导出当前进度">
+            <div className="wd-settings-card-head">
+              <h3>导出当前进度</h3>
+              <Action
+                tone="secondary"
+                size="compact"
+                icon={<Copy size={15} aria-hidden="true" />}
+                verb="复制存档"
+                onIntent={() => void copyBackup()}
+              />
             </div>
-            <input ref={fileInput} type="file" accept=".json,.txt,application/json,text/plain" hidden onChange={readBackupFile} />
-            <textarea id="save-import" ref={input} value={incoming} rows={3} spellCheck={false}
-              placeholder="粘贴备份码或存档全文" onChange={(event) => { setIncoming(event.target.value); setMessage(''); }} />
-            <button className="ink-primary" onClick={importBackup} disabled={!incoming.trim() || status === 'stale'}>导入并替换当前进度</button>
+            <JadeControl
+              kind="text"
+              id="save-export"
+              label="备份码"
+              hideLabel
+              ariaLabel="导出当前进度"
+              multiline
+              rows={2}
+              readOnly
+              textareaRef={output}
+              value={backup}
+              placeholder="点击复制后显示备份码"
+              onDraft={() => {}}
+            />
           </section>
-          {message && <p role="status" className="text-sm text-[#f1cc9c]">{message}</p>}
+
+          <section className="wd-settings-card" aria-label="从备份恢复">
+            <div className="wd-settings-card-head">
+              <h3>从备份恢复</h3>
+            </div>
+            <div className="wd-settings-row">
+              {status === 'ready' && (
+                <Action
+                  tone="secondary"
+                  size="compact"
+                  verb="找回替换前进度"
+                  onIntent={() => recover(
+                    saveSession.beforeReplace,
+                    '已填入替换前的存档。若恢复的是引云前的旧卷，本机会忘记道印，请先另存四词。',
+                    '还没有替换记录。',
+                  )}
+                />
+              )}
+              <Action
+                tone="secondary"
+                size="compact"
+                icon={<Clipboard size={15} aria-hidden="true" />}
+                verb="粘贴存档码"
+                onIntent={() => void pasteBackup()}
+              />
+              <JadeControl
+                kind="file"
+                label="读取备份文件"
+                buttonLabel="读取备份文件"
+                accept=".json,.txt,application/json,text/plain"
+                onFile={(file) => void readBackupFile(file)}
+              />
+            </div>
+            <JadeControl
+              kind="text"
+              id="save-import"
+              label="备份码或存档全文"
+              hideLabel
+              ariaLabel="从备份恢复"
+              multiline
+              rows={3}
+              spellCheck={false}
+              textareaRef={input}
+              value={incoming}
+              placeholder="粘贴备份码或存档全文"
+              onDraft={(next) => {
+                setIncoming(next);
+                setMessage('');
+              }}
+            />
+            <Action
+              tone="battle"
+              size="compact"
+              fullWidth
+              verb="导入并替换当前进度"
+              state={!incoming.trim() || status === 'stale' ? 'disabled' : 'idle'}
+              onIntent={importBackup}
+            />
+          </section>
+
+          {message && (
+            <p role="status" className="wd-settings-status">{message}</p>
+          )}
+
           {import.meta.env.DEV && (
-            <section className="save-reset">
-              <h3 className="text-[#c7c0b0] text-sm">试演 · 模拟闭关</h3>
-              <div className="mt-2 flex flex-wrap gap-2">
+            <section className="wd-settings-card" aria-label="试演 · 模拟闭关">
+              <div className="wd-settings-card-head">
+                <h3>试演 · 模拟闭关</h3>
+              </div>
+              <div className="wd-settings-row">
                 {[[1 / 6, '10 分钟'], [2, '2 小时'], [8, '8 小时'], [24, '24 小时'], [36, '36 小时']].map(([hours, label]) => (
-                  <button key={label} className="ink-action" onClick={() => { useGameStore.getState().simulateOfflineHours(Number(hours)); onClose(); }}>
-                    {label}
-                  </button>
+                  <Action
+                    key={label}
+                    tone="secondary"
+                    size="compact"
+                    verb={label}
+                    onIntent={() => {
+                      useGameStore.getState().simulateOfflineHours(Number(hours));
+                      onClose();
+                    }}
+                  />
                 ))}
               </div>
             </section>
           )}
-          <div className="save-reset">
+
+          <section className="wd-settings-card wd-settings-danger" aria-label="重置存档">
             {confirming ? (
               <>
-                <p>确定清空本世与历世进度？确认后将从炼气初期重新开始。</p>
-                <div className="flex gap-2">
-                  <button className="ink-action" autoFocus onClick={() => setConfirming(false)}>取消</button>
-                  <button className="ink-action save-destructive" disabled={status === 'stale'} onClick={() => { useGameStore.getState().hardReset(); onClose(); }}>确认重置</button>
+                <p className="wd-t2">确定清空本世与历世进度？确认后将从炼气初期重新开始。</p>
+                <div className="wd-settings-row">
+                  <Action tone="secondary" size="compact" verb="取消" onIntent={() => setConfirming(false)} />
+                  <Action
+                    tone="secondary"
+                    size="compact"
+                    verb="确认重置"
+                    loss="不可恢复"
+                    state={status === 'stale' ? 'disabled' : 'idle'}
+                    onIntent={() => {
+                      useGameStore.getState().hardReset();
+                      onClose();
+                    }}
+                  />
                 </div>
               </>
-            ) : <button className="ink-action save-destructive" disabled={status === 'stale'} onClick={() => { setMessage(''); setConfirming(true); }}>重置存档</button>}
-          </div>
+            ) : (
+              <Action
+                tone="secondary"
+                size="compact"
+                verb="重置存档"
+                loss="清空历世"
+                state={status === 'stale' ? 'disabled' : 'idle'}
+                onIntent={() => {
+                  setMessage('');
+                  setConfirming(true);
+                }}
+              />
+            )}
+          </section>
         </div>
       </div>
-    </InkDialog>
+    </SilkScroll>
   );
 }

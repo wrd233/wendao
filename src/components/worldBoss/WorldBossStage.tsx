@@ -36,7 +36,8 @@ import { useWorldStore } from '../../store/worldStore';
 import { formatDuration, formatNumber } from '../../utils/format';
 import { getPowerMode, PaintCadence, subscribePower } from '../../utils/powerProfile';
 import { SceneFrame } from '../layout/SceneUi';
-import { InkDialog } from '../modals/InkDialog';
+import { Action, SilkScroll } from '../system';
+import '../../styles/scenes/worldBoss.css';
 import { press } from '../towerControls/ControlDeck';
 import { ArenaClock } from '../towerInk/clock';
 import { DuelControls } from '../towerInk/DuelControls';
@@ -420,16 +421,22 @@ function WorldBossInkBattle({
       </div>
 
       {paused && (
-        <InkDialog title="暂歇讨伐" eyebrow={`${spec.name} · ${battle.mode === 'daily_raid' ? '日常割草讨伐' : '真身斩杀'}`} onClose={() => setPaused(false)}>
-          <div className="ti-rest">
+        <SilkScroll
+          title="暂歇讨伐"
+          eyebrow={`${spec.name} · ${battle.mode === 'daily_raid' ? '日常割草讨伐' : '真身斩杀'}`}
+          onClose={() => setPaused(false)}
+          actions={
+            <>
+              <Action tone="secondary" size="compact" verb="撤回总殿" onIntent={onRetreat} />
+              <Action tone="battle" size="compact" verb="继续讨伐" onIntent={() => setPaused(false)} />
+            </>
+          }
+        >
+          <div data-ui="v16" data-scene="worldBoss" className="wd-t2">
             <p>左下摇杆可随时手操接管，右侧施放极闪、化解、战技与老祖神通，或保持「托管」自动追机制破盾。</p>
             <p>若现在撤出讨伐，本场未结算战果将不计入纪录。</p>
-            <div>
-              <button type="button" className="ink-action" onClick={onRetreat}>撤回总殿</button>
-              <button type="button" className="ink-primary" onClick={() => setPaused(false)}>继续讨伐</button>
-            </div>
           </div>
-        </InkDialog>
+        </SilkScroll>
       )}
     </div>
   );
@@ -611,7 +618,7 @@ export function WorldBossStage({ onBack: _onBack }: { onBack?: () => void }) {
           />
         </div>
       ) : (
-        <div className="wb-stage-shell" data-local-scroll>
+        <div className="wb-stage-shell wb-stage-root" data-ui="v16" data-scene="worldBoss" data-local-scroll>
           <WorldBossHall
             worldBoss={worldBoss}
             bestTowerStage={state.bestTowerWave}

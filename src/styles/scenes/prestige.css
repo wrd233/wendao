@@ -1,0 +1,83 @@
+/* V16 Scene Stylesheet · 轮回渡口与九霄飞升（四印天门、不可逆确认、历世道果与仙门） */
+@layer scenes {
+  :where([data-ui="v16"][data-scene="prestige"]).wd-prestige-root {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  :where([data-ui="v16"][data-scene="prestige"]) .wd-prestige-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="prestige"]) .wd-prestige-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="prestige"]) .wd-prestige-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="prestige"]) .wd-prestige-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="prestige"]) .wd-prestige-list > li {
+    padding: var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="prestige"]) .wd-prestige-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: var(--wd-space-8);
+    margin: 0;
+  }
+
+  :where([data-ui="v16"][data-scene="prestige"]) .wd-prestige-metrics > div {
+    padding: var(--wd-space-8);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-paper);
+  }
+
+  :where([data-ui="v16"][data-scene="prestige"]) .wd-prestige-metrics dt {
+    font-size: var(--wd-t1);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="prestige"]) .wd-prestige-metrics dd {
+    margin: 2px 0 0;
+    font-size: var(--wd-t3);
+    font-weight: var(--wd-weight-strong);
+    color: var(--wd-ink);
+  }
+}

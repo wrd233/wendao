@@ -8,6 +8,7 @@ import { CAMP_CHOICES } from '../../data/swordDeck/routes';
 import { campScene, examinerScene } from '../../data/swordDeck/stories';
 import { campTomb, diagnose, rewardHeal, tombChoices, type Card, type TombRun } from '../../engine/swordDeck';
 import { InkAvgTheatre } from '../chronicle/InkAvgTheatre';
+import { JadeControl } from '../system';
 import { KeywordText, KeywordTip } from './KeywordTip';
 import type { JourneyStep } from './journey';
 
@@ -53,12 +54,11 @@ export function TombMap({ run, act }: { run: TombRun; act: (step: JourneyStep) =
       <h2>第{numeral(run.floor + 1)}关 · {options[0]?.name.split('·')[0]}</h2>
       <p>气血 {run.hp} / {run.maxHp}　牌库 {run.deck.length} 张</p>
       <p>{(run.path.at(-1) ?? -1) < 0 ? '选一条亮起的路。' : '沿金线选下一关。'}营火可先歇脚，再迎战。</p>
-      <details>
-        <summary>看牌库与古器 · 点牌名读效果</summary>
+      <JadeControl kind="disclosure" label="看牌库与古器" summary="点牌名读效果">
         <Slips cards={run.deck} />
         {run.options.powers?.map(id => <p key={id}>套装印 · {CARDS[id].name}，<KeywordText text={CARDS[id].description} /></p>)}
         {run.relics.map(id => <p key={id}>{RELICS[id].tier} · {RELICS[id].name}，<KeywordText text={RELICS[id].description} /></p>)}
-      </details>
+      </JadeControl>
     </div>
     <div className="sd-roll" data-local-scroll tabIndex={0} aria-label="古剑冢山路">
       {run.route.map((row, floor) => {

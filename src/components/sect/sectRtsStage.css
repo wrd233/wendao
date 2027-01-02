@@ -423,5 +423,5 @@
 .rts-sandbox[data-power='still'] .rts-ratios button::before { transition: none; animation: none; }
 .rts-sandbox[data-paused=true] :is(.rts-heart,.rts-skill button,.rts-edge-arrow) { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .rts-sandbox *, .rts-sandbox *::before { animation: none !important; transition: none !important; }
+  .rts-sandbox *, .rts-sandbox *::before { animation: none; transition: none; }
 }

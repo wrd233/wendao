@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine, Crown, RefreshCw, Sparkles, UserMinus, UserPlus, Wand2 } from 'lucide-react';
+import { JadeControl } from '../system';
 import { inkSynth } from '../../audio/inkSynth';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import {
@@ -320,11 +321,17 @@ export function SectDisciplesHallContent({
                       <small>{SPIRIT_ROOTS[cand.root].name} · {trait.name}</small>
                     </div>
                   </div>
-                  {simple ? <details className="sect-brief-pupil">
-                    <summary>{rootBrief[0].split(' · ')[0]} · 看天赋</summary>
-                    <p className="sect-recruit-line">{trait.note}</p>
-                    <p className="sect-recruit-line">夺脉：{rtsTrait?.tip}</p>
-                  </details> : <>
+                  {simple ? (
+                    <JadeControl
+                      kind="disclosure"
+                      className="sect-brief-pupil"
+                      label={rootBrief[0].split(' · ')[0]}
+                      summary="看天赋"
+                    >
+                      <p className="sect-recruit-line">{trait.note}</p>
+                      <p className="sect-recruit-line">夺脉：{rtsTrait?.tip}</p>
+                    </JadeControl>
+                  ) : <>
                     <p className="sect-recruit-line"><b>山门：</b>{trait.note}</p>
                     <p className="sect-recruit-line"><b>夺脉天赋：</b>{rtsTrait?.tip}</p>
                     <p className="sect-recruit-line muted"><b>挂帅所长：</b>{rootBrief[0]}</p>
@@ -522,10 +529,11 @@ export function SectDiscipleDetailContent({
         <section className="sect-disciple-lesson" data-guide={`sect-disciple-${id}`} aria-label="授业与赐宝">
           <h3>授业与赐宝（夺脉流派 · 专武共鸣）</h3>
 
-          <details>
-            <summary>
-              授业 · {lesson.art ? `${TECHNIQUE_MAP[lesson.art.techniqueId].name}（${lesson.art.score}级 → ${RTS_DOCTRINES[currentDoctrine].name}）` : '择授一项绝学'}
-            </summary>
+          <JadeControl
+            kind="disclosure"
+            label="授业"
+            summary={lesson.art ? `${TECHNIQUE_MAP[lesson.art.techniqueId].name}（${lesson.art.score}级 → ${RTS_DOCTRINES[currentDoctrine].name}）` : '择授一项绝学'}
+          >
             {!studentAway && (
               <div className="sect-lesson-list" data-local-scroll>
                 {teachableSectArts(state).map(({ techniqueId, score }) => {
@@ -564,12 +572,13 @@ export function SectDiscipleDetailContent({
               </div>
             )}
             {state.sectLegacySupplies.pages > 0 && <p>授业可用绑定参悟页推进三分钟常规演练。</p>}
-          </details>
+          </JadeControl>
 
-          <details>
-            <summary>
-              赐宝 · {lesson.relicId ? `${RELIC_MAP[lesson.relicId].name}${currentRelicEffect?.signatureActive ? ' ★专武共鸣' : ''}` : '择赐一件真身法宝'}
-            </summary>
+          <JadeControl
+            kind="disclosure"
+            label="赐宝"
+            summary={lesson.relicId ? `${RELIC_MAP[lesson.relicId].name}${currentRelicEffect?.signatureActive ? ' ★专武共鸣' : ''}` : '择赐一件真身法宝'}
+          >
             {currentRelicEffect && (
               <div className="sect-current-relic">
                 <p><b>器灵：</b>{describeRelicBaseEffect(currentRelicEffect)}</p>
@@ -630,10 +639,13 @@ export function SectDiscipleDetailContent({
                 收回法宝
               </button>
             )}
-          </details>
+          </JadeControl>
 
-          <details>
-            <summary>战备 · {lesson.supply ? sectSupplyName(lesson.supply) : '择一枚丹药或奇珍'}</summary>
+          <JadeControl
+            kind="disclosure"
+            label="战备"
+            summary={lesson.supply ? sectSupplyName(lesson.supply) : '择一枚丹药或奇珍'}
+          >
             {!studentAway && (
               <div className="sect-lesson-list" data-local-scroll>
                 {sectSupplyChoices(state).map((supply) => (
@@ -656,7 +668,7 @@ export function SectDiscipleDetailContent({
               </div>
             )}
             <p className="muted">弟子实际出战时消耗一枚。</p>
-          </details>
+          </JadeControl>
 
           {studentAway && <p className="muted">弟子回山后可更换授业、法宝和战备。</p>}
           {sectTier >= 4 && (

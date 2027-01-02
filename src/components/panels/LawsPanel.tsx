@@ -15,9 +15,10 @@ import { GlossaryButton } from '../glossary/GlossaryButton';
 import { SceneFrame, useSceneUi, useViewSelection } from '../layout/SceneUi';
 import { RedDotBadge } from '../gameUi';
 import { DaoGate } from '../layout/SingularityEntry';
-import { InkSheet } from '../modals/InkSheet';
+import { Action, OneLine, SilkScroll } from '../system';
 import { LawSky } from './star/lawsSky';
 import { readLaw, type LawReading } from './star/lawsProjection';
+import '../../styles/scenes/laws.css';
 
 function Comparison({ view, brief = false }: { view: LawReading; brief?: boolean }) {
   if (!view.rows.length) return <p>{view.detail}</p>;
@@ -76,21 +77,25 @@ function Footnotes({ page }: { page: string }) {
 }
 
 function DaoIncome() {
-  const { navigateTo } = useSceneUi();
+  const { navigateTo, closeSheet } = useSceneUi();
   const amount = useWorldStore(s => s.daoEssence);
-  return <InkSheet id="laws:income" title="道韵来处" eyebrow={'已蓄 ' + formatNumber(amount)}>
-    <dl className="law-sources">
-      <div><dt>锁妖塔</dt><dd><RichRuleText text="从第 50 层起，每推通 1 层直接掉道韵。" /></dd></div>
-      <div><dt>离线扫荡</dt><dd><RichRuleText text="拓印到第 50 层以上，离线挂机扫塔自动给道韵。" /></dd></div>
-      <div><dt>洞天封核</dt><dd><RichRuleText text="在洞府封装洞天核立刻送一批道韵，代数越高给得越多。" /></dd></div>
-      <div><dt>宗门溢出香火</dt><dd><RichRuleText text="炼虚后香火超过 6000，每多产 550 点自动折算 1 道韵。" /></dd></div>
-    </dl>
-    <div className="sheet-actions">
-      <button type="button" className="ink-primary" data-guide="law-essence" onClick={() => navigateTo('combat')}>前往锁妖塔</button>
-      <button type="button" className="ink-action" onClick={() => navigateTo('cave')}>回洞府</button>
-    </div>
-    <Footnotes page="income" />
-  </InkSheet>;
+  return (
+    <SilkScroll sheetId="laws:income" title="道韵来处" eyebrow={'已蓄 ' + formatNumber(amount)} onClose={closeSheet}>
+      <div data-ui="v16" data-scene="laws" className="wd-laws-sheet">
+        <dl className="wd-laws-sources">
+          <div><dt>锁妖塔</dt><dd><RichRuleText text="从第 50 层起，每推通 1 层直接掉道韵。" /></dd></div>
+          <div><dt>离线扫荡</dt><dd><RichRuleText text="拓印到第 50 层以上，离线挂机扫塔自动给道韵。" /></dd></div>
+          <div><dt>洞天封核</dt><dd><RichRuleText text="在洞府封装洞天核立刻送一批道韵，代数越高给得越多。" /></dd></div>
+          <div><dt>宗门溢出香火</dt><dd><RichRuleText text="炼虚后香火超过 6000，每多产 550 点自动折算 1 道韵。" /></dd></div>
+        </dl>
+        <div className="wd-laws-row">
+          <Action tone="battle" size="compact" verb="前往锁妖塔" dataAttrs={{ 'data-guide': 'law-essence' }} onIntent={() => navigateTo('combat')} />
+          <Action tone="secondary" size="compact" verb="回洞府" onIntent={() => navigateTo('cave')} />
+        </div>
+        <Footnotes page="income" />
+      </div>
+    </SilkScroll>
+  );
 }
 
 export function LawsPanel() {
@@ -158,70 +163,100 @@ export function LawsPanel() {
       <Orbit size={15} aria-hidden="true" />获取道韵
     </button>
   </>}>
-    <div className="law-stage">
+    <div className="law-stage wd-laws-root" data-ui="v16" data-scene="laws">
       <LawSky selected={selected} onSelect={select} onOpen={open} capacity={capacity} equipped={equipped} next={offer}
         learned={state.learnedLaws} verified={state.daoEvidence.verifiedLaws}
         echoed={LAWS.filter((_, i) => echoes[i]).map(item => item.id)} />
-      <section className="law-reading" aria-label="法则解签" data-law-view={law.id} data-mode={view.mode}>
-        <div className="law-leaf" key={law.id} data-local-scroll aria-live="polite" aria-atomic="true">
-          <p className="law-into"><span>{view.system}</span><span>{status(view)}</span></p>
+      <section className="wd-law-reading" aria-label="法则解签" data-law-view={law.id} data-mode={view.mode}>
+        <div className="wd-law-leaf" key={law.id} data-local-scroll aria-live="polite" aria-atomic="true">
+          <p className="wd-law-into"><span>{view.system}</span><span>{status(view)}</span></p>
           <h3>{view.name}</h3>
           <Comparison view={view} brief />
           {echo && <p className="law-reflection" data-law-echo={echo.broken ? 'broken' : 'answered'}>
             <span>{echo.broken ? '破妄星律' : '星兆相应'}</span>{echo.title}
           </p>}
-          {(view.mode === 'learn' || view.mode === 'short') && <p className="law-caution">
-            <RichRuleText tone="cost">{view.mode === 'short' ? `还差 ${missing} 道韵` : `消耗 ${law.cost} 道韵`}</RichRuleText>
-            {!view.free && ' · 满席，学后可替换'}
-          </p>}
+          {(view.mode === 'learn' || view.mode === 'short') && (
+            <OneLine
+              kind={view.mode === 'short' ? 'blocker' : 'progress'}
+              value={view.mode === 'short' ? `还差 ${missing} 道韵` : `消耗 ${law.cost} 道韵`}
+              reason={!view.free ? '满席，学后可替换' : undefined}
+            />
+          )}
         </div>
-        <button type="button" style={{ position: 'relative' }} data-law-open={law.id} className="afk-btn-gem" onClick={() => open(law)}>
-          {openLabel(view)}<span aria-hidden="true"> ›</span>
+        <div style={{ position: 'relative' }}>
+          <Action
+            tone={view.mode === 'learn' && view.free ? 'rite' : 'battle'}
+            fullWidth
+            verb={openLabel(view)}
+            dataAttrs={{ 'data-law-open': law.id }}
+            onIntent={() => open(law)}
+          />
           <RedDotBadge show={view.mode === 'learn' && view.free} />
-        </button>
+        </div>
       </section>
     </div>
-    {sheet && openIndex >= 0 && <InkSheet id={sheet} title={view.name} eyebrow={LAW_SCHOOLS[law.school] + ' · ' + status(view)}>
-      <div className="law-manual">
-        {view.boosted && <p><RichRuleText tone="gain">{view.woven ? '星道加持中' : '织入即得星道加持'}</RichRuleText></p>}
-        <Comparison view={view} />
-        {view.rows.length > 0 && <p><RichRuleText text={view.detail} /></p>}
-        {echo && <p className="law-reflection"><span>{echo.broken ? '破妄星律' : '星兆相应'} · {echo.title}</span>{echo.note}</p>}
-        {view.mode !== 'sealed' && <p className="law-attest"><strong>{view.verified ? '真法' : '证成真法'}</strong>
-          {view.verified ? view.woven ? '可助大乘与飞升。' : '重新织入后，可助大乘与飞升。' :
-            (view.woven ? '' : '织入后，') + witness + '。'}
-        </p>}
-        {view.verified && daoTier(state, 'talent_sovereign') < 3 && <DaoGate id="talent_sovereign" tier={3} />}
-      </div>
-      {view.mode === 'learn' && <p>
-        <RichRuleText tone="cost">消耗 {law.cost} 道韵</RichRuleText>
-        <RichRuleText text={`，余 ${formatNumber(state.daoEssence - law.cost)}。`} />
-        {view.free ? '学后自动织入。' : '满席，换下旧法才生效。'}
-      </p>}
-      <div className="sheet-actions">
-        {view.mode === 'replace' ? <div data-guide={anchor} className="law-replace">
-          <p>换下哪一道？以后可免费换回。</p>
-          {equipped.map(prior => {
-            const loss = readLaw(state, prior, now).rows[0];
-            return <button type="button" key={prior.id} className="ink-action" data-replace-law={prior.id} onClick={() => act(prior.id)}>
-              <strong>替换{lawName(prior.id)}</strong>
-              <span>{loss.title}{loss.cost && ' · ' + loss.cost}　{loss.on} → <RichRuleText tone="cost">{loss.off}</RichRuleText></span>
-            </button>;
-          })}
-        </div> : view.mode === 'short' ? <button type="button" data-guide={anchor}
-          className="ink-primary" onClick={() => openSheet('laws:income')}>
-          还差 {missing} 道韵 · 查看来处
-        </button> : view.mode !== 'sealed' && <>
-          {witnessing && <button type="button" className="ink-primary" data-guide={anchor} onClick={closeSheet}>记下了</button>}
-          <button type="button" className={view.woven ? 'ink-action' : 'ink-primary'}
-            data-guide={witnessing ? undefined : anchor} onClick={() => act()}>
-            {view.woven ? '卸下法则' : view.learned ? '织入星盘' :
-              view.free ? '领悟并织入' : '只领悟'}
-          </button>
-        </>}
-      </div>
-      <Footnotes page={law.id} />
-    </InkSheet>}
+    {sheet && openIndex >= 0 && (
+      <SilkScroll sheetId={sheet} title={view.name} eyebrow={LAW_SCHOOLS[law.school] + ' · ' + status(view)} onClose={closeSheet}>
+        <div data-ui="v16" data-scene="laws" className="wd-laws-sheet">
+          <div className="law-manual">
+            {view.boosted && <OneLine kind="progress" value={view.woven ? '星道加持中' : '织入即得星道加持'} />}
+            <Comparison view={view} />
+            {view.rows.length > 0 && <p className="wd-t2"><RichRuleText text={view.detail} /></p>}
+            {echo && <p className="law-reflection"><span>{echo.broken ? '破妄星律' : '星兆相应'} · {echo.title}</span>{echo.note}</p>}
+            {view.mode !== 'sealed' && (
+              <p className="law-attest wd-t2">
+                <strong>{view.verified ? '真法' : '证成真法'}</strong>{' '}
+                {view.verified ? (view.woven ? '可助大乘与飞升。' : '重新织入后，可助大乘与飞升。') : ((view.woven ? '' : '织入后，') + witness + '。')}
+              </p>
+            )}
+            {view.verified && daoTier(state, 'talent_sovereign') < 3 && <DaoGate id="talent_sovereign" tier={3} />}
+          </div>
+          {view.mode === 'learn' && (
+            <OneLine
+              kind="risk"
+              value={`消耗 ${law.cost} 道韵，用后余 ${formatNumber(state.daoEssence - law.cost)}`}
+              reason={view.free ? '学后自动织入' : '满席，换下旧法才生效'}
+            />
+          )}
+          <div className="wd-laws-row">
+            {view.mode === 'replace' ? (
+              <div data-guide={anchor} className="law-replace" style={{ width: '100%' }}>
+                <p className="wd-t2">换下哪一道？以后可免费换回。</p>
+                {equipped.map(prior => {
+                  const loss = readLaw(state, prior, now).rows[0];
+                  return (
+                    <button type="button" key={prior.id} className="ink-action" data-replace-law={prior.id} onClick={() => act(prior.id)}>
+                      <strong>替换{lawName(prior.id)}</strong>
+                      <span>{loss.title}{loss.cost && ' · ' + loss.cost}　{loss.on} → <RichRuleText tone="cost">{loss.off}</RichRuleText></span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : view.mode === 'short' ? (
+              <Action
+                tone="battle"
+                size="compact"
+                verb={`还差 ${missing} 道韵 · 查看来处`}
+                dataAttrs={{ 'data-guide': anchor }}
+                onIntent={() => openSheet('laws:income')}
+              />
+            ) : view.mode !== 'sealed' && (
+              <>
+                {witnessing && <Action tone="battle" size="compact" verb="记下了" dataAttrs={{ 'data-guide': anchor }} onIntent={closeSheet} />}
+                <Action
+                  tone={view.woven ? 'secondary' : 'rite'}
+                  size="compact"
+                  verb={view.woven ? '卸下法则' : view.learned ? '织入星盘' : view.free ? '领悟并织入' : '只领悟'}
+                  dataAttrs={witnessing ? undefined : { 'data-guide': anchor }}
+                  onIntent={() => act()}
+                />
+              </>
+            )}
+          </div>
+          <Footnotes page={law.id} />
+        </div>
+      </SilkScroll>
+    )}
     {sheet === 'laws:income' && <DaoIncome />}
   </SceneFrame>;
 }

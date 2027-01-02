@@ -821,12 +821,12 @@ dialog.ink-dialog[data-surface="paper"] .art-ceremony-hero p,
 dialog.ink-dialog[data-surface="paper"] .art-codex-header,
 dialog.ink-dialog[data-surface="paper"] .art-codex-header h3,
 dialog.ink-dialog[data-surface="paper"] .art-codex-header p {
-  color: #fff4d6 !important;
+  color: #fff4d6;
 }
 
 dialog.ink-dialog[data-surface="paper"] .art-ceremony-hero .art-eyebrow,
 dialog.ink-dialog[data-surface="paper"] .art-codex-header .art-eyebrow {
-  color: #f2c96b !important;
+  color: #f2c96b;
 }
 
 @media (max-width: 780px) {
@@ -868,12 +868,12 @@ dialog.ink-dialog[data-surface="paper"] .art-codex-header .art-eyebrow {
   .rg-compact-pill,
   .rg-primary-btn,
   .art-confirm-btn {
-    transition: none !important;
-    animation: none !important;
+    transition: none;
+    animation: none;
   }
 
   .art-choice-card:hover,
   .art-choice-card.is-selected {
-    transform: none !important;
+    transform: none;
   }
 }

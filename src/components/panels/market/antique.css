@@ -181,7 +181,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ad-stage :is(.aq-rise, .aq-rise span, .aq-object, .aq-flash, .aq-wake) {
-    animation: none !important; transition: none !important;
+    animation: none; transition: none;
   }
   .aq-burst { display: none; }
 }

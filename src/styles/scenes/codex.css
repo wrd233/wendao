@@ -1,0 +1,195 @@
+/* V16 Scene Stylesheet · 万象仙录（图鉴收集、原名/别名搜索、冷知识翻面、博古奇珍架与奇珍合炼） */
+@layer scenes {
+  :where([data-ui="v16"][data-scene="codex"]).wd-codex-root {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    padding: var(--wd-space-12);
+    color: var(--wd-ink);
+    background:
+      radial-gradient(ellipse at 80% 10%, rgba(243, 233, 200, 0.72), transparent 55%),
+      linear-gradient(180deg, var(--wd-azure) 0%, var(--wd-paper) 46%, var(--wd-mist) 100%);
+    overflow: hidden;
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .codex-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-8);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-paper-veil);
+    box-shadow: var(--wd-shadow);
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .codex-mode-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wd-space-4);
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .codex-mode-pill,
+  :where([data-ui="v16"][data-scene="codex"]) .codex-volume-pill,
+  :where([data-ui="v16"][data-scene="codex"]) .codex-resonance-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wd-space-4);
+    min-block-size: var(--wd-target-min);
+    padding: var(--wd-space-4) var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+    font-size: var(--wd-t2);
+    font-weight: var(--wd-weight-strong);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .codex-mode-pill[aria-selected="true"],
+  :where([data-ui="v16"][data-scene="codex"]) .codex-volume-pill[aria-pressed="true"] {
+    border-color: var(--wd-jade);
+    background: var(--wd-jade);
+    color: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .codex-resonance-trigger.has-lit {
+    border-color: var(--wd-gold);
+    color: var(--wd-ochre);
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .wd-codex-search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-8) var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-paper-veil);
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .wd-codex-search-bar > .wd-control {
+    flex: 1 1 200px;
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .codex-volumes {
+    display: flex;
+    gap: var(--wd-space-4);
+    overflow-x: auto;
+    padding-bottom: var(--wd-space-4);
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .scene-library {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-sheet);
+    background: var(--wd-paper-veil);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .cabinet-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    overflow: hidden;
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .cabinet-rack {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .empty-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wd-space-4);
+    min-block-size: 76px;
+    padding: var(--wd-space-8);
+    border: var(--wd-border) dashed var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-paper);
+    color: var(--wd-quiet);
+    font-size: var(--wd-t1);
+    text-align: center;
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .wd-codex-flip-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    padding: var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .wd-codex-flip-card[data-flipped="true"] {
+    border-color: var(--wd-jade);
+    background: linear-gradient(160deg, rgba(199, 230, 222, 0.36), var(--wd-silk));
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .wd-codex-trivia-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-4);
+    padding: var(--wd-space-8) var(--wd-space-12);
+    border-left: 3px solid var(--wd-jade);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-paper);
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .wd-codex-trivia-label {
+    font-size: var(--wd-t1);
+    font-weight: var(--wd-weight-strong);
+    color: var(--wd-ochre);
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .wd-codex-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .wd-codex-list > li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-4);
+    padding: var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="codex"]) .wd-codex-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-8);
+  }
+}

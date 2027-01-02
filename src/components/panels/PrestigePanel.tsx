@@ -23,19 +23,20 @@ import { destinyAdvice } from '../../data/prestige/destiny';
 import { activePracticeTrial, practiceTrialProgress } from '../../engine/trialEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { Action, JadeControl, SilkScroll } from '../system';
 import { FerryRitual } from './prestige/FerryRitual';
 import { RitualBag } from './prestige/FerryRitualBag';
 import { FerryGuideTrigger, FerryStage } from './prestige/FerryStage';
 import { FerryMirror, FerryRules, Orchard, OrchardNote, UnripeGate } from './prestige/FerryPapers';
 import { DestinyStage } from './prestige/DestinyStage';
 import { PrestigeSpotlight } from './prestige/PrestigeSpotlight';
-import { InkSheet } from '../modals/InkSheet';
 import { SectLegacySheet } from './SectLegacySheet';
 import { archetypeTones } from '../visuals/InkGlyph';
 import { SheetItem } from '../visuals/ItemTile';
 import { AscensionScene } from './AscensionScene';
 import { KarmaDuel } from './CultivationDuel';
 import { DaoPressureBadge } from '../combat/DuelStage';
+import '../../styles/scenes/prestige.css';
 
 export { default as SkyRite } from './prestige/SkyRite';
 
@@ -156,15 +157,23 @@ export function PrestigePanel() {
   );
 
   const choices = (
-    <fieldset className="trial-choices" disabled={!available} aria-label="来世试炼">
-      {sheet === 'prestige:trials' && <legend>来世试炼</legend>}
-      <label className="trial-choice"><input type="radio" name="practice-trial" checked={selectedTrial === null} onChange={() => setSelectedTrial(null)} />常规轮回</label>
-      {PRACTICE_TRIALS.map((trial) => <label className="trial-choice" key={trial.id}>
-        <input type="radio" name="practice-trial" checked={selectedTrial === trial.id} onChange={() => setSelectedTrial(trial.id)} />
-        <span><strong>{trial.name}</strong><span>{trial.ruleText}</span><span>{trial.goalText} · {trial.rewardText}</span>
-          {state.trials.completed.includes(trial.id) && <span>已刻入历世道果碑</span>}</span>
-      </label>)}
-    </fieldset>
+    <JadeControl
+      kind="single"
+      className="trial-choices"
+      label="来世试炼"
+      ariaLabel="来世试炼"
+      disabled={!available}
+      value={selectedTrial ?? '__normal__'}
+      options={[
+        { value: '__normal__', label: '常规轮回' },
+        ...PRACTICE_TRIALS.map((trial) => ({
+          value: trial.id,
+          label: trial.name,
+          subLabel: `${trial.ruleText} · ${trial.goalText} · ${trial.rewardText}${state.trials.completed.includes(trial.id) ? ' · 已刻碑' : ''}`,
+        })),
+      ]}
+      onDraft={(next) => setSelectedTrial(next === '__normal__' ? null : next)}
+    />
   );
 
   function embark(mode: typeof leg) {
@@ -193,7 +202,10 @@ export function PrestigePanel() {
         ? <DestinyStage doctrine={renderDoctrinePicker('本世道途', state.lifeDoctrine, state.selectLifeDoctrine)} />
         : state.grandTowerScale === 600 && !immortal ? (
           <div
+            data-ui="v16"
+            data-scene="prestige"
             data-local-scroll
+            className="wd-prestige-root"
             style={{
               display: 'flex',
               flexDirection: 'column',
@@ -217,13 +229,25 @@ export function PrestigePanel() {
                 onTriggerRebirth={() => embark('review')}
                 onOpenArtifactHall={() => openSheet('shell:artifacts')}
               />
-              {seals && <details className="im-teaser-box">
-                <summary>轮回前后 · {seals.missing ? '信物还需 ' + seals.missing + ' 枚' : '本世信物已齐'}</summary>
-                {seals.missing > 0 && <p>换齐需 {seals.reserve} 魂晶，现差 {seals.shortfall} 晶。
-                  {seals.before && seals.shortfall > 0 && '按最高扫荡收益需 ' + seals.before.raids + ' 次，补令约 ' + seals.before.minutes + ' 分钟。'}</p>}
-                <p>魂晶、神器、护道人与首破纪录保留。信物与真身斩杀进度重置。</p>
-                <p>本世已过 {state.bestTowerWave} 关。选定神器和命格后，旧域可在第 15、30、45 关重修小境，域王仍要亲自打。前世最后一域照常修行。</p>
-              </details>}
+              {seals && (
+                <JadeControl
+                  kind="disclosure"
+                  className="im-teaser-box"
+                  label="轮回前后"
+                  summary={seals.missing ? `信物还需 ${seals.missing} 枚` : '本世信物已齐'}
+                >
+                  <div className="wd-prestige-sheet">
+                    {seals.missing > 0 && (
+                      <p className="wd-t2 wd-num">
+                        换齐需 {seals.reserve} 魂晶，现差 {seals.shortfall} 晶。
+                        {seals.before && seals.shortfall > 0 && `按最高扫荡收益需 ${seals.before.raids} 次，补令约 ${seals.before.minutes} 分钟。`}
+                      </p>
+                    )}
+                    <p className="wd-t2">魂晶、神器、护道人与首破纪录保留。信物与真身斩杀进度重置。</p>
+                    <p className="wd-t2">本世已过 {state.bestTowerWave} 关。选定神器和命格后，旧域可在第 15、30、45 关重修小境，域王仍要亲自打。前世最后一域照常修行。</p>
+                  </div>
+                </JadeControl>
+              )}
             </div>
             <div style={{ minHeight: 360, flexShrink: 0 }}>
               <FerryStage state={state} tier={tier} available={available} fruits={prestige.fruits}
@@ -232,208 +256,284 @@ export function PrestigePanel() {
             </div>
           </div>
         ) : (
-          <FerryStage state={state} tier={tier} available={available} fruits={prestige.fruits}
-            readyRealm={karmaRealms.find(r => !r.cleared && r.canEnter)?.name}
-            onSail={embark} onSky={() => setShore('sky')} />
+          <div data-ui="v16" data-scene="prestige" className="wd-prestige-root">
+            <FerryStage state={state} tier={tier} available={available} fruits={prestige.fruits}
+              readyRealm={karmaRealms.find(r => !r.cleared && r.canEnter)?.name}
+              onSail={embark} onSky={() => setShore('sky')} />
+          </div>
         )}
       {coach === 'open' && !pending && <PrestigeSpotlight onClose={() => setCoach('seen')} />}
       {!pending && <UnripeGate />}
-      {sheet === 'prestige:reading' && <InkSheet id="prestige:reading" title="命格三选一">
-        <p>点开看每个命格的开局加成再选。不满意可以花道果重抽三张，或者直接从全部命格里指定一张。</p>
-        <p>主修道途和命格互不冲突，选完命格前随时能改；注意花在命格上的道果不会退回给道果树。</p>
-      </InkSheet>}
-      {sheet === 'prestige:karma' && <InkSheet id="prestige:karma" title="因果秘境殿"
-        eyebrow={'已通关 ' + state.clearedKarmaRealms.length + ' 座 · 破压值 ' + breakPower.toFixed(1)} wide>
-        <p>每次轮回、首通秘境、完成试炼或首次飞升，都会提高破压值，打守关老祖更轻松；每通 2 座还多开 1 格极境副印席位。</p>
-        <div className="karma-realm-grid">
-          {karmaRealms.map((realm) => (
-            <button
-              key={realm.id}
-              type="button"
-              className={`karma-plaque ${realm.cleared ? 'is-cleared' : realm.canEnter ? 'is-ready' : 'is-veiled'}`}
-              onClick={() => openSheet(`prestige:karma:${realm.id}`)}
-            >
-              <div className="karma-plaque-copy">
-                <h3>{realm.name}</h3>
-                <span className="karma-plaque-elder">守关 · {realm.opponent.name}</span>
-              </div>
-              {realm.cleared ? (
-                <span className="ink-seal karma-seal-cleared">已破</span>
-              ) : realm.canEnter ? (
-                <span className="ink-tag ink-tag-jade">可入</span>
-              ) : realm.meetsCondition ? (
-                <span className="ink-tag karma-tag-mist">暂闭</span>
-              ) : (
-                <span className="ink-tag karma-tag-mist">未齐</span>
-              )}
-            </button>
-          ))}
-        </div>
-      </InkSheet>}
-      {sheet && selectedKarma && (
-        <InkSheet
-          id={sheet}
-          title={selectedKarma.name}
-          eyebrow={`守关 · ${selectedKarma.opponent.name}`} onClose={() => openSheet('prestige:karma')}
+      {sheet === 'prestige:reading' && (
+        <SilkScroll sheetId="prestige:reading" title="命格三选一" onClose={closeSheet}>
+          <div data-ui="v16" data-scene="prestige" className="wd-prestige-sheet">
+            <p className="wd-t2">点开看每个命格的开局加成再选。不满意可以花道果重抽三张，或者直接从全部命格里指定一张。</p>
+            <p className="wd-t2">主修道途和命格互不冲突，选完命格前随时能改；注意花在命格上的道果不会退回给道果树。</p>
+          </div>
+        </SilkScroll>
+      )}
+      {sheet === 'prestige:karma' && (
+        <SilkScroll
+          sheetId="prestige:karma"
+          title="因果秘境殿"
+          eyebrow={'已通关 ' + state.clearedKarmaRealms.length + ' 座 · 破压值 ' + breakPower.toFixed(1)}
+          wide
+          onClose={closeSheet}
         >
-          <p className={`karma-plaque-cond ${selectedKarma.meetsCondition ? 'is-met' : 'is-unmet'}`}>
-            {selectedKarma.meetsCondition ? <CheckCircle2 size={14} aria-hidden="true" /> : <CloudFog size={14} aria-hidden="true" />}
-            <span>{selectedKarma.condition}</span>
-          </p>
-
-          <div className="karma-plaque-pressure">
-            <DaoPressureBadge pressure={selectedKarma.pressure} showHint />
+          <div data-ui="v16" data-scene="prestige" className="wd-prestige-sheet">
+            <p className="wd-t2">每次轮回、首通秘境、完成试炼或首次飞升，都会提高破压值，打守关老祖更轻松；每通 2 座还多开 1 格极境副印席位。</p>
+            <div className="karma-realm-grid">
+              {karmaRealms.map((realm) => (
+                <button
+                  key={realm.id}
+                  type="button"
+                  className={`karma-plaque ${realm.cleared ? 'is-cleared' : realm.canEnter ? 'is-ready' : 'is-veiled'}`}
+                  onClick={() => openSheet(`prestige:karma:${realm.id}`)}
+                >
+                  <div className="karma-plaque-copy">
+                    <h3>{realm.name}</h3>
+                    <span className="karma-plaque-elder">守关 · {realm.opponent.name}</span>
+                  </div>
+                  {realm.cleared ? (
+                    <span className="ink-seal karma-seal-cleared">已破</span>
+                  ) : realm.canEnter ? (
+                    <span className="ink-tag ink-tag-jade">可入</span>
+                  ) : realm.meetsCondition ? (
+                    <span className="ink-tag karma-tag-mist">暂闭</span>
+                  ) : (
+                    <span className="ink-tag karma-tag-mist">未齐</span>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
-
-          <div className="karma-plaque-reward">
-            <small>{selectedKarma.cleared ? '终极秘传 · 已录' : '首破终极秘传'}</small>
-            <p>{selectedKarma.reward}</p>
-          </div>
-
-          <div className="sheet-actions">
-            <button
-              type="button"
-              className={selectedKarma.canEnter && !selectedKarma.cleared ? 'ink-primary glow-gold-ready' : 'ink-primary'}
-              disabled={!selectedKarma.canEnter}
-              onClick={() => {
+        </SilkScroll>
+      )}
+      {sheet && selectedKarma && (
+        <SilkScroll
+          sheetId={sheet}
+          title={selectedKarma.name}
+          eyebrow={`守关 · ${selectedKarma.opponent.name}`}
+          onClose={() => openSheet('prestige:karma')}
+        >
+          <div data-ui="v16" data-scene="prestige" className="wd-prestige-sheet">
+            <p className={`karma-plaque-cond ${selectedKarma.meetsCondition ? 'is-met' : 'is-unmet'}`}>
+              {selectedKarma.meetsCondition ? <CheckCircle2 size={14} aria-hidden="true" /> : <CloudFog size={14} aria-hidden="true" />}
+              <span>{selectedKarma.condition}</span>
+            </p>
+            <div className="karma-plaque-pressure">
+              <DaoPressureBadge pressure={selectedKarma.pressure} showHint />
+            </div>
+            <div className="wd-prestige-card">
+              <small className="wd-t1">{selectedKarma.cleared ? '终极秘传 · 已录' : '首破终极秘传'}</small>
+              <p className="wd-t2">{selectedKarma.reward}</p>
+            </div>
+            <Action
+              tone={selectedKarma.canEnter && !selectedKarma.cleared ? 'rite' : 'battle'}
+              size="compact"
+              icon={<Swords size={14} aria-hidden="true" />}
+              verb={
+                !selectedKarma.meetsCondition
+                  ? '因果未应'
+                  : !selectedKarma.canEnter
+                    ? '劫中暂闭'
+                    : selectedKarma.cleared
+                      ? `再会${selectedKarma.opponent.name}`
+                      : `踏入秘境 · 战${selectedKarma.opponent.name}`
+              }
+              state={selectedKarma.canEnter ? 'idle' : 'disabled'}
+              onIntent={() => {
                 closeSheet();
                 setDuelId(selectedKarma.id);
               }}
-            >
-              <Swords size={14} aria-hidden="true" />
-              {!selectedKarma.meetsCondition
-                ? '因果未应'
-                : !selectedKarma.canEnter
-                  ? '劫中暂闭'
-                  : selectedKarma.cleared
-                    ? `再会${selectedKarma.opponent.name}`
-                    : `踏入秘境 · 战${selectedKarma.opponent.name}`}
-            </button>
+            />
           </div>
-        </InkSheet>
+        </SilkScroll>
       )}
-      {sheet && destiny && <InkSheet id={sheet} title={destiny.name} eyebrow={ARCHETYPE_LABEL[destiny.archetype]}>
-        <SheetItem glyph={{ kind: 'charm', tone: archetypeTones[destiny.archetype] }}><div><strong>{destinyAdvice(destiny.id).line}</strong>
-          <p>{destinyAdvice(destiny.id).effect}</p></div></SheetItem>
-        <div className="doctrine-note-strip">
-          <strong>本世道途 · {LIFE_DOCTRINES[state.lifeDoctrine]}</strong>
-          <p>{doctrineNote(state.lifeDoctrine)}</p>
-        </div>
-        {state.pendingDestinyChoices.includes(destiny.id) && <div className="sheet-actions">
-          <button className="ink-primary" onClick={() => { closeSheet(); state.chooseDestiny(destiny.id); }}>择此命格</button>
-        </div>}
-      </InkSheet>}
-      {sheet === 'prestige:designate' && pending && <InkSheet id="prestige:designate" title="钦定先天命格" eyebrow={`另选一签须 ${DESTINY_DESIGNATION_COST} 枚道果 · 尚有 ${state.daoFruits} 枚`} wide>
-        <p>已在三签中的，不耗道果。择定后，其余星签便散了。</p>
-        <ul className="sheet-list destiny-designate-list">
-          {DESTINIES.map((option) => (
-            <li key={option.id} className="destiny-designate-row">
-              <div className="destiny-designate-copy">
-                <div className="destiny-designate-head">
-                  <strong>{option.name}</strong>
-                  <span className="ink-tag">{ARCHETYPE_LABEL[option.archetype]}</span>
-                </div>
-                <p>{destinyAdvice(option.id).line}</p>
-                <p>{destinyAdvice(option.id).effect}</p>
+      {sheet && destiny && (
+        <SilkScroll sheetId={sheet} title={destiny.name} eyebrow={ARCHETYPE_LABEL[destiny.archetype]} onClose={closeSheet}>
+          <div data-ui="v16" data-scene="prestige" className="wd-prestige-sheet">
+            <SheetItem glyph={{ kind: 'charm', tone: archetypeTones[destiny.archetype] }}>
+              <div>
+                <strong>{destinyAdvice(destiny.id).line}</strong>
+                <p className="wd-t2">{destinyAdvice(destiny.id).effect}</p>
               </div>
-              {state.pendingDestinyChoices.includes(option.id)
-                ? <button type="button" className="ink-action" data-ferry-free={option.id}
-                  onClick={() => { state.chooseDestiny(option.id); closeSheet(); }}>择此签 · 不费道果</button>
-                : <button type="button" className="ink-primary" data-ferry-designate={option.id}
-                  disabled={state.daoFruits < DESTINY_DESIGNATION_COST}
-                  onClick={() => { if (state.designateDestiny(option.id)) closeSheet(); }}>
-                  钦定 · {DESTINY_DESIGNATION_COST}
-                </button>}
-            </li>
-          ))}
-        </ul>
-      </InkSheet>}
+            </SheetItem>
+            <div className="wd-prestige-card">
+              <strong>本世道途 · {LIFE_DOCTRINES[state.lifeDoctrine]}</strong>
+              <p className="wd-t2">{doctrineNote(state.lifeDoctrine)}</p>
+            </div>
+            {state.pendingDestinyChoices.includes(destiny.id) && (
+              <Action
+                tone="rite"
+                size="compact"
+                verb="择此命格"
+                onIntent={() => { closeSheet(); state.chooseDestiny(destiny.id); }}
+              />
+            )}
+          </div>
+        </SilkScroll>
+      )}
+      {sheet === 'prestige:designate' && pending && (
+        <SilkScroll
+          sheetId="prestige:designate"
+          title="钦定先天命格"
+          eyebrow={`另选一签须 ${DESTINY_DESIGNATION_COST} 枚道果 · 尚有 ${state.daoFruits} 枚`}
+          wide
+          onClose={closeSheet}
+        >
+          <div data-ui="v16" data-scene="prestige" className="wd-prestige-sheet">
+            <p className="wd-t2">已在三签中的，不耗道果。择定后，其余星签便散了。</p>
+            <ul className="wd-prestige-list">
+              {DESTINIES.map((option) => (
+                <li key={option.id} className="wd-prestige-row">
+                  <div style={{ flex: '1 1 220px' }}>
+                    <div className="wd-prestige-row">
+                      <strong>{option.name}</strong>
+                      <span className="wd-t1">{ARCHETYPE_LABEL[option.archetype]}</span>
+                    </div>
+                    <p className="wd-t2">{destinyAdvice(option.id).line}</p>
+                    <p className="wd-t1">{destinyAdvice(option.id).effect}</p>
+                  </div>
+                  {state.pendingDestinyChoices.includes(option.id) ? (
+                    <Action
+                      tone="secondary"
+                      size="compact"
+                      verb="择此签 · 不费道果"
+                      dataAttrs={{ 'data-ferry-free': option.id }}
+                      onIntent={() => { state.chooseDestiny(option.id); closeSheet(); }}
+                    />
+                  ) : (
+                    <Action
+                      tone="rite"
+                      size="compact"
+                      verb={`钦定 · ${DESTINY_DESIGNATION_COST}`}
+                      state={state.daoFruits < DESTINY_DESIGNATION_COST ? 'disabled' : 'idle'}
+                      dataAttrs={{ 'data-ferry-designate': option.id }}
+                      onIntent={() => { if (state.designateDestiny(option.id)) closeSheet(); }}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </SilkScroll>
+      )}
       {sheet === 'prestige:preview' && <FerryMirror state={state} available={available} onSail={() => embark('destinations')} />}
       {sheet === 'prestige:rules' && <FerryRules state={state} tier={tier} available={available} />}
       {sheet === 'prestige:sect-legacy' && <SectLegacySheet id={sheet} />}
-      {sheet === 'prestige:inherit' && <InkSheet id="prestige:inherit" title="轮回行囊" eyebrow="法宝、星核、异火与奇珍" wide>
-        <div className="ferry-legacy-bag"><RitualBag /></div>
-        {available && <div className="sheet-actions">
-          <button type="button" className="ink-primary" onClick={() => embark('destinations')}>临行托付</button>
-        </div>}
-      </InkSheet>}
-      {sheet === 'prestige:trials' && <InkSheet id="prestige:trials" title="天道试炼">
-        {currentTrial && progress && <div className="sheet-inscription">
-          <strong>本世 · {currentTrial.name}</strong><p>{currentTrial.ruleText}</p>
-          <p>{currentTrial.goalText} · {'tower' in currentTrial.target ? `${progress.progress} / ${progress.target} 层` : REALMS[state.realmIndex].name}</p>
-          {state.trials.completed.includes(currentTrial.id) && <p>永久奖励已生效</p>}
-        </div>}
-        {!available && <p>{state.realmIndex < 5 ? '修至元婴，便能替来世择一场试炼。' : '此劫过后，再择来世试炼。'}</p>}
-        {choices}
-        {tier > 1 && calamityDial}
-        {available && <button type="button" className="ink-action" onClick={() => embark('destinations')}>回到临行前</button>}
-      </InkSheet>}
+      {sheet === 'prestige:inherit' && (
+        <SilkScroll sheetId="prestige:inherit" title="轮回行囊" eyebrow="法宝、星核、异火与奇珍" wide onClose={closeSheet}>
+          <div data-ui="v16" data-scene="prestige" className="wd-prestige-sheet">
+            <div className="ferry-legacy-bag"><RitualBag /></div>
+            {available && <Action tone="rite" size="compact" verb="临行托付" onIntent={() => embark('destinations')} />}
+          </div>
+        </SilkScroll>
+      )}
+      {sheet === 'prestige:trials' && (
+        <SilkScroll sheetId="prestige:trials" title="天道试炼" onClose={closeSheet}>
+          <div data-ui="v16" data-scene="prestige" className="wd-prestige-sheet">
+            {currentTrial && progress && (
+              <div className="wd-prestige-card">
+                <strong>本世 · {currentTrial.name}</strong>
+                <p className="wd-t2">{currentTrial.ruleText}</p>
+                <p className="wd-t2 wd-num">{currentTrial.goalText} · {'tower' in currentTrial.target ? `${progress.progress} / ${progress.target} 层` : REALMS[state.realmIndex].name}</p>
+                {state.trials.completed.includes(currentTrial.id) && <p className="wd-t1">永久奖励已生效</p>}
+              </div>
+            )}
+            {!available && <p className="wd-t2">{state.realmIndex < 5 ? '修至元婴，便能替来世择一场试炼。' : '此劫过后，再择来世试炼。'}</p>}
+            {choices}
+            {tier > 1 && calamityDial}
+            {available && <Action tone="secondary" size="compact" verb="回到临行前" onIntent={() => embark('destinations')} />}
+          </div>
+        </SilkScroll>
+      )}
       {chronicle && (
-        <InkSheet id="prestige:chronicle" title="历世长卷" eyebrow="渡口往事">
-          <p className="chronicle-summary num-tabular">
-            <strong>长生总纪</strong>
-            <span>轮回 {chronicle.reincarnations} 世</span>
-            <span>飞升 {chronicle.ascensions} 次</span>
-            <span>最高 {chronicle.peakTower} 层</span>
-            <span>觉醒 {chronicle.awakenings} 种极境</span>
-          </p>
-          {state.carriedProofId && <p>本世承证 · {DAO_LADDER[state.carriedProofId].name}。{PROOF_PRIVILEGES[state.carriedProofId]}</p>}
-          {state.reincarnationChronicle.length === 0 ? <p>此卷尚空，待兵解或飞升后落下第一笔。</p> : (
-            <ol className="sheet-list">
-              {[...state.reincarnationChronicle].reverse().map((entry) => (
-                <li key={entry.lifeNumber} className="v9-depth-card">
-                  <div className="v9-depth-head">
-                    <strong>第 {entry.lifeNumber} 世 · {LIFE_DOCTRINES[entry.doctrine]}</strong>
-                    <span className="ink-tag ink-tag-gold" title="世评谥号">{lifeEpithet(entry)}</span>
-                  </div>
-                  <p>{entry.ending === 'ascension' ? '九霄飞升' : '兵解轮回'} · {entry.destinyId ? DESTINY_MAP[entry.destinyId].name : '无先天命格'}</p>
-                  <dl className="sheet-metrics">
-                    <div><dt>最高境界</dt><dd>{entry.peakRealmIndex === MAHAYANA_REALM_INDEX ? '大乘' : REALMS[entry.peakRealmIndex].name}</dd></div>
-                    <div><dt>塔中战绩</dt><dd>第 {entry.peakTowerWave} 层</dd></div>
-                    <div><dt>已破因果</dt><dd>{entry.clearedKarmaCount} 座</dd></div>
-                  </dl>
-                  {entry.proofName && entry.proofName !== entry.carriedProofName &&
-                    <p className="ink-tag ink-tag-gold">本世真证 · {entry.proofName}</p>}
-                  {entry.carriedProofName && <p className="ink-tag ink-tag-jade">传入新世 · {entry.carriedProofName}</p>}
-                  {entry.natalWeaponId && <p>本命 · {RELIC_MAP[entry.natalWeaponId].name} · {NATAL_FORGE_TIERS[entry.natalForgeTier].name}</p>}
-                  {entry.awakenedSingularities.length > 0 && <p>觉醒 · {entry.awakenedSingularities.map((id) => SINGULARITIES[id].name.split(' · ')[0]).join('、')}</p>}
-                  <time className="v9-depth-note" dateTime={new Date(entry.timestamp).toISOString()}>
-                    {new Date(entry.timestamp).toLocaleDateString('zh-CN')}
-                  </time>
-                </li>
-              ))}
-            </ol>
-          )}
-        </InkSheet>
+        <SilkScroll sheetId="prestige:chronicle" title="历世长卷" eyebrow="渡口往事" wide onClose={closeSheet}>
+          <div data-ui="v16" data-scene="prestige" className="wd-prestige-sheet">
+            <p className="chronicle-summary wd-num">
+              <strong>长生总纪</strong>{' '}
+              <span>轮回 {chronicle.reincarnations} 世 · 飞升 {chronicle.ascensions} 次 · 最高 {chronicle.peakTower} 层 · 觉醒 {chronicle.awakenings} 种极境</span>
+            </p>
+            {state.carriedProofId && <p className="wd-t2">本世承证 · {DAO_LADDER[state.carriedProofId].name}。{PROOF_PRIVILEGES[state.carriedProofId]}</p>}
+            {state.reincarnationChronicle.length === 0 ? (
+              <p className="wd-t2">此卷尚空，待兵解或飞升后落下第一笔。</p>
+            ) : (
+              <ol className="wd-prestige-list">
+                {[...state.reincarnationChronicle].reverse().map((entry) => (
+                  <li key={entry.lifeNumber}>
+                    <div className="wd-prestige-row">
+                      <strong>第 {entry.lifeNumber} 世 · {LIFE_DOCTRINES[entry.doctrine]}</strong>
+                      <span className="wd-t1" title="世评谥号">{lifeEpithet(entry)}</span>
+                    </div>
+                    <p className="wd-t2">{entry.ending === 'ascension' ? '九霄飞升' : '兵解轮回'} · {entry.destinyId ? DESTINY_MAP[entry.destinyId].name : '无先天命格'}</p>
+                    <dl className="wd-prestige-metrics wd-num">
+                      <div><dt>最高境界</dt><dd>{entry.peakRealmIndex === MAHAYANA_REALM_INDEX ? '大乘' : REALMS[entry.peakRealmIndex].name}</dd></div>
+                      <div><dt>塔中战绩</dt><dd>第 {entry.peakTowerWave} 层</dd></div>
+                      <div><dt>已破因果</dt><dd>{entry.clearedKarmaCount} 座</dd></div>
+                    </dl>
+                    {entry.proofName && entry.proofName !== entry.carriedProofName && <p className="wd-t1">本世真证 · {entry.proofName}</p>}
+                    {entry.carriedProofName && <p className="wd-t1">传入新世 · {entry.carriedProofName}</p>}
+                    {entry.natalWeaponId && <p className="wd-t1">本命 · {RELIC_MAP[entry.natalWeaponId].name} · {NATAL_FORGE_TIERS[entry.natalForgeTier].name}</p>}
+                    {entry.awakenedSingularities.length > 0 && <p className="wd-t1">觉醒 · {entry.awakenedSingularities.map((id) => SINGULARITIES[id].name.split(' · ')[0]).join('、')}</p>}
+                    <time className="wd-t1" dateTime={new Date(entry.timestamp).toISOString()}>
+                      {new Date(entry.timestamp).toLocaleDateString('zh-CN')}
+                    </time>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </SilkScroll>
       )}
       {sheet === 'prestige:upgrades' && <Orchard state={state} />}
-      {sheet && upgrade && <InkSheet id={sheet} title={upgrade.name} eyebrow={`已悟 ${level}/${upgrade.maxLevel} 阶 · 尚有 ${state.daoFruits} 枚道果`} onClose={() => openSheet('prestige:upgrades')}>
-        <SheetItem glyph={{ kind: 'book', tone: 'gold' }}><OrchardNote state={state} id={upgrade.id} /></SheetItem>
-        <div className="sheet-actions">
-          <button className="ink-primary" disabled={level >= upgrade.maxLevel || state.daoFruits < cost}
-            onClick={() => state.buyDaoUpgrade(upgrade.id)}>{level >= upgrade.maxLevel ? '已圆满' : `参悟 · ${cost} 道果`}</button>
-          <button className="ink-action" onClick={() => openSheet('prestige:upgrades')}>道果树</button>
-        </div>
-      </InkSheet>}
+      {sheet && upgrade && (
+        <SilkScroll
+          sheetId={sheet}
+          title={upgrade.name}
+          eyebrow={`已悟 ${level}/${upgrade.maxLevel} 阶 · 尚有 ${state.daoFruits} 枚道果`}
+          onClose={() => openSheet('prestige:upgrades')}
+        >
+          <div data-ui="v16" data-scene="prestige" className="wd-prestige-sheet">
+            <SheetItem glyph={{ kind: 'book', tone: 'gold' }}><OrchardNote state={state} id={upgrade.id} /></SheetItem>
+            <div className="wd-prestige-row">
+              <Action
+                tone="rite"
+                size="compact"
+                verb={level >= upgrade.maxLevel ? '已圆满' : `参悟 · ${cost} 道果`}
+                state={level >= upgrade.maxLevel || state.daoFruits < cost ? 'disabled' : 'idle'}
+                onIntent={() => state.buyDaoUpgrade(upgrade.id)}
+              />
+              <Action tone="secondary" size="compact" verb="道果树" onIntent={() => openSheet('prestige:upgrades')} />
+            </div>
+          </div>
+        </SilkScroll>
+      )}
       {sheet === 'prestige:confirm' && !pending && <FerryRitual
         available={available} label={rebirthLabel} initial={leg === 'destinations' ? 'destinations' : 'review'}
         quick={leg === 'quick'} trialId={selectedTrial} calamity={calamity}>
-        <details className="ferry-trial-choice">
-          <summary>来世试炼 · {selectedTrial ? PRACTICE_TRIAL_MAP[selectedTrial].name : '常规轮回'}</summary>
-          {choices}
-        </details>
-        {tier > 1 && calamityDial}
-        {renderDoctrinePicker('下一世道途', state.nextLifeDoctrine, state.selectLifeDoctrine, !available)}
-        {proofs.length > 0 && <section className="doctrine-picker" aria-label="带证开新世">
-          <strong>带证开新世</strong>
-          <div className="doctrine-pills">
-            {proofs.map((id) => <button key={id} type="button" className="ink-action" disabled={!available}
-              aria-pressed={state.nextProofId === id} onClick={() => state.selectDaoProof(state.nextProofId === id ? null : id)}>
-              {DAO_LADDER[id].name} · {daoProofName(state, id)}
-            </button>)}
-          </div>
-          <p className="doctrine-summary">{state.nextProofId ? PROOF_PRIVILEGES[state.nextProofId] : '可钦点一枚本世真证。'}</p>
-        </section>}
+        <div data-ui="v16" data-scene="prestige" className="wd-prestige-sheet">
+          <JadeControl
+            kind="disclosure"
+            className="ferry-trial-choice"
+            label="来世试炼"
+            summary={selectedTrial ? PRACTICE_TRIAL_MAP[selectedTrial].name : '常规轮回'}
+          >
+            {choices}
+          </JadeControl>
+          {tier > 1 && calamityDial}
+          {renderDoctrinePicker('下一世道途', state.nextLifeDoctrine, state.selectLifeDoctrine, !available)}
+          {proofs.length > 0 && <section className="doctrine-picker" aria-label="带证开新世">
+            <strong>带证开新世</strong>
+            <div className="doctrine-pills">
+              {proofs.map((id) => <button key={id} type="button" className="ink-action" disabled={!available}
+                aria-pressed={state.nextProofId === id} onClick={() => state.selectDaoProof(state.nextProofId === id ? null : id)}>
+                {DAO_LADDER[id].name} · {daoProofName(state, id)}
+              </button>)}
+            </div>
+            <p className="doctrine-summary">{state.nextProofId ? PROOF_PRIVILEGES[state.nextProofId] : '可钦点一枚本世真证。'}</p>
+          </section>}
+        </div>
       </FerryRitual>}
     </SceneFrame>
   );

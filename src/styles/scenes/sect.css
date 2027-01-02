@@ -1,0 +1,62 @@
+/* V16 Scene Stylesheet · 开宗立派（统一宗门表单、零越权覆盖、暖宣纸山门与夺脉演武） */
+@layer scenes {
+  :where([data-ui="v16"][data-scene="sect"]).wd-sect-root {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* 05 §1.4 统一宗门表单：唯一宽 min(可用宽−32px, 480px) + P09 同组间距 8px */
+  :where([data-ui="v16"][data-scene="sect"]) .wd-sect-found-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+    inline-size: min(calc(100% - 32px), 480px);
+    max-inline-size: 480px;
+    margin-inline: auto;
+    padding: var(--wd-space-16);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-sheet);
+    background: var(--wd-paper-veil);
+    color: var(--wd-ink);
+    box-shadow: var(--wd-shadow);
+  }
+
+  :where([data-ui="v16"][data-scene="sect"]) .wd-sect-sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="sect"]) .wd-sect-settings-aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-12);
+    border-radius: var(--wd-radius-sheet);
+    background: var(--wd-paper-veil);
+    color: var(--wd-ink);
+    border: var(--wd-border) solid var(--wd-line-soft);
+  }
+
+  :where([data-ui="v16"][data-scene="sect"]) .sect-atlas[data-near="true"] .vein-map {
+    display: grid;
+    place-items: center;
+  }
+
+  :where([data-ui="v16"][data-scene="sect"]) .sect-atlas[data-near="true"] .vein-node[data-guide="sect-node-jade_spring"] {
+    position: static;
+    transform: none;
+    gap: 1.25rem;
+  }
+
+  :where([data-ui="v16"][data-scene="sect"]) .sect-danger-btn {
+    border-color: rgba(152, 61, 50, 0.42);
+    color: var(--wd-loss);
+  }
+}

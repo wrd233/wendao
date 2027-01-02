@@ -1,0 +1,125 @@
+/* V16 Scene Stylesheet · 天道法则（星图观法、暖宣纸解签卡与道韵来处） */
+@layer scenes {
+  :where([data-ui="v16"][data-scene="laws"]) .wd-law-reading {
+    position: relative;
+    inline-size: 100%;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--wd-space-12);
+    padding: var(--wd-space-16);
+    background: var(--wd-paper-veil);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-sheet);
+    color: var(--wd-ink);
+    box-shadow: var(--wd-shadow);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-law-leaf {
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: grid;
+    align-content: safe center;
+    gap: var(--wd-space-8);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-law-into {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--wd-space-8);
+    font-size: var(--wd-t2);
+    font-weight: var(--wd-weight-strong);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-law-into > span + span {
+    color: var(--wd-ochre);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-law-reading h3 {
+    font-family: var(--wd-face-title);
+    font-size: var(--wd-t5);
+    line-height: var(--wd-lh5);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-law-reading .law-caution,
+  :where([data-ui="v16"][data-scene="laws"]) .wd-laws-sheet .law-key {
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-law-reading .law-pair,
+  :where([data-ui="v16"][data-scene="laws"]) .wd-laws-sheet .law-pair,
+  :where([data-ui="v16"][data-scene="laws"]) .wd-laws-sheet .law-attest,
+  :where([data-ui="v16"][data-scene="laws"]) .wd-law-reading .law-reflection,
+  :where([data-ui="v16"][data-scene="laws"]) .wd-laws-sheet .law-reflection {
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .law-pair > span:nth-child(2) {
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-law-reading .law-pair > strong,
+  :where([data-ui="v16"][data-scene="laws"]) .wd-laws-sheet .law-pair > strong,
+  :where([data-ui="v16"][data-scene="laws"]) .wd-laws-sheet .law-attest strong {
+    color: var(--wd-ochre);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-laws-sheet .law-term {
+    color: var(--wd-jade);
+    text-decoration-color: var(--wd-jade);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-laws-sheet .law-footnotes {
+    color: var(--wd-quiet);
+    border-top-color: var(--wd-line-soft);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-laws-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-laws-sources {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: var(--wd-space-8);
+    margin: 0;
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-laws-sources > div {
+    padding: var(--wd-space-8) var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-laws-sources dt {
+    font-size: var(--wd-t2);
+    font-weight: var(--wd-weight-strong);
+    color: var(--wd-ochre);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-laws-sources dd {
+    margin: 4px 0 0;
+    font-size: var(--wd-t2);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="laws"]) .wd-laws-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wd-space-8);
+  }
+}

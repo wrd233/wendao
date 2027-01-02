@@ -2,7 +2,6 @@
 
 .sect-foundation { display: grid; place-content: center; justify-items: center; gap: .4rem; }
 .sect-foundation > .ink-glyph { width: min(57cqw, 42cqh, 14rem); }
-.sect-foundation form { display: grid; gap: .52rem; width: min(82cqw, 20rem); }
 
 .sect-chief-note {
   margin-top: .22rem;

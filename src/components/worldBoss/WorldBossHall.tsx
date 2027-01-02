@@ -31,7 +31,8 @@ import { WORLD_BOSS_ART, worldBossPortraitAsset } from '../../data/worldBossArt'
 import { WORLD_BOSS_COPY, WORLD_BOSS_SHOP_CATALOG, type WorldBossShopItemSpec } from '../../data/v11StoryCopy';
 import { sweepPreview } from '../../engine/worldBossMetaEngine';
 import { formatDuration } from '../../utils/format';
-import { InkDialog } from '../modals/InkDialog';
+import { Action, SilkScroll } from '../system';
+import '../../styles/scenes/worldBoss.css';
 import './worldBoss.css';
 
 export interface WorldBossShopItemView extends WorldBossShopItemSpec {
@@ -226,7 +227,7 @@ export function WorldBossHall({
   }
 
   return (
-    <dialog ref={hall} open data-sheet="shell:world-boss" data-local-scroll
+    <dialog ref={hall} open data-ui="v16" data-scene="worldBoss" data-sheet="shell:world-boss" data-local-scroll
       onKeyDown={event => {
         if (event.key === 'Escape' && !document.querySelector('dialog:modal')) {
           event.preventDefault();
@@ -372,12 +373,12 @@ export function WorldBossHall({
         </div>
 
         {/* 一眼看懂核心破局口诀 */}
-        <div className="wb-mantra-bar">
-          <ShieldAlert size={16} aria-hidden="true" className="wb-mantra-svg" />
-          <div className="wb-mantra-text">
+        <div className="wd-wb-mantra" role="note">
+          <ShieldAlert size={16} aria-hidden="true" className="wd-wb-mantra-icon" />
+          <p className="wd-wb-mantra-text">
             <strong>破局口诀：</strong>
             <span>{activeCopy.counterMantra}</span>
-          </div>
+          </p>
         </div>
 
         {/* 单行八阶碎管首破奖励轨 */}
@@ -482,14 +483,14 @@ export function WorldBossHall({
 
       {/* 镇世魂晶商店抽屉 */}
       {shopOpen && (
-        <InkDialog
+        <SilkScroll
           title="镇世魂晶珍宝阁"
           eyebrow={`当前持有 ${worldBoss.crystals} 枚镇世魂晶 · 本世轮回信物 ${worldBoss.lifeRebirthSeals} 枚`}
           wide
           onClose={() => setShopOpen(false)}
         >
-          <div className="ink-dialog-body wb-shop-body">
-            <p className="wb-shop-lead">
+          <div data-ui="v16" data-scene="worldBoss" className="wb-shop-body">
+            <p className="wd-t2">
               魂晶和碎片跨世保留，轮回信物只算本世。等待按当前最高收益连续扫荡估算，真身首杀另计。
             </p>
             <SceneResources section="boss" label="查魂晶与讨伐令来源" />
@@ -510,31 +511,26 @@ export function WorldBossHall({
                       <div className="wb-shop-title-row">
                         <strong>{item.name}</strong>
                         <span className="wb-shop-tag">{item.tag}</span>
-                        <small className="wb-shop-limit num-tabular">
+                        <small className="wb-shop-limit wd-num">
                           {item.maxPurchases != null ? `已购 ${bought}/${item.maxPurchases}` : item.limitLabel}
                         </small>
                       </div>
-                      <p>{item.desc}</p>
+                      <p className="wd-t2">{item.desc}</p>
                     </div>
-                    <button
-                      type="button"
-                      className="wb-shop-buy-btn"
-                      data-shop-buy={item.id}
-                      disabled={disabled}
-                      onClick={() => onBuyShopItem(item.id)}
-                    >
-                      {soldOut
-                        ? '本世已兑满'
-                        : affordable
-                          ? `兑换 · ${item.costCrystals} 魂晶`
-                          : `缺 ${shortfall} 魂晶`}
-                    </button>
+                    <Action
+                      tone={item.highlight && affordable ? 'rite' : 'battle'}
+                      size="compact"
+                      verb={soldOut ? '本世已兑满' : affordable ? `兑换 · ${item.costCrystals} 魂晶` : `缺 ${shortfall} 魂晶`}
+                      state={disabled ? 'disabled' : 'idle'}
+                      dataAttrs={{ 'data-shop-buy': item.id }}
+                      onIntent={() => onBuyShopItem(item.id)}
+                    />
                   </li>
                 );
               })}
             </ul>
           </div>
-        </InkDialog>
+        </SilkScroll>
       )}
     </dialog>
   );
