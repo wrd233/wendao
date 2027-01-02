@@ -48,7 +48,7 @@ export const SCENE_ART: Record<SystemId | 'ascension', string> = {
   alchemy: '/art/spirit/hall.webp',
   refining: '/art/scene-alchemy.webp',
   market: '/art/scene-market.webp',
-  gear: '/art/scene-market.webp',
+  gear: '/art/scene-gear.webp',
   forge: '/art/scene-alchemy.webp',
   annals: '/art/scene-sanctuary.webp',
   talents: '/art/spirit/sky.webp',
@@ -68,10 +68,22 @@ function markColdArt(image: HTMLImageElement | null) {
   if (image && !image.complete) image.classList.add('ink-waiting');
 }
 
+const PORTRAIT_SCENE_ART: Partial<Record<SystemId | 'ascension', string>> = {
+  cave: '/art/scene-cave-p.webp',
+  refining: '/art/scene-alchemy-p.webp',
+  forge: '/art/scene-alchemy-p.webp',
+  market: '/art/scene-market-p.webp',
+  gear: '/art/scene-gear-p.webp',
+};
+
 function SceneBackdrop({ variant }: { variant: SystemId | 'ascension' }) {
+  const portrait = PORTRAIT_SCENE_ART[variant];
   return <>
-    <img key={variant} ref={markColdArt} fetchPriority="high" src={SCENE_ART[variant]} alt="" aria-hidden="true" className="scene-art-bg"
-      onLoad={event => event.currentTarget.classList.replace('ink-waiting', 'ink-painted')} />
+    <picture>
+      {portrait && <source media="(max-aspect-ratio: 1/1)" srcSet={portrait} />}
+      <img key={variant} ref={markColdArt} fetchPriority="high" src={SCENE_ART[variant]} alt="" aria-hidden="true" className="scene-art-bg"
+        onLoad={event => event.currentTarget.classList.replace('ink-waiting', 'ink-painted')} />
+    </picture>
     <div className="scene-art-scrim" aria-hidden="true" />
   </>;
 }

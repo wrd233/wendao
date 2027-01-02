@@ -100,15 +100,15 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-    opacity: 0.24;
-    filter: saturate(0.85) brightness(1.12);
+    object-position: 50% 44%;
+    opacity: 0.92;
   }
 
   :where([data-ui="v16"][data-scene="armory"]) .wd-armory-backdrop-veil {
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(180deg, rgba(216, 236, 233, 0.72) 0%, rgba(216, 236, 233, 0.14) 28%, rgba(246, 237, 215, 0.78) 100%);
+      linear-gradient(180deg, rgba(216, 236, 233, 0.56) 0%, rgba(216, 236, 233, 0.08) 26%, rgba(246, 237, 215, 0.12) 66%, rgba(246, 237, 215, 0.64) 100%);
   }
 
   /* === Shared Rail Cards for Desktop 3-Column Scroll === */

@@ -170,7 +170,10 @@ export default function Stage({
     return (
       <div className="wd-scroll-layout" data-ui="v16" data-scene="armory">
         <div className="wd-armory-backdrop" aria-hidden="true">
-          <img src="/art/summit/gear.webp" alt="" className="wd-armory-backdrop-art" draggable={false} />
+          <picture>
+            <source media="(max-width: 1023px)" srcSet="/art/scene-gear-p.webp" />
+            <img src="/art/scene-gear.webp" alt="" className="wd-armory-backdrop-art" draggable={false} />
+          </picture>
           <div className="wd-armory-backdrop-veil" />
         </div>
         <div className="wd-scroll-center" style={{ placeItems: 'center', padding: 'var(--wd-space-24)' }}>
@@ -704,7 +707,10 @@ export default function Stage({
     >
       {/* Morning Celadon Bamboo-Screen Backdrop */}
       <div className="wd-armory-backdrop" aria-hidden="true">
-        <img src="/art/summit/gear.webp" alt="" className="wd-armory-backdrop-art" draggable={false} />
+        <picture>
+          <source media="(max-width: 1023px)" srcSet="/art/scene-gear-p.webp" />
+          <img src="/art/scene-gear.webp" alt="" className="wd-armory-backdrop-art" draggable={false} />
+        </picture>
         <div className="wd-armory-backdrop-veil" />
       </div>
 
