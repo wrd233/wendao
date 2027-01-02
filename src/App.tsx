@@ -27,7 +27,16 @@ import { preload } from 'react-dom';
 import { SceneArrival, SceneUiContext } from './components/layout/SceneUi';
 import type { WorldRoute } from './components/layout/sceneRouting';
 import { sheetForWorldVisit } from './components/world/worldVisit';
-import { sheetBelongsToScene, sheetForGuide, type SceneSheet } from './components/layout/sheetRouting';
+import { sheetForGuide, type SceneSheet } from './components/layout/sheetRouting';
+import {
+  hasBlockingModalInDom,
+  isMountainHubUnlocked,
+  isPracticeRoomActive,
+  resolveEscapeAction,
+  resolveReturnToHubView,
+  sheetBelongsToActiveView,
+  shouldSettleBackgroundResume,
+} from './components/shell/appGuards';
 import { useSpotlight, type SpotlightRequest } from './components/layout/useSpotlight';
 import { AscensionModal } from './components/modals/AscensionModal';
 import { RefiningModal } from './components/modals/RefiningModal';
@@ -229,11 +238,7 @@ function GameApp() {
   const tutorial = paid || lesson === requested ? lesson : null;
   useEffect(() => { if (requested !== lesson) requestLesson(null); }, [requested, lesson]);
   const sheet = autoIntro ? `${autoIntro}:intro` as const
-    : !blocking && sheetRequest && (
-      (tutorial === 'gear_thunder_inscribe' && activeView === 'gear' && armoryGearTab === 'inscribe' &&
-        sheetRequest === 'refining:payment') ||
-      sheetRequest.startsWith('shell:') || (inScene && sheetBelongsToScene(sheetRequest, activeView))
-    ) ? sheetRequest : null;
+    : !blocking && sheetBelongsToActiveView(sheetRequest, activeView, armoryGearTab) ? sheetRequest : null;
   const introScene = inScene && isSceneIntroId(activeView) && sheet === `${activeView}:intro` ? activeView : null;
   const guideMatchesView = !!guideRequest && (
     (inScene && guideRequest.system === activeView) ||
@@ -450,13 +455,19 @@ function GameApp() {
     setGuide(null);
     setTowerChallenge(false);
     setArmoryFromMountain(false);
-    if (activeView === 'arena' || activeView === 'school') {
+    const target = resolveReturnToHubView(activeView, useGameStore.getState());
+    if (target === 'world') {
       setWorldScrollOpen(false);
       setActiveView('world');
       return;
     }
+    if (target === 'combat') {
+      setActiveTab('combat');
+      setActiveView('combat');
+      return;
+    }
     setActiveView('hub');
-  }, [activeView, forget]);
+  }, [activeView, forget, setActiveTab]);
 
   const openWorld = useCallback(() => {
     // A first-visit intro can itself contain the return link. Do not
@@ -607,19 +618,26 @@ function GameApp() {
     rememberSceneIntro(firstIntro);
   }, [firstIntro, rememberSceneIntro, saveEpoch]);
 
-  // Esc steps out one level: landmark → map → mountain.
+  // Esc steps out one level: landmark → map → mountain (never leaking locked mountain at F0..F49).
   useEffect(() => {
     if (activeView === 'hub') return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || event.repeat) return;
-      if (sheet || showSave || blocking || document.querySelector('dialog[open]')) return;
       if (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement || document.activeElement instanceof HTMLSelectElement) return;
-      if (visit) openWorld();
-      else returnToHub();
+      const action = resolveEscapeAction({
+        activeView,
+        hasWorldVisit: !!visit,
+        worldScrollOpen,
+        hasActiveOverlay: !!sheet || showSave || blocking || battleFullscreen || hasBlockingModalInDom(document),
+        mountainUnlocked: isMountainHubUnlocked(useGameStore.getState()),
+      });
+      if (action === 'open-world') openWorld();
+      else if (action === 'close-world-scroll') setWorldScrollOpen(false);
+      else if (action === 'return-to-hub') returnToHub();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeView, visit, openWorld, sheet, showSave, blocking, returnToHub]);
+  }, [activeView, visit, worldScrollOpen, openWorld, sheet, showSave, blocking, battleFullscreen, returnToHub]);
 
   useEffect(() => {
     if (state.saveStatus === 'ready' && state.grandTowerScale !== 600) {
@@ -705,13 +723,13 @@ function GameApp() {
     useGameStore.getState().saveNow();
 
     let tickTimer: number, saveTimer: number;
-    const practiceActive = () => !!document.querySelector('[data-practice-active="true"]');
+    const practiceActive = () => isPracticeRoomActive(document);
     const start = () => {
       tickTimer = window.setInterval(() => {
         if (hiddenAt !== null || document.hidden) return;
         const now = performance.now();
         // 开场雪夜序幕或免费同敌试演期间暂停挂机读秒与自动写档，保证试演绝对零主档副作用。
-        if (prologueActiveRef.current || practiceActive()) {
+        if (!shouldSettleBackgroundResume({ prologueActive: prologueActiveRef.current, practiceActive: practiceActive() })) {
           last = now;
           return;
         }
@@ -743,7 +761,10 @@ function GameApp() {
       hiddenAt = null;
       last = performance.now();
       start();
-      useGameStore.getState().resumeFromBackground(since);
+      // G0 / K10: 试演态或序幕态切后台恢复绝不结算/写档。
+      if (shouldSettleBackgroundResume({ prologueActive: prologueActiveRef.current, practiceActive: practiceActive() })) {
+        useGameStore.getState().resumeFromBackground(since);
+      }
     };
     const visibility = () => document.hidden ? pause() : resume();
     document.addEventListener('visibilitychange', visibility);
