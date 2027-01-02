@@ -402,7 +402,10 @@ export function TowerThreshold(props: ThresholdProps) {
                 <div className="wd-tower-island" aria-hidden="true">
                   <div className="wd-tower-sun-halo" />
                   <img
-                    src="/art/summit/combat.webp"
+                    src={(() => {
+                      const d = Math.max(1, Math.min(14, grandRef ? grandRef.domain : region.domainId));
+                      return d === 1 ? '/art/summit/combat.webp' : `/art/summit/combat-${String(d).padStart(2, '0')}.webp`;
+                    })()}
                     alt=""
                     className="wd-tower-island-art"
                     draggable={false}

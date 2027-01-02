@@ -74,6 +74,16 @@ const PORTRAIT_SCENE_ART: Partial<Record<SystemId | 'ascension', string>> = {
   forge: '/art/scene-alchemy-p.webp',
   market: '/art/scene-market-p.webp',
   gear: '/art/scene-gear-p.webp',
+  annals: '/art/scene-sanctuary-p.webp',
+  school: '/art/scene-sanctuary-p.webp',
+  sect: '/art/scene-sanctuary-p.webp',
+  clones: '/art/scene-sanctuary-p.webp',
+  arena: '/art/scene-sanctuary-p.webp',
+  talents: '/art/spirit/sky-p.webp',
+  laws: '/art/scene-astral-p.webp',
+  codex: '/art/scene-astral-p.webp',
+  prestige: '/art/scene-astral-p.webp',
+  ascension: '/art/scene-astral-p.webp',
 };
 
 function SceneBackdrop({ variant }: { variant: SystemId | 'ascension' }) {
