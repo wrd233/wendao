@@ -1,6 +1,6 @@
 import { DewPreview, SceneResources } from '../shell/ResourceBook';
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Activity, BookOpen, Sparkles } from 'lucide-react';
+import { Activity, BookOpen, ChevronRight, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { grandCultivationBarView } from '../../data/grandTower';
 import { immortalRankName, isGreaterPass, rankGateWave, realmStageDisplay } from '../../data/heartDemon';
@@ -16,12 +16,13 @@ import { gateRoute, type QuestRoute } from '../../engine/questEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { formatNumber } from '../../utils/format';
 import { emitJuiceFly } from '../gameUi/GameJuice';
-import { RedDotBadge } from '../gameUi';
 import { useHoldRepeat } from '../gameUi/useHoldRepeat';
 import { CloudSeat, MountainAir } from '../hub/CloudSeat';
 import type { SceneSheet } from '../layout/sceneRouting';
 import { SceneUiContext, useSceneUi } from '../layout/SceneUi';
 import { BreakthroughBoltIcon, TemperFlameIcon } from '../visuals/GameIcons';
+import { Action, JadeLedger, OneLine, SceneSeal, type SceneSealRoute } from '../system';
+import '../../styles/scenes/cultivation.css';
 
 const MeridianPanel = lazy(() => import('./MeridianPanel').then((m) => ({ default: m.MeridianPanel })));
 
@@ -79,6 +80,7 @@ export function CultivationHub({
         : '凝气破境';
   const acupoints = availableAcupoints(state);
   const rush = readFrontierRushView(state);
+  const fill = state.grandTowerScale === 600 ? grandCultivationBarView(state).progress : state.qi / realm.qiCap;
 
   // Respect spotlight guide anchors cleanly
   useEffect(() => {
@@ -118,102 +120,216 @@ export function CultivationHub({
 
   function handleTemper() {
     const next = previewTemper(state, 1);
-    if (!next) return pushFloat('这口灵气暂不能淬体，本次未扣', 'gold');
+    if (!next) return pushFloat('这回没能淬体，灵气还在。', 'gold');
     const before = computeSixAttributes(state, cave);
     const after = computeSixAttributes({ ...state, ...next }, cave);
     if (!state.temperBody(1)) return;
     inkSynth.playChime(4);
     emitJuiceFly({ kind: 'qi', count: 6 });
     const dq = after.qiPower.value - before.qiPower.value;
-    pushFloat(dq >= .05 ? `本次淬体 · 灵力 +${dq < 10 ? dq.toFixed(1) : formatNumber(dq)}`
-      : '本次淬体 · 溢灵已化为淬体经验', 'gold');
+    pushFloat(
+      dq >= 0.05
+        ? `本次淬体 · 灵力 +${dq < 10 ? dq.toFixed(1) : formatNumber(dq)}`
+        : '本次淬体 · 溢灵已化为淬体经验',
+      'gold',
+    );
   }
 
+  const sealRoutes: SceneSealRoute[] = [
+    { id: 'zen', label: '坐禅破境', subtitle: '吐纳聚气、溢灵淬体与破境', badge: goal.ready ? '可破境' : undefined },
+    {
+      id: 'meridian',
+      label: '经脉脉道',
+      subtitle: '打通周天穴位与导流',
+      badge: acupoints.length > 0 ? `${acupoints.length} 穴可冲` : undefined,
+    },
+  ];
+
+  // Determine the single clearest state for P04 OneLine (05 §5.1)
+  const qiGate = goal.gates.find((g) => g.id === 'qi');
+  const stoneGate = goal.gates.find((g) => g.id === 'stones');
+  const nonQiGates = goal.gates.filter((g) => g.id !== 'qi');
+  const unmetGates = goal.gates.filter((g) => g.current < g.required);
+  const qiFull = qiGate ? qiGate.current >= qiGate.required : fill >= 1;
+  const firstUnmetNonQi = nonQiGates.find((g) => g.current < g.required);
+  const stonePrice = !goal.minor && stoneGate && stoneGate.required > 0 ? stoneGate.required : 0;
+
+  const renderZenStatus = () => {
+    if (nextRealm && goal.ready) {
+      return (
+        <OneLine
+          kind="progress"
+          value={`条件已齐 · 可发起${riteLabel}`}
+          reason={stonePrice > 0 ? `需 ${formatNumber(stonePrice)} 灵石` : goal.minor ? '小境不耗灵石' : undefined}
+          inspect={overview}
+          inspectLabel="查看破境条件明细"
+        />
+      );
+    }
+    if (qiFull && firstUnmetNonQi) {
+      const diff = Math.max(0, Math.ceil(firstUnmetNonQi.required - firstUnmetNonQi.current));
+      const label = firstUnmetNonQi.binary
+        ? `${firstUnmetNonQi.label}尚未达成`
+        : `${firstUnmetNonQi.label}还差 ${formatNumber(diff)}`;
+      return (
+        <OneLine
+          kind="blocker"
+          value={label}
+          reason={unmetGates.length > 1 ? `另有 ${unmetGates.length - 1} 项` : undefined}
+          inspect={() => onGuide(gateRoute(state, firstUnmetNonQi))}
+          inspectLabel={`前往处理：${label}`}
+        />
+      );
+    }
+    if (qiGate && qiGate.current < qiGate.required) {
+      const diff = Math.max(1, Math.ceil(qiGate.required - qiGate.current));
+      return (
+        <OneLine
+          kind="info"
+          value={`距${goal.minor ? goal.title : nextRealm?.name ?? '下一境'}还差 ${formatNumber(diff)} 灵气`}
+          reason={acupoints.length > 0 ? `${acupoints.length} 处穴位可冲` : undefined}
+          inspect={overview}
+          inspectLabel="查看破境总览"
+        />
+      );
+    }
+    return null;
+  };
+
   return (
-    <section className="fd-domain-hub" aria-label="修行总台 · 坐禅破境与经脉气海">
-      <div className="fd-subnav">
-        <div className="fd-subnav-tabs" data-local-scroll role="tablist" aria-label="修行切换">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'zen'}
-            data-cultivation-tab="zen"
-            className={`fd-subtab-btn${subTab === 'zen' ? ' is-active' : ''}`}
-            onClick={() => setSubTab('zen')}
-          >
-            <Sparkles size={15} aria-hidden="true" />
-            <span>坐禅破境</span>
-            {goal.ready && <RedDotBadge show />}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'meridian'}
-            data-cultivation-tab="meridian"
-            className={`fd-subtab-btn${subTab === 'meridian' ? ' is-active' : ''}`}
-            onClick={() => setSubTab('meridian')}
-          >
-            <Activity size={15} aria-hidden="true" />
-            <span>经脉脉道</span>
-            {acupoints.length > 0 && <RedDotBadge count={acupoints.length > 1 ? acupoints.length : undefined} show />}
-          </button>
-        </div>
+    <section
+      className="wd-cultivation-scene"
+      data-ui="v16"
+      data-scene="meridian"
+      aria-label="修行总台 · 坐禅破境与经脉脉道"
+    >
+      <SceneSeal
+        title="修行"
+        location={subTab === 'zen' ? '坐禅' : '经脉'}
+        routes={sealRoutes}
+        currentRouteId={subTab}
+        onSelectRoute={(id) => setSubTab(id as CultivationSubTab)}
+        trailing={
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-8)' }}>
+            {subTab === 'zen' ? (
+              <Action
+                tone="secondary"
+                size="compact"
+                icon={<Activity size={15} aria-hidden="true" />}
+                verb={acupoints.length > 0 ? `脉道 · ${acupoints.length}` : '经脉脉道'}
+                dataAttrs={{ 'data-cultivation-tab': 'meridian' }}
+                onIntent={() => setSubTab('meridian')}
+              />
+            ) : (
+              <Action
+                tone="secondary"
+                size="compact"
+                icon={<Sparkles size={15} aria-hidden="true" />}
+                verb="回坐禅"
+                dataAttrs={{ 'data-cultivation-tab': 'zen' }}
+                onIntent={() => setSubTab('zen')}
+              />
+            )}
+            <Action
+              tone="secondary"
+              size="compact"
+              icon={<BookOpen size={15} aria-hidden="true" />}
+              verb="道体"
+              ariaLabel="查看道体六维与战力来由"
+              onIntent={() => onOpenSheet('shell:daobody')}
+            />
+          </div>
+        }
+      />
 
-        <button
-          type="button"
-          className="im-chip-btn"
-          onClick={() => onOpenSheet('shell:daobody')}
-          title="查看道体六维与战力来由"
-        >
-          <BookOpen size={14} aria-hidden="true" />
-          <span>道体玉简</span>
-        </button>
-      </div>
-
-      <div className="fd-domain-body">
-        {subTab === 'zen' ? (
-          <div className="fd-zen-stage" data-local-scroll>
+      {subTab === 'zen' ? (
+        <div className="wd-scroll-layout">
+          <div className="wd-zen-backdrop" aria-hidden="true">
             <MountainAir rank={state.realmIndex} stage={state.realmSubStage} />
-            <div className="fd-zen-veil" aria-hidden="true" />
-            <div className="fd-zen-hero">
-              <div className="fd-zen-title-plate">
-                <strong className="fd-zen-realm-title">
-                  {realmDisplay.name}{realmDisplay.badge ? ` · ${realmDisplay.badge}` : ''}
+            <div className="wd-zen-mist" />
+          </div>
+
+          {/* Desktop Left Rail (256px) */}
+          <aside className="wd-scroll-left" aria-label="修行路径">
+            <div className="wd-rail-card">
+              <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>修行去处</span>
+              <button
+                type="button"
+                className="wd-rail-btn"
+                aria-current="page"
+                data-cultivation-tab="zen"
+                onClick={() => setSubTab('zen')}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-8)' }}>
+                  <Sparkles size={16} aria-hidden="true" />
+                  <span>坐禅破境</span>
+                </span>
+                {goal.ready && <span className="wd-t1" style={{ color: 'var(--wd-ochre)' }}>可破境</span>}
+              </button>
+              <button
+                type="button"
+                className="wd-rail-btn"
+                data-cultivation-tab="meridian"
+                onClick={() => setSubTab('meridian')}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-8)' }}>
+                  <Activity size={16} aria-hidden="true" />
+                  <span>经脉脉道</span>
+                </span>
+                {acupoints.length > 0 && <span className="wd-t1 wd-num">{acupoints.length} 穴</span>}
+              </button>
+            </div>
+
+            <div className="wd-rail-card">
+              <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>修身玉简</span>
+              <button type="button" className="wd-rail-btn" onClick={() => onOpenSheet('shell:daobody')}>
+                <span>道体与六维</span>
+                <ChevronRight size={15} aria-hidden="true" />
+              </button>
+              <button type="button" className="wd-rail-btn" onClick={overview}>
+                <span>破境总览</span>
+                <ChevronRight size={15} aria-hidden="true" />
+              </button>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--wd-space-8)' }} data-ui="v15">
+                <DewPreview compact />
+                <SceneResources section="meridian" label="灵资明细" compact />
+              </div>
+            </div>
+          </aside>
+
+          {/* Center Morning Landscape & Seated Cultivator */}
+          <div className="wd-scroll-center">
+            <div className="wd-zen-core">
+              <div className="wd-zen-realm-plate">
+                <strong className="wd-zen-realm-name">
+                  {realmDisplay.name}
+                  {realmDisplay.badge ? ` · ${realmDisplay.badge}` : ''}
                 </strong>
-                <div className="fd-zen-rate num-tabular">
-                  <span>吐纳 +{formatNumber(meditateGainVal)}/次</span>
-                  <i aria-hidden="true">·</i>
-                  <span>自动 +{formatNumber(qiRate)}/秒</span>
+                <div className="wd-zen-rates wd-num">
+                  <span>每次 +{formatNumber(meditateGainVal)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>每秒 +{formatNumber(qiRate)}</span>
                 </div>
               </div>
 
-              <div className="hub-dantian-core">
+              <div className="wd-zen-figure-zone">
                 <CloudSeat
+                  v16
+                  ready={goal.ready}
                   state={state}
                   breath={breath}
-                  fill={state.grandTowerScale === 600 ? grandCultivationBarView(state).progress : state.qi / realm.qiCap}
+                  fill={fill}
                   gain={meditateGainVal}
                   buttonRef={meditateRef}
                   hold={meditateHold}
                   onMeditate={handleMeditate}
                 />
-                {showTemper && (
-                  <button
-                    type="button"
-                    data-tutorial="temper" className="hub-temper-orb"
-                    disabled={overflowQi <= 0}
-                    onClick={handleTemper}
-                    title={overflowQi > 0 ? `吸入 ${formatNumber(overflowQi)} 溢灵淬体` : '灵气满溢后可淬体'}
-                  >
-                    <TemperFlameIcon size={18} />
-                    <span>淬体</span>
-                  </button>
-                )}
-                <div className="hub-float-layer" aria-live="polite" aria-atomic="false">
+                <div className="wd-float-layer" aria-live="polite" aria-atomic="false">
                   {floats.map((note) => (
                     <span
                       key={note.id}
-                      className={`hub-float-text is-${note.tone} num-tabular`}
+                      className="wd-float-note wd-num"
+                      data-tone={note.tone}
                       style={{ '--float-dx': `${note.dx}px` } as CSSProperties}
                     >
                       {note.text}
@@ -222,91 +338,181 @@ export function CultivationHub({
                 </div>
               </div>
 
-              <div className="fd-zen-gate-card">
-                <div className="fd-zen-gate-head">
-                  <h3>{nextRealm ? `下一境 · ${goal.minor ? goal.title : nextRealm.name}` : '凡间圆满 · 上界仙途'}</h3>
-                  <div className="fd-zen-head-tools">
-                    {rush.remaining > 0 && (
-                      <span className="fd-rush-active-tag" data-v13="cultivation-rush-active">
-                        蓄势余 {rush.remaining} 关
-                      </span>
-                    )}
-                    <DewPreview compact />
-                    <SceneResources section="meridian" label="明细" compact />
-                    <button type="button" className="fd-util-pill" onClick={overview}>
-                      总览
-                    </button>
-                  </div>
-                </div>
-
-                {goal.gates.length > 0 && (
-                  <div className="fd-zen-gate-list">
-                    {goal.gates.map((gate) => {
-                      const met = gate.current >= gate.required;
-                      return (
-                        <button
-                          key={gate.id}
-                          type="button"
-                          className={`fd-zen-gate-chip num-tabular${met ? ' is-met' : ''}`}
-                          onClick={() => onGuide(gateRoute(state, gate))}
-                        >
-                          {met ? '✓ ' : ''}
+              {nonQiGates.length > 0 && (
+                <div className="wd-gate-clasps" aria-label="破境环外条件扣">
+                  {nonQiGates.slice(0, 3).map((gate) => {
+                    const met = gate.current >= gate.required;
+                    const shape = gate.id === 'stones' ? 'stone' : 'tower';
+                    return (
+                      <button
+                        key={gate.id}
+                        type="button"
+                        className="wd-clasp wd-num"
+                        data-met={met ? 'true' : undefined}
+                        data-shape={shape}
+                        onClick={() => onGuide(gateRoute(state, gate))}
+                      >
+                        <span aria-hidden="true">{met ? '●' : shape === 'stone' ? '□' : '△'}</span>
+                        <span>
                           {gate.label}
                           {!gate.binary && ` ${formatNumber(gate.current)}/${formatNumber(gate.required)}`}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                <div className="fd-zen-actions">
-                  {nextRealm && goal.ready ? (
-                    <button
-                      type="button"
-                      data-tutorial="breakthrough" data-guide="breakthrough"
-                      className="ink-primary glow-gold-ready fd-zen-cta"
-                      onClick={opensPaths && !goal.minor ? overview : onBreakthrough}
-                    >
-                      <BreakthroughBoltIcon size={17} />
-                      <span>{riteLabel}</span>
-                    </button>
-                  ) : state.realmIndex === IMMORTAL_REALM_INDEX ? (
-                    <button
-                      type="button"
-                      className="ink-primary fd-zen-cta"
-                      onClick={() => {
-                        if (state.immortalRank < 5 && state.abyssBestWave >= rankGateWave(state.immortalRank + 1)) {
-                          onOpenSheet('shell:rank-duel');
-                        } else {
-                          onOpenSheet('shell:gates');
-                        }
-                      }}
-                    >
-                      上界仙阶考校
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className={acupoints.length > 0 ? 'afk-btn-gem fd-zen-cta' : 'ink-action fd-zen-cta'}
-                      onClick={() => setSubTab('meridian')}
-                    >
-                      {acupoints.length > 0
-                        ? `有 ${acupoints.length} 处穴位可冲 · 前往经脉`
-                        : '查看经脉图谱与行气路线'}
-                    </button>
-                  )}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
+              )}
+
+              <div className="wd-zen-status-slot">
+                {renderZenStatus()}
               </div>
             </div>
+
+            {/* Bottom 80px Action Band */}
+            <div className="wd-cult-action-band">
+              <Action
+                tone="secondary"
+                size="compact"
+                verb="条件"
+                onIntent={overview}
+              />
+
+              {nextRealm && goal.ready ? (
+                <Action
+                  tone="rite"
+                  fullWidth
+                  icon={<BreakthroughBoltIcon size={17} />}
+                  verb={riteLabel}
+                  price={
+                    stonePrice > 0
+                      ? `用 ${formatNumber(stonePrice)} 灵石`
+                      : goal.minor && qiGate
+                        ? `用 ${formatNumber(qiGate.required)} 灵气`
+                        : undefined
+                  }
+                  dataAttrs={{ 'data-tutorial': 'breakthrough', 'data-guide': 'breakthrough' }}
+                  onIntent={opensPaths && !goal.minor ? overview : onBreakthrough}
+                />
+              ) : state.realmIndex === IMMORTAL_REALM_INDEX ? (
+                <Action
+                  tone="rite"
+                  fullWidth
+                  verb="仙阶考校"
+                  onIntent={() => {
+                    if (state.immortalRank < 5 && state.abyssBestWave >= rankGateWave(state.immortalRank + 1)) {
+                      onOpenSheet('shell:rank-duel');
+                    } else {
+                      onOpenSheet('shell:gates');
+                    }
+                  }}
+                />
+              ) : (
+                <Action
+                  tone="battle"
+                  fullWidth
+                  verb="吐纳"
+                  price={`+${formatNumber(meditateGainVal)} 灵气`}
+                  hold={meditateHold}
+                  onIntent={handleMeditate}
+                />
+              )}
+
+              {showTemper ? (
+                <Action
+                  tone="secondary"
+                  size="compact"
+                  icon={<TemperFlameIcon size={16} />}
+                  verb="淬体"
+                  state={overflowQi > 0 ? 'idle' : 'disabled'}
+                  title={overflowQi > 0 ? `吸入 ${formatNumber(overflowQi)} 溢灵淬体` : '灵气满溢后可淬体'}
+                  dataAttrs={{ 'data-tutorial': 'temper' }}
+                  onIntent={handleTemper}
+                />
+              ) : (
+                <Action
+                  tone="secondary"
+                  size="compact"
+                  verb={acupoints.length > 0 ? `冲穴 ${acupoints.length}` : '脉道'}
+                  onIntent={() => setSubTab('meridian')}
+                />
+              )}
+            </div>
           </div>
-        ) : (
-          <SceneUiContext.Provider value={{ ...sceneUi, embeddedInDomain: true }}>
-            <Suspense fallback={<p className="panel-loading" role="status">舒展经脉图谱…</p>}>
-              <MeridianPanel onBreakthrough={onBreakthrough} onGuide={onGuide} />
-            </Suspense>
-          </SceneUiContext.Provider>
-        )}
-      </div>
+
+          {/* Desktop Right Desk (320-384px): Breakthrough Gates Ledger */}
+          <aside className="wd-scroll-right" aria-label="破境条件玉简">
+            <JadeLedger
+              mode="inline"
+              subject={nextRealm ? `下一境 · ${goal.minor ? goal.title : nextRealm.name}` : '凡间圆满 · 上界仙途'}
+              snapshot={`每次 +${formatNumber(meditateGainVal)} · 每秒 +${formatNumber(qiRate)}`}
+              sections={[
+                {
+                  id: 'gates',
+                  title: '破境门槛',
+                  content: (
+                    <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
+                      {goal.gates.map((gate) => {
+                        const met = gate.current >= gate.required;
+                        return (
+                          <button
+                            key={gate.id}
+                            type="button"
+                            className="wd-rail-btn wd-num"
+                            style={{
+                              borderColor: met ? 'var(--wd-jade)' : 'var(--wd-line-soft)',
+                              background: 'var(--wd-silk)',
+                            }}
+                            onClick={() => onGuide(gateRoute(state, gate))}
+                          >
+                            <span>{met ? '✓ ' : '○ '}{gate.label}</span>
+                            <span className="wd-t1" style={{ color: met ? 'var(--wd-jade)' : 'var(--wd-loss)' }}>
+                              {gate.binary ? (met ? '已成' : '未成') : `${formatNumber(gate.current)}/${formatNumber(gate.required)}`}
+                            </span>
+                          </button>
+                        );
+                      })}
+                      {rush.remaining > 0 && (
+                        <p className="wd-t1 wd-num" data-v13="cultivation-rush-active" style={{ color: 'var(--wd-jade)' }}>
+                          越境蓄势生效中 · 余 {rush.remaining} 关
+                        </p>
+                      )}
+                    </div>
+                  ),
+                },
+                ...(acupoints.length > 0
+                  ? [{
+                      id: 'acupoints',
+                      title: '可冲穴位',
+                      content: (
+                        <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
+                          <p className="wd-t2">当下已有 {acupoints.length} 处穴位灵气已足。</p>
+                          <Action
+                            tone="secondary"
+                            size="compact"
+                            verb="去经脉脉道"
+                            onIntent={() => setSubTab('meridian')}
+                          />
+                        </div>
+                      ),
+                    }]
+                  : []),
+              ]}
+            />
+          </aside>
+        </div>
+      ) : (
+        <SceneUiContext.Provider value={{ ...sceneUi, embeddedInDomain: true }}>
+          <Suspense
+            fallback={
+              <div style={{ flex: 1, display: 'grid', placeItems: 'center' }} role="status">
+                <span className="wd-t2">舒展经脉图谱…</span>
+              </div>
+            }
+          >
+            <MeridianPanel onBreakthrough={onBreakthrough} onGuide={onGuide} />
+          </Suspense>
+        </SceneUiContext.Provider>
+      )}
     </section>
   );
 }

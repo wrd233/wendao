@@ -1,0 +1,690 @@
+/* Prototype 1 · 演武（锁妖塔首页、实战衔接、胜败结算与心镜演武）
+   Strictly layered in @layer scenes under :where([data-ui="v16"]), Universe A morning celadon palette. */
+
+@layer scenes {
+  :where([data-ui="v16"][data-scene="combat"]:not(.wd-scroll-layout)) {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+  }
+
+  :where([data-ui="v16"]) .wd-tower-scene > .wd-scene-seal-bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: var(--wd-z-float);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-live {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-live[data-ui="v15"] {
+    padding-top: 56px;
+  }
+
+  :where([data-ui="v16"]) .wd-tower-scene .wd-scroll-left,
+  :where([data-ui="v16"]) .wd-tower-scene .wd-scroll-right {
+    padding-top: 60px;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-blitz-float {
+    position: absolute;
+    top: 130px;
+    left: 10px;
+    z-index: var(--wd-z-float);
+  }
+
+  /* Full-bleed morning celadon landscape behind tower threshold */
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-backdrop {
+    position: absolute;
+    inset: calc(-1 * var(--wd-hud-h)) 0 calc(-1 * var(--wd-dock-h));
+    z-index: var(--wd-z-view);
+    pointer-events: none;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--wd-azure) 0%, var(--wd-sky) 54%, var(--wd-ridge) 100%);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-sky-img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 24%;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-mist-top {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: 108px;
+    background: linear-gradient(180deg, rgba(216, 236, 233, 0.72) 0%, rgba(216, 236, 233, 0.24) 56%, rgba(216, 236, 233, 0) 100%);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-mist-bottom {
+    position: absolute;
+    inset: auto 0 0;
+    block-size: 164px;
+    background: linear-gradient(0deg, rgba(243, 233, 200, 0.72) 0%, rgba(243, 233, 200, 0.28) 54%, rgba(243, 233, 200, 0) 100%);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-cloud {
+    position: absolute;
+    inline-size: 72%;
+    opacity: 0.42;
+    pointer-events: none;
+    animation: wd-tower-cloud-drift var(--wd-m-cloud) linear infinite alternate;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-cloud[data-bank="far"] {
+    top: 22%;
+    left: -12%;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-cloud[data-bank="near"] {
+    bottom: 18%;
+    right: -10%;
+    animation-direction: alternate-reverse;
+  }
+
+  @keyframes wd-tower-cloud-drift {
+    from { transform: translateX(0); }
+    to { transform: translateX(28px); }
+  }
+
+  /* Center focal tower island & gate composition */
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-stage-core {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 56px var(--wd-gutter) 0;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-centerpiece {
+    position: relative;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: var(--wd-space-8);
+    min-block-size: 0;
+    block-size: 100%;
+    padding-block: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-island {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: min(260px, 66vw);
+    aspect-ratio: 1 / 0.88;
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-sun-halo {
+    position: absolute;
+    inset: 6%;
+    border-radius: var(--wd-radius-round);
+    background: radial-gradient(circle at 42% 36%, rgba(255, 248, 230, 0.88) 0%, rgba(234, 193, 109, 0.28) 48%, transparent 72%);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-island-art {
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 14px rgba(23, 52, 56, 0.24));
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-gate-plaque {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: var(--wd-space-8) var(--wd-space-16);
+    border: var(--wd-border) solid rgba(24, 54, 57, 0.16);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-paper-veil);
+    color: var(--wd-ink);
+    box-shadow: var(--wd-shadow);
+    text-align: center;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-domain-row {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wd-space-8);
+    font-size: var(--wd-t1);
+    line-height: var(--wd-lh1);
+    color: var(--wd-ochre);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-floor-num {
+    font-family: var(--wd-face-title);
+    font-size: var(--wd-t5);
+    font-weight: var(--wd-weight-strong);
+    line-height: var(--wd-lh5);
+    color: var(--wd-ink);
+    letter-spacing: 0.04em;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-foe-row {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wd-space-8);
+    font-size: var(--wd-t2);
+    line-height: var(--wd-lh2);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-role-tag {
+    padding: 0 var(--wd-space-8);
+    border-radius: var(--wd-radius-round);
+    border: var(--wd-border) solid rgba(24, 54, 57, 0.22);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+    font-size: var(--wd-t1);
+    line-height: var(--wd-lh1);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-role-tag[data-boss="true"] {
+    border-color: rgba(152, 61, 50, 0.45);
+    color: var(--wd-cinnabar);
+  }
+
+  /* Left & right flank floating seals (coffer + practice mirror) */
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-flanks {
+    position: absolute;
+    inset: auto 0 var(--wd-space-8);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-flanks > * {
+    pointer-events: auto;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-flank-seal {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-inline-size: 56px;
+    min-block-size: 56px;
+    padding: var(--wd-space-4) var(--wd-space-8);
+    border: var(--wd-border) solid rgba(24, 54, 57, 0.18);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-paper-veil);
+    color: var(--wd-ink);
+    box-shadow: var(--wd-shadow);
+    text-align: center;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-flank-seal img {
+    inline-size: 26px;
+    block-size: 26px;
+    object-fit: contain;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-flank-seal[data-mirror="true"] {
+    border-color: rgba(101, 71, 127, 0.42);
+    color: var(--wd-aster);
+  }
+
+  /* Bottom micro-status + 80px action band */
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-status-slot {
+    display: flex;
+    justify-content: center;
+    padding-bottom: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-action-band {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 88px) minmax(0, 1fr) minmax(0, 88px);
+    align-items: center;
+    gap: var(--wd-space-8);
+    min-block-size: var(--wd-action-h);
+    inline-size: min(100%, 440px);
+    margin-inline: auto;
+    padding: var(--wd-space-12) var(--wd-gutter);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-tower-action-band[data-solo="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    max-inline-size: 320px;
+  }
+
+  /* Desktop 3-column rail & desk cards */
+  :where([data-ui="v16"][data-scene="combat"]) .wd-rail-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-12);
+    border: var(--wd-border) solid rgba(24, 54, 57, 0.16);
+    border-radius: var(--wd-radius-sheet);
+    background: var(--wd-paper-veil);
+    color: var(--wd-ink);
+    box-shadow: var(--wd-shadow);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-rail-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-8);
+    inline-size: 100%;
+    min-block-size: var(--wd-target-min);
+    padding: var(--wd-space-8) var(--wd-space-12);
+    border: var(--wd-border) solid transparent;
+    border-radius: var(--wd-radius-small);
+    background: transparent;
+    color: var(--wd-ink);
+    font-size: var(--wd-t2);
+    font-weight: var(--wd-weight-strong);
+    text-align: left;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .wd-rail-btn[aria-current="page"] {
+    border-color: var(--wd-jade);
+    background: rgba(21, 97, 84, 0.1);
+    color: var(--wd-jade);
+  }
+
+  /* Practice Entry & Practice Room (V16 Portal Surface) */
+  :where([data-ui="v16"]) .wd-exam-diagnosis {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-12);
+    border: var(--wd-border) solid rgba(101, 71, 127, 0.34);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"]).wd-practice-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    background: var(--wd-block-veil);
+    padding: var(--wd-safe-top) var(--wd-safe-right) var(--wd-safe-bottom) var(--wd-safe-left);
+  }
+
+  :where([data-ui="v16"]) .wd-practice-room {
+    inline-size: min(100vw, 520px);
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--wd-paper);
+    color: var(--wd-ink);
+    border-inline: var(--wd-border) solid var(--wd-line-soft);
+    box-shadow: var(--wd-shadow-lift);
+    overflow: hidden;
+  }
+
+  @media (min-width: 1024px) {
+    :where([data-ui="v16"]) .wd-practice-room {
+      inline-size: min(calc(100vw - 64px), 780px);
+      block-size: min(calc(100dvh - 48px), 760px);
+      border: var(--wd-border) solid var(--wd-line-soft);
+      border-radius: var(--wd-radius-sheet);
+    }
+  }
+
+  :where([data-ui="v16"]) .wd-practice-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-12);
+    min-block-size: 64px;
+    padding: var(--wd-space-12) var(--wd-space-16);
+    border-bottom: var(--wd-border) solid var(--wd-line-soft);
+    background: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"]) .wd-practice-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: var(--wd-space-16);
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+  }
+
+  :where([data-ui="v16"]) .wd-practice-seats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wd-space-12);
+  }
+
+  :where([data-ui="v16"]) .wd-practice-seat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--wd-space-4);
+    padding: var(--wd-space-8);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"]) .wd-practice-roster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: var(--wd-space-8);
+    max-block-size: 260px;
+    padding: var(--wd-space-8);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-paper);
+  }
+
+  :where([data-ui="v16"]) .wd-practice-field {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  :where([data-ui="v16"]) .wd-practice-result-wrap {
+    position: absolute;
+    inset: var(--wd-space-12);
+    margin: auto;
+    max-block-size: calc(100% - 24px);
+    max-inline-size: 480px;
+    z-index: var(--wd-z-reading);
+  }
+
+  /* Chain report / Tower overlay modal inside live stage */
+  :where([data-ui="v16"]) .wd-report-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: var(--wd-z-reading);
+    display: grid;
+    place-items: center;
+    padding: var(--wd-space-16);
+    background: var(--wd-block-veil);
+  }
+
+  :where([data-ui="v16"]) .wd-report-sheet {
+    inline-size: min(100%, 480px);
+    max-block-size: calc(100% - 16px);
+  }
+
+  :where([data-ui="v16"]) .wd-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"]) .wd-stat-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--wd-space-8) var(--wd-space-12);
+    border: var(--wd-border) solid rgba(138, 128, 103, 0.3);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"]) .wd-tower-notice {
+    position: absolute;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--wd-z-notice);
+  }
+
+  /* Live InkDuel seamless chain HUD & milestone overlays inside combat plinth */
+  :where([data-ui="v16"][data-scene="combat"]) .gt-chain-hud {
+    position: absolute;
+    top: 86px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--wd-space-8);
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .ti-stage[data-grand-chain='true'] .ti-squad-bar {
+    top: 132px;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-chain-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-inline-size: calc(100% - 116px);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-chain-chip {
+    padding: 4px 10px;
+    border-radius: var(--wd-radius-round);
+    background: var(--wd-plinth-veil);
+    border: var(--wd-border) solid rgba(234, 193, 109, 0.38);
+    color: var(--wd-silk);
+    font-size: var(--wd-t1);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-chain-chip.is-jade {
+    border-color: rgba(120, 170, 161, 0.56);
+    color: var(--wd-sky);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-chain-chip.is-demon {
+    border-color: rgba(213, 100, 88, 0.72);
+    color: #ffd6d6;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-withdraw-btn {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    min-block-size: 36px;
+    border-radius: var(--wd-radius-round);
+    border: var(--wd-border) solid rgba(234, 193, 109, 0.72);
+    background: var(--wd-plinth-veil);
+    color: var(--wd-gold);
+    font-size: var(--wd-t1);
+    font-weight: var(--wd-weight-strong);
+    cursor: pointer;
+    box-shadow: var(--wd-shadow);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-withdraw-btn small {
+    color: var(--wd-sky);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-stage-stamp {
+    position: absolute;
+    top: 24%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 22px;
+    border-radius: var(--wd-radius-small);
+    border: 2px solid var(--wd-cinnabar);
+    background: var(--wd-plinth-veil);
+    color: var(--wd-gold);
+    font-family: var(--wd-face-title);
+    font-size: var(--wd-t4);
+    font-weight: var(--wd-weight-strong);
+    letter-spacing: 0.12em;
+    pointer-events: none;
+    z-index: 8;
+    animation: wd-gt-stamp 0.65s var(--wd-ease-out) both;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-intrusion-banner {
+    position: absolute;
+    top: 130px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    border-radius: var(--wd-radius-round);
+    border: var(--wd-border) solid rgba(213, 100, 88, 0.85);
+    background: rgba(58, 16, 20, 0.92);
+    color: var(--wd-silk);
+    font-size: var(--wd-t2);
+    font-weight: var(--wd-weight-strong);
+    pointer-events: none;
+    z-index: 8;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-demon-burst {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9;
+    background: radial-gradient(circle, rgba(234, 193, 109, 0.42) 0%, rgba(152, 61, 50, 0.18) 55%, transparent 80%);
+    animation: wd-gt-burst 0.7s var(--wd-ease-out) forwards;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-milestone-toast {
+    position: absolute;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    inline-size: min(520px, calc(100% - 24px));
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(234, 193, 109, 0.56);
+    background: var(--wd-plinth-veil);
+    box-shadow: var(--wd-shadow-lift);
+    color: var(--wd-silk);
+    z-index: 14;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-milestone-toast-avatar,
+  :where([data-ui="v16"][data-scene="combat"]) .gt-milestone-avatar {
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: var(--wd-radius-small);
+    object-fit: cover;
+    border: var(--wd-border) solid rgba(234, 193, 109, 0.45);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-milestone-toast-copy {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-milestone-toast-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-milestone-pill {
+    padding: 2px 7px;
+    border-radius: var(--wd-radius-round);
+    background: rgba(234, 193, 109, 0.2);
+    border: var(--wd-border) solid rgba(234, 193, 109, 0.48);
+    color: var(--wd-gold);
+    font-size: var(--wd-t1);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-milestone-toast-close {
+    display: grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(234, 193, 109, 0.34);
+    background: transparent;
+    color: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-milestone-overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--wd-space-16);
+    background: var(--wd-block-veil);
+    z-index: 15;
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-milestone-card {
+    inline-size: min(460px, 100%);
+    display: grid;
+    gap: var(--wd-space-12);
+    padding: var(--wd-space-16);
+    border-radius: var(--wd-radius-sheet);
+    border: 1.5px solid rgba(234, 193, 109, 0.56);
+    background: var(--wd-plinth);
+    color: var(--wd-silk);
+    box-shadow: var(--wd-shadow-lift);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-milestone-story {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--wd-space-12);
+    align-items: start;
+    padding: var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(234, 193, 109, 0.24);
+    background: rgba(255, 248, 230, 0.06);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-milestone-mech {
+    display: grid;
+    gap: 4px;
+    padding: var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(120, 170, 161, 0.38);
+    background: rgba(21, 97, 84, 0.22);
+  }
+
+  :where([data-ui="v16"][data-scene="combat"]) .gt-milestone-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--wd-space-8);
+  }
+
+  @keyframes wd-gt-stamp {
+    from { opacity: 0; transform: translateX(-50%) scale(1.16); }
+    to { opacity: 1; transform: translateX(-50%) scale(1); }
+  }
+
+  @keyframes wd-gt-burst {
+    from { opacity: 0.9; }
+    to { opacity: 0; }
+  }
+}

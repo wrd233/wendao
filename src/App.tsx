@@ -786,6 +786,7 @@ function GameApp() {
       : 'mountain';
   const isArmoryView = activeView === 'gear' || activeView === 'forge' || activeView === 'refining' || activeView === 'annals' || activeView === 'talents';
   const isPrimaryDomainView = activeView === 'hub' || activeView === 'world' || activeView === 'combat' || activeView === 'meridian' || isArmoryView;
+  const isV16Domain = activeView === 'combat' || activeView === 'meridian';
   const isFullscreenOverlay = Boolean(
     closedDaoId || worldBossOpen || storyDuelId || duelKind || ritual || battleFullscreen || (activeView === 'world' && worldScrollOpen),
   );
@@ -797,7 +798,7 @@ function GameApp() {
         <WalletProvider>
         <div
           ref={shell}
-          className="app-shell v5-shell is-five-domain"
+          style={{ width: '100%', height: '100%', overflow: 'clip' }}
           data-testid="v15-motion-mode"
           data-motion={motion === 'still' ? 'static' : motion}
           data-v15-entry={battleFullscreen ? 'battle' : worldBossOpen ? 'world-boss' : worldScrollOpen ? 'world-scroll' : activeView}
@@ -814,13 +815,27 @@ function GameApp() {
             }
           }}
         >
-          {showDomainChrome && <DomainTopHudSlot key={'hud-' + saveEpoch} lesson={tutorial ? null : lesson} request={requestLesson} />}
+          <div
+            className={isV16Domain ? 'wd-shell' : 'app-shell v5-shell is-five-domain'}
+            data-ui={isV16Domain ? 'v16' : 'v15'}
+            data-fullscreen={isV16Domain && isFullscreenOverlay ? 'true' : undefined}
+            data-view={activeView}
+            data-domain={activeDomain}
+          >
+          {showDomainChrome && (
+            <DomainTopHudSlot
+              key={'hud-' + saveEpoch}
+              variant={isV16Domain ? 'v16' : 'v15'}
+              lesson={tutorial ? null : lesson}
+              request={requestLesson}
+            />
+          )}
           <main
             ref={main}
             tabIndex={-1}
             id="active-system"
             data-testid={showDomainChrome ? 'v15-home' : undefined}
-            className="app-stage v5-stage"
+            className={isV16Domain ? 'wd-shell-main' : 'app-stage v5-stage'}
             data-system={activeView}
             onClickCapture={event => {
               // Record activation, not mere focus: a tap need not focus a
@@ -912,11 +927,14 @@ function GameApp() {
           </main>
           {showDomainChrome && (
             <FiveDomainDockSlot
+              variant={isV16Domain ? 'v16' : 'v15'}
               activeDomain={activeDomain}
               onSelectDomain={selectPrimaryDomain}
             />
           )}
+          </div>
 
+          <div data-ui="v15" style={{ display: 'contents' }}>
           {state.grandTowerScale === 600 && <ActiveInvitation key={'invite-' + saveEpoch}
             blocked={tutorialBlocked || !!tutorial || battleFullscreen || !!sheet || !!announcement} />}
           {tutorial && <StrongTutorialOverlay key={'lesson-' + saveEpoch} id={tutorial} blocked={tutorialBlocked}
@@ -1110,6 +1128,7 @@ function GameApp() {
               )}
             </Suspense>
           )}
+          </div>
         </div>
         </WalletProvider>
       </SceneUiContext.Provider>
@@ -1117,22 +1136,32 @@ function GameApp() {
   );
 }
 
-function DomainTopHudSlot({ lesson, request }: { lesson: TutorialId | null; request: (id: TutorialId) => void }) {
+function DomainTopHudSlot({
+  lesson,
+  request,
+  variant = 'v15',
+}: {
+  lesson: TutorialId | null;
+  request: (id: TutorialId) => void;
+  variant?: 'v15' | 'v16';
+}) {
   const state = useGameStore();
   const stats = computeDerivedStats(state, evaluateGameCave(state));
-  return <DomainTopHud lesson={lesson ? { title: scriptFor(lesson).title, start: () => request(lesson) } : undefined}
+  return <DomainTopHud variant={variant} lesson={lesson ? { title: scriptFor(lesson).title, start: () => request(lesson) } : undefined}
     state={state} stats={stats} ready={state.saveStatus === 'ready'} onToggleSound={state.toggleSound} />;
 }
 
 function FiveDomainDockSlot({
   activeDomain,
   onSelectDomain,
+  variant = 'v15',
 }: {
   activeDomain: PrimaryDomainId;
   onSelectDomain: (domain: PrimaryDomainId) => void;
+  variant?: 'v15' | 'v16';
 }) {
   const state = useGameStore();
-  return <FiveDomainDock state={state} activeDomain={activeDomain} onSelectDomain={onSelectDomain} />;
+  return <FiveDomainDock variant={variant} state={state} activeDomain={activeDomain} onSelectDomain={onSelectDomain} />;
 }
 
 function MountainSlot(props: {

@@ -147,6 +147,39 @@
   display: none;
 }
 
+@media (max-width: 479px) {
+  :where([data-ui="v16"]) .wd-sky-hud {
+    padding: 6px var(--wd-space-8);
+    gap: var(--wd-space-4);
+  }
+
+  :where([data-ui="v16"]) .wd-hud-chip {
+    padding: var(--wd-space-4) 6px;
+    min-inline-size: var(--wd-target-min);
+  }
+
+  :where([data-ui="v16"]) .wd-hud-chip[data-kind="realm"] {
+    flex: 1 1 112px;
+    min-inline-size: 106px;
+  }
+
+  :where([data-ui="v16"]) .wd-hud-chip[data-kind="stones"],
+  :where([data-ui="v16"]) .wd-hud-chip[data-kind="essence"] {
+    flex: 0 0 auto;
+    min-inline-size: 48px;
+  }
+
+  :where([data-ui="v16"]) .wd-hud-chip-main {
+    font-size: 12px;
+    gap: 3px;
+  }
+
+  :where([data-ui="v16"]) .wd-hud-chip-sub {
+    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
+}
+
 @media (min-width: 1024px) {
   :where([data-ui="v16"]) .wd-hud-seal[data-desktop-only="true"] {
     display: inline-flex;
@@ -944,8 +977,9 @@
 
 :where([data-ui="v16"]) .wd-slot-fallback {
   font-family: var(--wd-face-title);
-  font-size: var(--wd-t4);
+  font-size: var(--wd-t3);
   color: var(--wd-quiet);
+  margin-top: 8px;
 }
 
 :where([data-ui="v16"]) .wd-slot-count {
@@ -963,13 +997,13 @@
 :where([data-ui="v16"]) .wd-slot-state-tag {
   position: absolute;
   top: 2px;
-  left: 2px;
-  padding: 0 var(--wd-space-4);
+  right: 2px;
+  padding: 1px 4px;
   border-radius: 4px;
   background: var(--wd-plinth-veil);
   color: var(--wd-silk);
-  font-size: var(--wd-t1);
-  line-height: var(--wd-lh1);
+  font-size: 10px;
+  line-height: 14px;
 }
 
 :where([data-ui="v16"]) .wd-slot[data-state="borrowed"] .wd-slot-state-tag,

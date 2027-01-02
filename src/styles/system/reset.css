@@ -22,7 +22,7 @@
   letter-spacing: inherit;
 }
 
-:where([data-ui="v16"]) button {
+:where([data-ui="v16"]) button:not(.ink-action):not(.ink-primary):not(.ink-close):not([data-ink]) {
   border: 0;
   padding: 0;
   background: transparent;
@@ -42,7 +42,7 @@
   max-width: 100%;
 }
 
-:where([data-ui="v16"]) dialog {
+:where([data-ui="v16"]) dialog:not(.ink-dialog) {
   padding: 0;
   border: 0;
   color: inherit;

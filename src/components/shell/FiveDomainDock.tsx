@@ -9,15 +9,17 @@ import { computeDerivedStats } from '../../engine/modifierEngine';
 import { evaluateReincarnationGate } from '../../engine/reincarnationArtifactEngine';
 import { computeUxSignals } from '../../engine/uxSignals';
 import { RedDotBadge } from '../gameUi';
+import { DomainDock, type DomainDockItem } from '../system';
 import type { GameState } from '../../types/game';
 
 interface FiveDomainDockProps {
   state: GameState;
   activeDomain: PrimaryDomainId;
   onSelectDomain: (domain: PrimaryDomainId) => void;
+  variant?: 'v15' | 'v16';
 }
 
-export function FiveDomainDock({ state, activeDomain, onSelectDomain }: FiveDomainDockProps) {
+export function FiveDomainDock({ state, activeDomain, onSelectDomain, variant = 'v15' }: FiveDomainDockProps) {
   const [lockedToast, setLockedToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -60,17 +62,50 @@ export function FiveDomainDock({ state, activeDomain, onSelectDomain }: FiveDoma
     );
 
     return {
-      mountain: { urgent: mountainUrgent, soft: !mountainUrgent && mountainSoft },
-      world: { urgent: worldUrgent, soft: !worldUrgent && worldSoft },
-      tower: { urgent: towerUrgent, soft: false },
-      cultivation: { urgent: cultivationUrgent, soft: false },
-      armory: { urgent: armoryUrgent, soft: false },
-    } satisfies Record<PrimaryDomainId, { urgent: boolean; soft: boolean }>;
+      mountain: { urgent: mountainUrgent, soft: !mountainUrgent && mountainSoft, ready: false },
+      world: { urgent: worldUrgent, soft: !worldUrgent && worldSoft, ready: false },
+      tower: { urgent: towerUrgent, soft: false, ready: false },
+      cultivation: { urgent: cultivationUrgent, soft: false, ready: goal.ready },
+      armory: { urgent: armoryUrgent, soft: false, ready: false },
+    } satisfies Record<PrimaryDomainId, { urgent: boolean; soft: boolean; ready: boolean }>;
   }, [state]);
 
   const stageLabel = state.grandTowerScale === 600 && state.bestTowerWave > 0
     ? toGrandStageRef(state.bestTowerWave + 1).label
     : null;
+
+  if (variant === 'v16') {
+    const items: DomainDockItem[] = tabs.map(({ spec, unlocked, lockedHint }) => {
+      const sig = signals[spec.id];
+      const signal = !unlocked
+        ? false
+        : sig.ready
+          ? 'gold'
+          : sig.urgent
+            ? 'cinnabar'
+            : sig.soft
+              ? 'jade'
+              : false;
+      return {
+        id: spec.id,
+        label: spec.label,
+        shortLabel: spec.shortLabel,
+        icon: spec.tabIconAsset,
+        subLabel: spec.id === 'tower' && stageLabel ? stageLabel : undefined,
+        unlocked,
+        lockedHint: lockedHint ?? undefined,
+        signal,
+      };
+    });
+
+    return (
+      <DomainDock
+        visible={items}
+        current={activeDomain}
+        onVisit={(id) => onSelectDomain(id as PrimaryDomainId)}
+      />
+    );
+  }
 
   return (
     <div className="fd-dock-wrap">

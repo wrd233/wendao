@@ -1,0 +1,508 @@
+/* Prototype 2 · 修行（坐禅破境晨曦活景与经脉脉道）
+   Strictly layered in @layer scenes under :where([data-ui="v16"]), Universe A morning celadon palette. */
+
+@layer scenes {
+  :where([data-ui="v16"][data-scene="meridian"]:not(.wd-scroll-layout)) {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+  }
+
+  :where([data-ui="v16"]) .wd-cultivation-scene > .wd-scene-seal-bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: var(--wd-z-float);
+  }
+
+  :where([data-ui="v16"]) .wd-cultivation-scene .wd-scroll-left,
+  :where([data-ui="v16"]) .wd-cultivation-scene .wd-scroll-right {
+    padding-top: 60px;
+  }
+
+  /* Living morning mountain backdrop for Zen Meditation */
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-zen-backdrop {
+    position: absolute;
+    inset: calc(-1 * var(--wd-hud-h)) 0 calc(-1 * var(--wd-dock-h));
+    z-index: var(--wd-z-view);
+    pointer-events: none;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--wd-azure) 0%, var(--wd-sky) 56%, var(--wd-ridge) 100%);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-zen-backdrop .mountain-air {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-zen-backdrop .summit-stone {
+    top: 66%;
+    width: min(1080px, max(92vw, 90dvh));
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-zen-mist {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(216, 236, 233, 0.72) 0%, rgba(216, 236, 233, 0.22) 10%, transparent 22%),
+      linear-gradient(0deg, rgba(243, 233, 200, 0.72) 0%, rgba(243, 233, 200, 0.22) 24%, transparent 44%);
+    pointer-events: none;
+  }
+
+  /* Zen stage core */
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-zen-core {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    justify-items: center;
+    align-items: center;
+    padding: 58px var(--wd-gutter) 0;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-zen-realm-plate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: var(--wd-space-4) var(--wd-space-16);
+    border-radius: var(--wd-radius-small);
+    background: rgba(246, 237, 215, 0.84);
+    border: var(--wd-border) solid rgba(24, 54, 57, 0.14);
+    box-shadow: var(--wd-shadow);
+    text-align: center;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-zen-realm-name {
+    font-family: var(--wd-face-title);
+    font-size: var(--wd-t5);
+    font-weight: var(--wd-weight-strong);
+    line-height: var(--wd-lh5);
+    color: var(--wd-ink);
+    letter-spacing: 0.04em;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-zen-rates {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wd-space-8);
+    font-size: var(--wd-t1);
+    line-height: var(--wd-lh1);
+    color: var(--wd-quiet);
+  }
+
+  /* Seated figure + Dantian Qi Ring + External Gate Clasps */
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-zen-figure-zone {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: min(268px, 72vw);
+    block-size: min(268px, 44dvh);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-dantian-ring {
+    position: absolute;
+    inset: -6px;
+    inline-size: calc(100% + 12px);
+    block-size: calc(100% + 12px);
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-dantian-ring-track {
+    fill: none;
+    stroke: rgba(24, 54, 57, 0.16);
+    stroke-width: 4;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-dantian-ring-fill {
+    fill: none;
+    stroke: var(--wd-jade);
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: center;
+    transition: stroke-dashoffset var(--wd-m-count) var(--wd-ease-out);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-dantian-ring-fill[data-ready="true"] {
+    stroke: var(--wd-gold);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-seat-v16 {
+    --seat: min(216px, 56vw, 34dvh);
+    --breathing: 4.8s;
+    --lift: 0%;
+    --reach: 3%;
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: var(--seat);
+    block-size: var(--seat);
+    border-radius: var(--wd-radius-round);
+    touch-action: none;
+    user-select: none;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-seat-v16 .summit-body {
+    width: 84%;
+    left: 8%;
+    bottom: 12%;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-seat-v16-badge {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 2px var(--wd-space-12);
+    border-radius: var(--wd-radius-round);
+    border: var(--wd-border) solid rgba(24, 54, 57, 0.2);
+    background: var(--wd-paper-veil);
+    color: var(--wd-ink);
+    font-size: var(--wd-t1);
+    font-weight: var(--wd-weight-strong);
+    line-height: var(--wd-lh1);
+    white-space: nowrap;
+    box-shadow: var(--wd-shadow);
+  }
+
+  /* External gate clasps around the Dantian ring (distinct shapes for stones vs tower/meridian) */
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-gate-clasps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--wd-space-8);
+    padding-bottom: var(--wd-space-4);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-clasp {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wd-space-4);
+    min-block-size: 36px;
+    padding: var(--wd-space-4) var(--wd-space-12);
+    border: var(--wd-border) dashed rgba(152, 61, 50, 0.52);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-paper-veil);
+    color: var(--wd-loss);
+    font-size: var(--wd-t1);
+    font-weight: var(--wd-weight-strong);
+    line-height: var(--wd-lh1);
+    box-shadow: var(--wd-shadow);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-clasp[data-met="true"] {
+    border-style: solid;
+    border-color: var(--wd-jade);
+    color: var(--wd-jade);
+    background: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-clasp[data-shape="stone"] {
+    border-radius: 4px;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-clasp[data-shape="tower"] {
+    border-radius: var(--wd-radius-round);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-float-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-float-note {
+    position: absolute;
+    top: 14%;
+    left: 50%;
+    transform: translateX(calc(-50% + var(--float-dx, 0px)));
+    padding: 2px var(--wd-space-8);
+    border-radius: var(--wd-radius-round);
+    background: var(--wd-paper-veil);
+    color: var(--wd-jade);
+    font-size: var(--wd-t2);
+    font-weight: var(--wd-weight-strong);
+    white-space: nowrap;
+    box-shadow: var(--wd-shadow);
+    animation: wd-float-rise 1s var(--wd-ease-out) forwards;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-float-note[data-tone="gold"] {
+    color: var(--wd-ochre);
+  }
+
+  @keyframes wd-float-rise {
+    0% { opacity: 0; transform: translate(calc(-50% + var(--float-dx, 0px)), 8px); }
+    20% { opacity: 1; }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--float-dx, 0px)), -28px); }
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-zen-status-slot {
+    display: flex;
+    justify-content: center;
+    padding-bottom: var(--wd-space-8);
+  }
+
+  /* Bottom 80px action band (shared by Zen & Meridian) */
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-cult-action-band {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 88px) minmax(0, 1fr) minmax(0, 88px);
+    align-items: center;
+    gap: var(--wd-space-8);
+    min-block-size: var(--wd-action-h);
+    inline-size: min(100%, 460px);
+    margin-inline: auto;
+    padding: var(--wd-space-12) var(--wd-gutter);
+  }
+
+  /* Left rail navigation on desktop 1280x800 */
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-rail-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-12);
+    border: var(--wd-border) solid rgba(24, 54, 57, 0.16);
+    border-radius: var(--wd-radius-sheet);
+    background: var(--wd-paper-veil);
+    color: var(--wd-ink);
+    box-shadow: var(--wd-shadow);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-rail-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-8);
+    inline-size: 100%;
+    min-block-size: var(--wd-target-min);
+    padding: var(--wd-space-8) var(--wd-space-12);
+    border: var(--wd-border) solid transparent;
+    border-radius: var(--wd-radius-small);
+    background: transparent;
+    color: var(--wd-ink);
+    font-size: var(--wd-t2);
+    font-weight: var(--wd-weight-strong);
+    text-align: left;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-rail-btn[aria-current="page"],
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-rail-btn[aria-pressed="true"] {
+    border-color: var(--wd-jade);
+    background: rgba(21, 97, 84, 0.1);
+    color: var(--wd-jade);
+  }
+
+  /* ==========================================================================
+     Meridian Inner Landscape Map (V16 Morning Celadon & Paper Ink)
+     ========================================================================== */
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-meridian-backdrop {
+    position: absolute;
+    inset: calc(-1 * var(--wd-hud-h)) 0 calc(-1 * var(--wd-dock-h));
+    z-index: var(--wd-z-view);
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 24%, rgba(255, 248, 230, 0.84) 0%, rgba(216, 236, 233, 0.72) 48%, rgba(120, 170, 161, 0.65) 100%);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-meridian-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    padding: 58px var(--wd-gutter) 0;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-meridian-top-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--wd-space-8);
+    padding-top: var(--wd-space-4);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-meridian-canvas {
+    position: relative;
+    inline-size: min(100%, 440px);
+    block-size: min(100%, 380px);
+    margin: auto;
+    min-block-size: 256px;
+    border-radius: var(--wd-radius-sheet);
+    background: radial-gradient(ellipse at 50% 48%, rgba(255, 248, 230, 0.76) 0%, rgba(199, 230, 222, 0.42) 66%, transparent 100%);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-meridian-svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-meridian-edge {
+    fill: none;
+    stroke: rgba(24, 54, 57, 0.24);
+    stroke-width: 1.4;
+    stroke-dasharray: 2.2 2.2;
+    stroke-linecap: round;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-meridian-edge[data-lit="true"] {
+    stroke: var(--wd-jade);
+    stroke-width: 2.2;
+    stroke-dasharray: none;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-meridian-edge[data-main="true"][data-lit="true"] {
+    stroke: var(--wd-ochre);
+    stroke-width: 2.6;
+  }
+
+  /* Acupoint node: strictly >= 44x44px hit area */
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-acupoint {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-inline-size: var(--wd-target-min);
+    min-block-size: var(--wd-target-min);
+    padding: 2px;
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-acupoint-bead {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: var(--wd-radius-round);
+    border: 2px dashed var(--wd-line);
+    background: var(--wd-paper-veil);
+    color: var(--wd-quiet);
+    font-size: var(--wd-t1);
+    box-shadow: var(--wd-shadow);
+    transition: transform var(--wd-m-press) var(--wd-ease-out), border-color var(--wd-m-release) var(--wd-ease-out);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-acupoint[data-open="true"] .wd-acupoint-bead {
+    border-style: solid;
+    border-color: var(--wd-jade);
+    background: var(--wd-jade);
+    color: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-acupoint[data-ready="true"] .wd-acupoint-bead {
+    border-style: solid;
+    border-color: var(--wd-ochre);
+    background: var(--wd-gold);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-acupoint[aria-pressed="true"] .wd-acupoint-bead {
+    box-shadow: 0 0 0 3px var(--wd-silk), 0 0 0 5px var(--wd-ink);
+    transform: scale(1.1);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-acupoint-label {
+    padding: 0 var(--wd-space-4);
+    border-radius: 4px;
+    background: rgba(246, 237, 215, 0.9);
+    font-size: var(--wd-t1);
+    font-weight: var(--wd-weight-strong);
+    line-height: var(--wd-lh1);
+    color: var(--wd-ink);
+    white-space: nowrap;
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-dantian-node {
+    position: absolute;
+    left: 50%;
+    top: 80%;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 64px;
+    min-block-size: 64px;
+    padding: var(--wd-space-4);
+    border-radius: var(--wd-radius-round);
+    border: 2px solid var(--wd-jade);
+    background: radial-gradient(circle at 38% 34%, var(--wd-silk) 0%, var(--wd-sky) 100%);
+    color: var(--wd-ink);
+    box-shadow: var(--wd-shadow);
+    font-size: var(--wd-t1);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-dantian-node[data-charge="ready"] {
+    border-color: var(--wd-ochre);
+    background: radial-gradient(circle at 38% 34%, var(--wd-silk) 0%, var(--wd-gold) 100%);
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-meridian-tools-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--wd-space-8);
+    padding: 0 var(--wd-gutter) var(--wd-space-4);
+  }
+
+  @media (min-width: 1024px) {
+    :where([data-ui="v16"][data-scene="meridian"]) .wd-meridian-tools-mobile {
+      display: none;
+    }
+  }
+
+  :where([data-ui="v16"][data-scene="meridian"]) .wd-meridian-jump-stamp {
+    position: absolute;
+    top: var(--wd-space-8);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--wd-z-notice);
+  }
+
+  :where([data-ui="v16"]) .meridian-route-pill {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-block-size: var(--wd-target-min);
+    padding: var(--wd-space-8) var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+    font-size: var(--wd-t2);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"]) .meridian-route-pill[aria-pressed="true"] {
+    border-color: var(--wd-jade);
+    background: var(--wd-jade);
+    color: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"]) .meridian-route-pill:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}

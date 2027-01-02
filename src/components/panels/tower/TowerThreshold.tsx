@@ -1,7 +1,6 @@
 import { PracticeEntry } from './PracticeEntry';
 import { TowerBadge } from '../../visuals/Badges';
-import { lazy, useState, memo, Suspense, useEffect, useRef } from 'react';
-import './towerThreshold.css';
+import { lazy, useState, Suspense } from 'react';
 import { ChevronRight, Compass, Feather, Gem, Hand, Mountain, ScrollText, Sparkles, Stamp, Swords, Wind } from 'lucide-react';
 import { MOUNTAIN_ART_PATHS } from '../../../data/fiveDomainsContract';
 import { ABYSS_START } from '../../../data/abyss';
@@ -23,69 +22,83 @@ import { DAO_ATTACH_META, effectiveAttachStage, resolveAttachedDao } from '../..
 import { daoTier } from '../../../engine/daoLadderEngine';
 import { towerWorldLimitHint } from '../../../engine/combat/runRules';
 import { useWorldStore as useGameStore } from '../../../store/worldStore';
-import { PowerBadge, RedDotBadge } from '../../gameUi';
 import { battlePower } from '../../../engine/arenaRules';
 import { computeDerivedStats } from '../../../engine/modifierEngine';
 import { useSceneUi } from '../../layout/SceneUi';
-import { washLandscape } from '../../towerInk/landscape';
-import type { Passage } from './approach';
+import { Action, JadeLedger, LootTray, OneLine, RiteStamp, SilkScroll } from '../../system';
+import { ARTS, STANCES, type Passage } from './approach';
 
 // A lost slip of paper must not bar the way into the tower.
 const ExplorationSign = lazy(() => import('./exploration/ExplorationSign').catch(() => ({ default: () => null })));
 
 const ROUTES = [
-  { id: 'climb', name: '登塔', Icon: Mountain },
-  { id: 'suppress', name: '镇妖', Icon: Stamp },
-  { id: 'explore', name: '探幽', Icon: Compass },
-  { id: 'dream', name: '幻境', Icon: Sparkles },
+  { id: 'climb', name: '登塔', subtitle: '青林外域至深渊逐关推进', Icon: Mountain },
+  { id: 'suppress', name: '镇妖', subtitle: '驻守已破妖窟，稳收灵石', Icon: Stamp },
+  { id: 'explore', name: '探幽', subtitle: '步入返照潭与秘境寻缘', Icon: Compass },
+  { id: 'dream', name: '幻境', subtitle: '梦中问道，试炼心性', Icon: Sparkles },
 ] as const;
 export type TowerRoute = typeof ROUTES[number]['id'];
 
-export function TowerWays({ current, onChoose }: {current: TowerRoute; onChoose: (route: TowerRoute) => void}) {
-  const guarding = useGameStore(s => s.towerInk.suppression);
-  return <nav className="vt-ways" aria-label="锁妖塔去处">
-    {ROUTES.map(({id, name, Icon}) => <button type="button" key={id} data-route={id}
-      aria-current={current === id ? 'page' : undefined} onClick={() => onChoose(id)}>
-      <Icon aria-hidden="true" size={17} />{name}
-      {id === 'suppress' && guarding && <i aria-label="驻守中">守</i>}
-      {id === 'explore' && <Suspense fallback={null}><ExplorationSign /></Suspense>}
-    </button>)}
-  </nav>;
+export function TowerWays({ current, onChoose }: { current: TowerRoute; onChoose: (route: TowerRoute) => void }) {
+  const guarding = useGameStore((s) => s.towerInk.suppression);
+  return (
+    <nav className="wd-rail-card" aria-label="锁妖塔去处">
+      <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>演武路径</span>
+      {ROUTES.map(({ id, name, Icon }) => (
+        <button
+          type="button"
+          key={id}
+          className="wd-rail-btn"
+          data-route={id}
+          aria-current={current === id ? 'page' : undefined}
+          onClick={() => onChoose(id)}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-8)' }}>
+            <Icon aria-hidden="true" size={16} />
+            <span>{name}</span>
+          </span>
+          {id === 'suppress' && guarding && <span className="wd-t1" aria-label="驻守中">守</span>}
+          {id === 'explore' && <Suspense fallback={null}><ExplorationSign /></Suspense>}
+        </button>
+      ))}
+    </nav>
+  );
 }
 
-/** The same pigments as the duel. The still landscape is painted once, not on each store tick. */
-const TowerSky = memo(function TowerSky({ domain }: {domain: number}) {
-  const sky = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    if (sky.current) washLandscape(sky.current, domain);
-  }, [domain]);
-  return <div className="vt-sky" aria-hidden="true">
-    <canvas ref={sky} width={1920} height={1152} />
-    <div className="vt-halo">
-      <svg viewBox="0 0 300 300" fill="none" stroke="currentColor">
-        <circle cx="150" cy="150" r="148" opacity=".26"/>
-        <circle cx="150" cy="150" r="142" strokeDasharray="1 7.26" strokeWidth="4"/>
-        <circle cx="150" cy="150" r="136" strokeWidth=".7"/>
-        {[0, 60, 120, 180, 240, 300].map(a => <path key={a} d="M144 13L150 3L156 13L150 23Z"
-          transform={'rotate(' + a + ' 150 150)'} fill="#192826"/>)}
-      </svg>
-      <img src="/art/summit/combat.webp" alt="" draggable={false} />
+const DOMAIN_SKY_ART = [
+  'pine', 'pine', 'spring', 'spring', 'tide', 'tide',
+  'tide', 'tide', 'void', 'void', 'storm', 'heaven',
+] as const;
+
+function TowerMorningSky({ domain }: { domain: number }) {
+  const idx = Math.max(0, Math.min(DOMAIN_SKY_ART.length - 1, domain - 1));
+  const sky = DOMAIN_SKY_ART[idx];
+  return (
+    <div className="wd-tower-backdrop" aria-hidden="true">
+      <picture>
+        {sky === 'pine' && <source media="(max-aspect-ratio: 2/3)" srcSet="/art/summit/pine-portrait.webp" />}
+        <img className="wd-tower-sky-img" fetchPriority="high" src={`/art/summit/${sky}.webp`} alt="" draggable={false} />
+      </picture>
+      <img className="wd-tower-cloud wd-ambient-motion" data-bank="far" src="/art/summit/cloud.webp" alt="" draggable={false} />
+      <img className="wd-tower-cloud wd-ambient-motion" data-bank="near" src="/art/summit/cloud.webp" alt="" draggable={false} />
+      <div className="wd-tower-mist-top" />
+      <div className="wd-tower-mist-bottom" />
     </div>
-    <div className="vt-veil" />
-  </div>;
-});
+  );
+}
 
 const Forms = lazy(() => import('../../swordDeck/TowerForms'));
 
-export function Discipline({ plan }: {plan: TowerPlan}) {
-  return <Suspense fallback={<div className="vt-await" role="status">候剑鸣…</div>}>
-    <Forms plan={plan} />
-  </Suspense>;
+export function Discipline({ plan }: { plan: TowerPlan }) {
+  return (
+    <Suspense fallback={<div className="wd-t2" role="status">候剑鸣…</div>}>
+      <Forms plan={plan} />
+    </Suspense>
+  );
 }
 
-function Dose({ floor }: {floor: number}) {
-  const count = useGameStore(s => s.battlePillSlots.some(Boolean) ? inkMedicine(s, floor).spent.length : 0);
-  return count > 0 ? <small>起手耗丹 {count} 枚</small> : null;
+function doseCountFor(floor: number): number {
+  return useGameStore((s) => (s.battlePillSlots.some(Boolean) ? inkMedicine(s, floor).spent.length : 0));
 }
 
 interface ThresholdProps {
@@ -93,6 +106,7 @@ interface ThresholdProps {
   floor: number;
   limit: number;
   report: Passage | null;
+  route?: TowerRoute;
   start: (floor: number) => void;
   lobby: (floor: number | null) => void;
   sprint: () => void;
@@ -101,82 +115,98 @@ interface ThresholdProps {
   onOpenBoxes?: () => void;
 }
 
-function Report({ report, start, lobby, limit, onRoute }: Omit<ThresholdProps, 'report'> & {report: Passage}) {
+function Report({ report, start, lobby, limit, onRoute }: Omit<ThresholdProps, 'report'> & { report: Passage }) {
   const { setup, spoils: { gains, milestone } } = report;
   const floor = setup.floor;
   const atLimit = floor >= limit;
-  const best = useGameStore(s => s.bestTowerWave);
+  const best = useGameStore((s) => s.bestTowerWave);
+  const doseNext = doseCountFor(atLimit ? floor : floor + 1);
   const { openSheet, navigateTo } = useSceneUi();
-  const canAscend = useGameStore(s => s.unlockedSystems.includes('prestige'));
-  return <section className="vt-report ink-enter" data-outcome="sprint" aria-label="此行所见">
-    <div className="vt-story" aria-live="polite" data-local-scroll>
-      <p className="vt-kicker">第 {floor} 层 · {setup.enemy.name}</p>
-      <h3>循迹而过</h3>
-      <p>依旧日招式穿过此地，未动战备丹。</p>
-      {gains.length > 0 && <p className="vt-gains">{gains.join('　')}</p>}
-      {milestone && <button type="button" className="vt-prize" onClick={() => openSheet('combat:milestones')}>
-        <Gem aria-hidden="true" size={17} />首破秘宝 · {milestone.title} <ChevronRight aria-hidden="true" size={15}/>
-      </button>}
-      {floor === 5 && <button type="button" className="vt-prize" onClick={() => onRoute('explore')}>
-        <Feather aria-hidden="true" size={17}/> 潭心有异光 · 去探幽 <ChevronRight size={15} aria-hidden="true" />
-      </button>}
-      {atLimit && <p>{towerWorldLimitHint(limit)}</p>}
-    </div>
-    <div className="vt-actions">
-      <button type="button" className="vt-side" data-tower="lobby" onClick={() => lobby(null)}>回塔前</button>
-      {atLimit && canAscend
-        ? <button type="button" className="vt-enter" data-tower="ascend" onClick={() => navigateTo('prestige')}>前往飞升</button>
-        : <button type="button" className="vt-enter" data-tower={atLimit ? 'retry' : 'next'} onClick={() => start(atLimit ? floor : floor + 1)}>
-          <span>{atLimit ? '再战此关' : '续战 · 第 ' + (floor + 1) + ' 层'}<Dose floor={atLimit ? floor : floor + 1} /></span>
-          <ChevronRight size={17} aria-hidden="true" />
-        </button>}
-      <button type="button" className="vt-side" data-tower="rematch" onClick={() => lobby(floor)}>
-        {floor < best ? '再临旧地' : '原敌试招'}
-      </button>
-    </div>
-  </section>;
-}
+  const canAscend = useGameStore((s) => s.unlockedSystems.includes('prestige'));
 
-function Footer({ floor, report, openKit, lobby }: ThresholdProps) {
-  const { openSheet } = useSceneUi();
-  const best = useGameStore(s => s.bestTowerWave);
-  const imprinted = useGameStore(s => s.imprintedSweepWave);
-  const imprint = useGameStore(s => s.imprintBestWave);
-  const {requested, trusted} = useGameStore(s => s.towerInk);
-  const trust = useGameStore(s => s.setTrust);
-  const enabled = useGameStore(s => s.towerAuto.enabled);
-  const toggle = useGameStore(s => s.toggleTowerAuto);
-  return <div className="vt-footer">
-    <button type="button" data-tower="milestones" onClick={() => openSheet('combat:milestones')}>
-      <Stamp size={16} aria-hidden="true" />首通奖励
-    </button>
-    {best > imprinted && <button type="button" className="vt-imprint" style={{ position: 'relative' }} data-guide="tower-imprint" onClick={imprint}>
-      拓印第 {best} 层
-      <RedDotBadge />
-    </button>}
-    {requested === floor && <button type="button" data-tower="trust" aria-pressed={trusted === floor}
-      onClick={() => trust(floor, trusted !== floor)}>{trusted === floor ? '已托此关' : '托战此关'}</button>}
-    {report && <button type="button" data-tower="prepare" onClick={openKit}><ScrollText size={16} aria-hidden="true"/>调装</button>}
-    {!report && (floor <= best
-      ? <button type="button" data-tower="frontier" onClick={() => lobby(null)}>回前沿</button>
-      : best > 0 ? <button type="button" data-tower="progress" aria-pressed={enabled}
-        onClick={toggle}>{enabled ? '离塔续行' : '离塔暂歇'}</button> : null)}
-    {!report && <button type="button" data-tower="atlas" onClick={() => openSheet('combat:atlas')}>
-      <Compass size={16} aria-hidden="true" />塔图
-    </button>}
-  </div>;
+  return (
+    <div className="wd-report-overlay">
+      <div className="wd-report-sheet" data-local-scroll="">
+        <RiteStamp
+          outcome="win"
+          sealText="循迹"
+          title="循迹而过"
+          evidence={`第 ${floor} 层 · ${setup.enemy.name} · 未动战备丹`}
+          dataAttrs={{ 'data-outcome': 'sprint' }}
+          gains={
+            <LootTray
+              receiptKey={`sprint-${floor}`}
+              title="此行所得"
+              settled={gains.map((text, idx) => ({ id: `g-${idx}`, label: '战利', amount: text }))}
+              emptyText="已循迹穿过此地"
+              reveal="instant"
+            />
+          }
+          next={
+            <>
+              <Action tone="secondary" size="compact" verb="回塔前" dataAttrs={{ 'data-tower': 'lobby' }} onIntent={() => lobby(null)} />
+              <Action
+                tone="secondary"
+                size="compact"
+                verb={floor < best ? '再临旧地' : '原敌试招'}
+                dataAttrs={{ 'data-tower': 'rematch' }}
+                onIntent={() => lobby(floor)}
+              />
+              {atLimit && canAscend ? (
+                <Action tone="rite" size="compact" verb="前往飞升" dataAttrs={{ 'data-tower': 'ascend' }} onIntent={() => navigateTo('prestige')} />
+              ) : (
+                <Action
+                  tone="battle"
+                  size="compact"
+                  verb={atLimit ? '再战此关' : `续战第 ${floor + 1} 层`}
+                  price={doseNext > 0 ? `起手耗丹 ${doseNext} 枚` : undefined}
+                  dataAttrs={{ 'data-tower': atLimit ? 'retry' : 'next' }}
+                  onIntent={() => start(atLimit ? floor : floor + 1)}
+                />
+              )}
+            </>
+          }
+        >
+          {milestone && (
+            <Action
+              tone="secondary"
+              size="compact"
+              icon={<Gem size={15} aria-hidden="true" />}
+              verb={`首破秘宝 · ${milestone.title}`}
+              onIntent={() => openSheet('combat:milestones')}
+            />
+          )}
+          {floor === 5 && (
+            <Action
+              tone="secondary"
+              size="compact"
+              icon={<Feather size={15} aria-hidden="true" />}
+              verb="潭心有异光 · 去探幽"
+              onIntent={() => onRoute('explore')}
+            />
+          )}
+          {atLimit && <p className="wd-t2">{towerWorldLimitHint(limit)}</p>}
+        </RiteStamp>
+      </div>
+    </div>
+  );
 }
 
 export function TowerThreshold(props: ThresholdProps) {
-  const { floor, plan, report, start, sprint, openKit, limit, onOpenBoxes } = props;
-  const grandScale = useGameStore(s => s.grandTowerScale === 600);
+  const { floor, plan, report, start, sprint, openKit, limit, onOpenBoxes, route = 'climb', onRoute, lobby } = props;
+  const grandScale = useGameStore((s) => s.grandTowerScale === 600);
   const grandRef = grandScale ? toGrandStageRef(floor) : null;
   const grandDomain = grandRef ? GRAND_DOMAINS[grandRef.domain - 1] : null;
   const region = towerRegion(floor);
-  const last = Math.min(limit, Math.ceil(floor / 5) * 5);
   const { guide, openSheet, navigateTo } = useSceneUi();
   const fullState = useGameStore();
   const best = fullState.bestTowerWave;
+  const imprinted = fullState.imprintedSweepWave;
+  const imprint = fullState.imprintBestWave;
+  const { requested, trusted } = fullState.towerInk;
+  const trust = fullState.setTrust;
+  const autoPushEnabled = fullState.towerAuto.enabled;
+  const toggleAutoPush = fullState.toggleTowerAuto;
   const idleRate = grandScale ? grandIdleStonesPerMin(best) * readArtifactAggregateBonuses(fullState).idleStonesMult : 0;
   const barrierHint = grandScale ? mortalBarrier(fullState, floor).hint : null;
   const suppression = grandScale ? evaluateRealmSuppression(fullState, floor) : null;
@@ -184,6 +214,7 @@ export function TowerThreshold(props: ThresholdProps) {
   const rushView = grandScale ? readFrontierRushView(fullState) : null;
   const [cofferSheetOpen, setCofferSheetOpen] = useState(false);
   const [rushSheetOpen, setRushSheetOpen] = useState(false);
+  const [kitSheetOpen, setKitSheetOpen] = useState(false);
   const nextUnlock = grandScale ? readNextDisclosureMilestones(fullState, 1)[0] : null;
   const pendingBoxes = fullState.heartDemonPool?.pendingBoxes.length ?? 0;
   const cofferHasStarter = Boolean(cofferView && (cofferView.starterEssence > 0 || cofferView.starterReforge > 0));
@@ -193,182 +224,496 @@ export function TowerThreshold(props: ThresholdProps) {
     return cultivationGoal(fullState, stats.caveQiPerSec, cave).ready;
   })();
   const prioritizeBreakthrough = Boolean(suppression && suppression.majorGap >= 1 && goalReady);
-  const momentum = useGameStore(s => Math.floor(s.towerInk.momentum));
-  const encountered = useGameStore(s => s.towerInk.seen.includes(floor));
-  const change = useGameStore(s => s.setPlan);
-  const familiar = useGameStore(s => !report && s.towerInk.conquered.includes(floor));
-  const [expanded, toggle] = useState(false);
-  const first = useGameStore(s=>!s.realmIndex && !s.reincarnationCount && !s.ascensionCount && !s.bestTowerWave && !s.towerInk.bouts);
-  const attachDao = useGameStore(s => resolveAttachedDao(s, plan.attachedDao));
-  const attachTier = useGameStore(s => attachDao ? daoTier(s, attachDao) : 0);
+  const momentum = useGameStore((s) => Math.floor(s.towerInk.momentum));
+  const encountered = useGameStore((s) => s.towerInk.seen.includes(floor));
+  const change = useGameStore((s) => s.setPlan);
+  const familiar = useGameStore((s) => !report && s.towerInk.conquered.includes(floor));
+  const first = useGameStore((s) => !s.realmIndex && !s.reincarnationCount && !s.ascensionCount && !s.bestTowerWave && !s.towerInk.bouts);
+  const attachDao = useGameStore((s) => resolveAttachedDao(s, plan.attachedDao));
+  const attachTier = useGameStore((s) => (attachDao ? daoTier(s, attachDao) : 0));
   const attachMeta = attachDao ? DAO_ATTACH_META[attachDao] : null;
   const attachTitle = attachDao && attachMeta ? attachMeta.stages[effectiveAttachStage(attachDao, attachTier) - 1].title : '';
-  const show = expanded || guide?.anchor === 'tower-imprint';
-  const power = useGameStore(s => battlePower(computeDerivedStats(s)));
+  const showKitDrawer = kitSheetOpen || guide?.anchor === 'tower-imprint';
+  const power = useGameStore((s) => battlePower(computeDerivedStats(s)));
+  const dose = doseCountFor(floor);
+
   const roleNames: Record<string, string> = {
-    blitz: '割草疾行', formation: '阵型对抗', elite: '精英突袭', anomaly: '机缘变数',
-    miniboss: '镇阶头目', hardwall: '硬墙试炼', domain_boss: '镇域大妖王',
+    blitz: '常规',
+    formation: '阵型',
+    elite: '精英',
+    anomaly: '机缘',
+    miniboss: '头目',
+    hardwall: '强敌',
+    domain_boss: '镇域妖王',
   };
   const heading = grandRef
-    ? roleNames[grandRef.role] ?? '下一关'
-    : floor >= ABYSS_START ? '深渊' : region.gate && !encountered ? '初见' : floor <= best ? '已通关' : region.boss ? '首领关' : '下一关';
+    ? roleNames[grandRef.role] ?? '常规'
+    : floor >= ABYSS_START
+      ? '深渊'
+      : region.gate && !encountered
+        ? '初见'
+        : floor <= best
+          ? '旧关'
+          : region.boss
+            ? '首领'
+            : '常规';
   const domainLabel = grandDomain ? grandDomain.name : grandRef?.abyss ? `深渊第 ${grandRef.domain - 12} 域` : region.domain;
   const foeName = grandRef?.isDomainBoss && grandDomain ? grandDomain.bossName : region.enemy;
   const isBossStage = grandRef ? (grandRef.isMiniBoss || grandRef.isHardWall || grandRef.isDomainBoss) : region.boss;
-  return <div className="vt-gate ink-enter" data-tower-floor={floor} data-king={isBossStage} data-return={!!report}>
-    <TowerSky domain={grandRef ? Math.min(14, grandRef.domain) : region.domainId} />
-    {report ? <Report {...props} report={report} /> : <>
-      <div className="vt-scape">
-        <button type="button" className="vt-place" disabled={first} aria-label={'查看塔图 · ' + domainLabel} onClick={() => openSheet('combat:atlas')}>
-          <TowerBadge floor={floor} size={38} /><strong>{domainLabel}</strong><i>{heading}</i>
-        </button>
-        <div className="gt-scape-top-pills">
-          <PowerBadge power={power} compact />
-          {grandScale && best > 0 && (
-            <span className="ink-tag ink-tag-jade" data-v9="idle-rate">挂机 {formatNumber(idleRate)} 石/分</span>
+  const stageText = grandRef ? grandRef.label : String(floor);
+
+  const primaryVerb = grandRef
+    ? floor <= best
+      ? `重闯 ${grandRef.label}`
+      : floor === GRAND_ABYSS_START
+        ? '直闯深渊'
+        : '无缝连闯'
+    : floor <= best
+      ? '再次挑战'
+      : floor === 1
+        ? '挑战锁妖塔'
+        : `挑战第 ${floor} 层`;
+
+  const primaryConsequence = [
+    grandRef && floor > best && floor !== GRAND_ABYSS_START ? grandRef.label : undefined,
+    !first ? (plan.auto ? '托管' : '亲控') : undefined,
+    dose > 0 ? `耗丹 ${dose} 枚` : undefined,
+  ].filter(Boolean).join(' · ');
+
+  // Single priority micro-status line (05 §4.1: blocker > risk/suppression > progress > unlock)
+  const renderMicroStatus = () => {
+    if (barrierHint) {
+      return (
+        <OneLine
+          kind="blocker"
+          value={barrierHint}
+          dataAttrs={{ 'data-v11': 'mortal-barrier' }}
+          action={
+            <Action
+              tone="secondary"
+              size="compact"
+              verb="镇世碑"
+              onIntent={() => openSheet('shell:world-boss')}
+            />
+          }
+        />
+      );
+    }
+    if (suppression) {
+      const kind = suppression.majorGap >= 1 ? 'risk' : suppression.tone === 'jade' ? 'progress' : 'info';
+      return (
+        <OneLine
+          kind={kind}
+          value={`敌境 ${suppression.enemyRealmLabel} · ${suppression.badgeText}`}
+          reason={rushView && rushView.remaining > 0 ? `蓄势余 ${rushView.remaining} 关` : undefined}
+          dataAttrs={{ 'data-v12': 'realm-suppression', 'data-suppression-kind': suppression.kind }}
+          action={
+            <>
+              {rushView && rushView.crossing && rushView.remaining <= 0 && (
+                <Action
+                  tone="secondary"
+                  size="compact"
+                  verb={rushView.ready ? '蓄势就绪' : '越境蓄势'}
+                  dataAttrs={{ 'data-v13': 'open-frontier-rush' }}
+                  onIntent={() => setRushSheetOpen(true)}
+                />
+              )}
+              {suppression.majorGap >= 1 && (
+                <Action
+                  tone={prioritizeBreakthrough ? 'rite' : 'secondary'}
+                  size="compact"
+                  verb={prioritizeBreakthrough ? '破境消压' : '去修行'}
+                  onIntent={() => navigateTo('meridian')}
+                />
+              )}
+            </>
+          }
+        />
+      );
+    }
+    if (best >= limit) {
+      return <OneLine kind="info" value="此境已至顶层" />;
+    }
+    if (momentum > 0 && !grandScale) {
+      return <OneLine kind="progress" value={`剑势 +${momentum}`} />;
+    }
+    return null;
+  };
+
+  return (
+    <div
+      className="wd-scroll-layout"
+      data-ui="v16"
+      data-scene="combat"
+      data-tower-floor={floor}
+      data-king={isBossStage}
+      data-return={!!report}
+    >
+      <TowerMorningSky domain={grandRef ? Math.min(12, grandRef.domain) : region.domainId} />
+
+      {/* Desktop Left Rail (256px): Routes & Atlas shortcuts */}
+      <aside className="wd-scroll-left" aria-label="演武目录">
+        {!first && <TowerWays current={route} onChoose={onRoute} />}
+        <div className="wd-rail-card">
+          <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>塔中卷录</span>
+          {!first && (
+            <button type="button" className="wd-rail-btn" data-tower="atlas" onClick={() => openSheet('combat:atlas')}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-8)' }}>
+                <Compass size={16} aria-hidden="true" />
+                <span>塔图选关</span>
+              </span>
+              <ChevronRight size={15} aria-hidden="true" />
+            </button>
           )}
-        </div>
-        <button type="button" className="vt-level" disabled={first} data-tower="floor" onClick={() => openSheet('combat:atlas')}>
-          <span>第</span><b>{grandRef ? grandRef.label : floor}</b><span>{grandRef ? '关' : '层'}</span>
-        </button>
-        <div className="vt-foe">
-          <strong>{foeName}</strong>
-          <span>{grandRef
-            ? (grandRef.isDomainBoss ? '镇域守门大妖王 · 破境后返场可享境界威压' : `不停顿无缝连闯 · 通关即刻抬升挂机产速`)
-            : region.boss ? (floor === 5 ? '白光闪过时格挡，红圈合拢前闪避' : region.phase) :
-            '连闯至第 ' + last + ' 层首领 · ' + towerRegion(last).enemy}</span>
-        </div>
-        {momentum > 0 && !grandScale && <span className="vt-credit">剑势 +{momentum}</span>}
-        {familiar && !grandScale && <button type="button" className="vt-shortcut" data-tower="sprint" onClick={sprint}>
-          <Wind size={17} aria-hidden="true" />快速扫过
-        </button>}
-      </div>
-      {grandScale && !show && (
-        <div className="gt-threshold-dock">
+          <button type="button" className="wd-rail-btn" data-tower="milestones" onClick={() => openSheet('combat:milestones')}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-8)' }}>
+              <Stamp size={16} aria-hidden="true" />
+              <span>首通封赏</span>
+            </span>
+            <ChevronRight size={15} aria-hidden="true" />
+          </button>
           {nextUnlock && (
             <button
               type="button"
-              className="fd-tower-disclosure-strip"
+              className="wd-rail-btn"
               data-v12="next-unlock-strip"
               onClick={() => openSheet('shell:future-horizon')}
             >
-              <span>下一解锁 · <strong>{nextUnlock.spec.name}</strong></span>
-              <small>{nextUnlock.progressHint}</small>
-              <em aria-hidden="true">▸</em>
+              <span>
+                <span style={{ display: 'block' }}>{nextUnlock.spec.name}</span>
+                <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>{nextUnlock.progressHint}</span>
+              </span>
+              <ChevronRight size={15} aria-hidden="true" />
             </button>
           )}
-          {suppression && (
-            <div
-              className={`fd-suppression-pill is-${suppression.tone}`}
-              data-v12="realm-suppression"
-              data-suppression-kind={suppression.kind}
-              title={suppression.detailText}
-              role="status"
-            >
-              <span>敌境：{suppression.enemyRealmLabel}</span>
-              <span>·</span>
-              <strong>{suppression.badgeText}</strong>
-              {rushView && rushView.remaining > 0 ? (
-                <span className="fd-rush-active-tag" data-v13="rush-active">
-                  蓄势余 {rushView.remaining} 关
-                </span>
-              ) : rushView && rushView.crossing ? (
+        </div>
+      </aside>
+
+      {/* Center Stage (Mobile 100% / Desktop 704px) */}
+      <div className="wd-scroll-center">
+        {report ? (
+          <Report {...props} report={report} />
+        ) : (
+          <>
+            <div className="wd-tower-stage-core">
+              <div />
+              <div className="wd-tower-centerpiece">
+                <div className="wd-tower-island" aria-hidden="true">
+                  <div className="wd-tower-sun-halo" />
+                  <img
+                    src="/art/summit/combat.webp"
+                    alt=""
+                    className="wd-tower-island-art"
+                    draggable={false}
+                  />
+                </div>
+
                 <button
                   type="button"
-                  className="fd-suppression-jump"
-                  data-v13="open-frontier-rush"
-                  onClick={() => setRushSheetOpen(true)}
+                  className="wd-tower-gate-plaque"
+                  disabled={first}
+                  data-tower="floor"
+                  aria-label={`${domainLabel}，第 ${stageText} 关，对手 ${foeName}${first ? '' : '，点开塔图'}`}
+                  onClick={() => openSheet('combat:atlas')}
                 >
-                  {rushView.ready ? '越境蓄势·就绪' : '越境蓄势'}
+                  <span className="wd-tower-domain-row">
+                    <TowerBadge floor={floor} size={20} />
+                    <span>{domainLabel}</span>
+                    <span className="wd-tower-role-tag" data-boss={isBossStage ? 'true' : undefined}>
+                      {heading}
+                    </span>
+                  </span>
+                  <strong className="wd-tower-floor-num wd-num">{stageText}</strong>
+                  <span className="wd-tower-foe-row">
+                    <span>{foeName}</span>
+                    {grandScale && best > 0 && (
+                      <span className="wd-t1 wd-num" data-v9="idle-rate" style={{ color: 'var(--wd-jade)' }}>
+                        · {formatNumber(idleRate)} 石/分
+                      </span>
+                    )}
+                  </span>
                 </button>
-              ) : null}
-              {suppression.majorGap >= 1 && (
-                <button
-                  type="button"
-                  className={`fd-suppression-jump${prioritizeBreakthrough ? ' glow-gold-ready' : ''}`}
-                  onClick={() => navigateTo('meridian')}
-                >
-                  {prioritizeBreakthrough ? '破境消压' : '去修行'}
-                </button>
+
+                <div className="wd-tower-flanks">
+                  <div>
+                    {!first && grandScale && best > 0 && (
+                      <button
+                        type="button"
+                        className="wd-flank-seal"
+                        data-v12="tower-coffer"
+                        onClick={() => setCofferSheetOpen(true)}
+                        aria-label={`${cofferView?.name ?? '聚宝盆'}，每分产 ${formatNumber(idleRate)} 灵石`}
+                      >
+                        <img src={MOUNTAIN_ART_PATHS.cofferVessel} alt="" aria-hidden="true" draggable={false} />
+                        <span className="wd-t1 wd-num" style={{ fontWeight: 700 }}>{formatNumber(idleRate)}/分</span>
+                        {(pendingBoxes > 0 || cofferHasStarter) && (
+                          <span className="wd-signal-pip" data-signal="gold" aria-hidden="true" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+
+                  <div>
+                    {grandScale && floor <= Math.min(best + 1, limit) && (
+                      <PracticeEntry floor={floor} plan={plan} flank />
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="wd-tower-status-slot">
+                {renderMicroStatus()}
+              </div>
+            </div>
+
+            {/* Bottom 80px Action Band (<= 3 targets) */}
+            <div className="wd-tower-action-band" data-solo={first ? 'true' : undefined}>
+              {!first && (
+                <Action
+                  tone="secondary"
+                  size="compact"
+                  verb="配置"
+                  ariaExpanded={showKitDrawer}
+                  dataAttrs={{ 'data-tower': 'options' }}
+                  onIntent={() => setKitSheetOpen(true)}
+                />
+              )}
+
+              {prioritizeBreakthrough ? (
+                <Action
+                  tone="rite"
+                  fullWidth
+                  verb="去修行"
+                  consequence="破境可消道压"
+                  onIntent={() => navigateTo('meridian')}
+                />
+              ) : (
+                <Action
+                  tone="battle"
+                  fullWidth
+                  icon={<Swords size={18} aria-hidden="true" />}
+                  verb={primaryVerb}
+                  consequence={primaryConsequence || undefined}
+                  dataAttrs={{
+                    'data-tutorial': 'challenge',
+                    'data-guide': guide?.anchor === 'abyss-enter' ? 'abyss-enter' : 'tower-enter',
+                  }}
+                  onIntent={() => start(floor)}
+                />
+              )}
+
+              {!first && (
+                prioritizeBreakthrough ? (
+                  <Action
+                    tone="secondary"
+                    size="compact"
+                    verb="仍连闯"
+                    dataAttrs={{ 'data-tutorial': 'challenge', 'data-guide': 'tower-enter' }}
+                    onIntent={() => start(floor)}
+                  />
+                ) : (
+                  <Action
+                    tone="secondary"
+                    size="compact"
+                    icon={<ScrollText size={16} aria-hidden="true" />}
+                    verb="整备"
+                    dataAttrs={{ 'data-tower': 'prepare' }}
+                    onIntent={openKit}
+                  />
+                )
               )}
             </div>
-          )}
-          {barrierHint && (
-            <div className="vt-mortal-barrier" data-v11="mortal-barrier" role="status">
-              <span className="vt-mortal-barrier-text">{barrierHint}</span>
-              <button
-                type="button"
-                className="vt-mortal-barrier-btn"
-                onClick={() => openSheet('shell:world-boss')}
-              >
-                前往镇世碑
-              </button>
-            </div>
-          )}
-          <HeartDemonBar onOpenBoxes={onOpenBoxes} />
-        </div>
-      )}
-      {show && <Discipline plan={plan} />}
-      {show && attachMeta && (
-        <button type="button" className="vt-dao-pill" data-tower="dao-attach" onClick={openKit}>
-          <span>当前附身 · <strong>{attachMeta.shortName} {attachTier}重</strong>【{attachTitle}】</span>
-          <small>点击切换</small>
-        </button>
-      )}
-      {grandScale && floor <= Math.min(best+1,limit) && <PracticeEntry floor={floor} plan={plan}/>}
-      <div className="vt-actions">
-        {!first && grandScale && best > 0 && !show && (
-          <button
-            type="button"
-            className="fd-tower-coffer-btn"
-            data-v12="tower-coffer"
-            onClick={() => setCofferSheetOpen(true)}
-            aria-label={`${cofferView?.name ?? '聚宝盆'}，每分产 ${formatNumber(idleRate)} 灵石`}
-          >
-            <img src={MOUNTAIN_ART_PATHS.cofferVessel} alt="" aria-hidden="true" draggable={false} />
-            <span>
-              <strong>{cofferView?.name ?? '聚宝盆'}</strong>
-              <small className="num-tabular">{formatNumber(idleRate)}/分</small>
-            </span>
-            {(pendingBoxes > 0 || cofferHasStarter) && (
-              <RedDotBadge show count={pendingBoxes > 0 ? pendingBoxes : undefined} />
-            )}
-          </button>
+          </>
         )}
-        {!first && <button type="button" className="vt-side" data-tower="options" aria-expanded={show}
-          onClick={() => toggle(!expanded)}>{show ? '收起' : '配置'}</button>}
-        {show && <button type="button" className="vt-side" data-tower="auto" aria-pressed={plan.auto}
-          onClick={() => change({...plan, auto: !plan.auto})}>
-          {plan.auto ? <Wind size={17} aria-hidden="true" /> : <Hand size={17} aria-hidden="true" />}
-          {plan.auto ? '自动战斗' : '手动操作'}
-        </button>}
-        <button type="button" className={`vt-enter afk-btn-gem${!prioritizeBreakthrough ? ' glow-gold-ready' : ''}`} data-tutorial="challenge" data-guide={guide?.anchor === 'abyss-enter' ? 'abyss-enter' : 'tower-enter'}
-          onClick={() => start(floor)}>
-          <Swords size={18} aria-hidden="true" />
-          <span>{grandRef
-            ? (floor <= best ? `重闯第 ${grandRef.label} 关` : floor === 1 ? '无缝连闯 · 1-1' : floor === GRAND_ABYSS_START ? '直闯混沌深渊' : `无缝连闯 · ${grandRef.label}`)
-            : (floor <= best ? '再次挑战' : floor === 1 ? '挑战锁妖塔' : floor === ABYSS_START ? '挑战深渊' : '挑战第 ' + floor + ' 层')}
-            <small>{first ? '' : plan.auto ? '自动' : '手动'}</small><Dose floor={floor} /></span>
-        </button>
-        {show && <button type="button" className="vt-side" data-tower="prepare" onClick={openKit}>
-          <ScrollText size={17} aria-hidden="true" />换装
-        </button>}
       </div>
-      {best >= limit && <span className="vt-limit">此境已至顶层</span>}
-    </>}
-    {(report || show) && <Footer {...props} />}
-    {cofferSheetOpen && (
-      <CofferEvolutionSheet
-        onClose={() => setCofferSheetOpen(false)}
-        onOpenBoxes={onOpenBoxes}
-        onOpenChests={() => openSheet('shell:chests')}
-      />
-    )}
-    {rushSheetOpen && (
-      <FrontierRushSheet
-        onClose={() => setRushSheetOpen(false)}
-        onJumpCultivation={() => navigateTo('meridian')}
-      />
-    )}
-  </div>;
+
+      {/* Desktop Right Desk (320-384px): Live build & tower ledger */}
+      <aside className="wd-scroll-right" aria-label="塔前配置玉简">
+        <JadeLedger
+          mode="inline"
+          subject="当前战阵"
+          snapshot={`战力 ${formatNumber(power)} · 第 ${stageText} 关`}
+          sections={[
+            {
+              id: 'kit',
+              title: '兵形与操控',
+              content: (
+                <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
+                  <p className="wd-t2">
+                    {ARTS[plan.form].name} · {STANCES[plan.stance]}式 · {plan.auto ? '托管' : '亲控'}
+                  </p>
+                  {attachMeta && (
+                    <p className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
+                      附身：{attachMeta.shortName} {attachTier}重【{attachTitle}】
+                    </p>
+                  )}
+                  {!first && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--wd-space-8)' }}>
+                      <Action
+                        tone="secondary"
+                        size="compact"
+                        icon={plan.auto ? <Wind size={15} aria-hidden="true" /> : <Hand size={15} aria-hidden="true" />}
+                        verb={plan.auto ? '切亲控' : '切托管'}
+                        pressed={plan.auto}
+                        dataAttrs={{ 'data-tower': 'auto' }}
+                        onIntent={() => change({ ...plan, auto: !plan.auto })}
+                      />
+                      <Action
+                        tone="secondary"
+                        size="compact"
+                        verb="调招与附身"
+                        onIntent={() => setKitSheetOpen(true)}
+                      />
+                    </div>
+                  )}
+                </div>
+              ),
+            },
+            ...(best > 0
+              ? [{
+                  id: 'progress',
+                  title: '已破与产速',
+                  content: (
+                    <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }} className="wd-t2 wd-num">
+                      <p>已破至 {grandScale ? toGrandStageRef(best).label : `第 ${best} 层`}</p>
+                      {grandScale && <p>挂机灵石：{formatNumber(idleRate)} / 分</p>}
+                      {best > imprinted && (
+                        <Action
+                          tone="rite"
+                          size="compact"
+                          verb={`拓印第 ${best} 层`}
+                          dataAttrs={{ 'data-guide': 'tower-imprint' }}
+                          onIntent={imprint}
+                        />
+                      )}
+                      {familiar && !grandScale && (
+                        <Action
+                          tone="secondary"
+                          size="compact"
+                          verb="快速扫过"
+                          dataAttrs={{ 'data-tower': 'sprint' }}
+                          onIntent={sprint}
+                        />
+                      )}
+                    </div>
+                  ),
+                }]
+              : []),
+          ]}
+        >
+          {grandScale && <HeartDemonBar onOpenBoxes={onOpenBoxes} />}
+        </JadeLedger>
+      </aside>
+
+      {/* Mobile / Explicit Kit SilkScroll (P06) */}
+      {showKitDrawer && (
+        <SilkScroll
+          title="塔前配置"
+          eyebrow={`${domainLabel} · 第 ${stageText} 关`}
+          purpose="brief"
+          onClose={() => setKitSheetOpen(false)}
+          actions={
+            <>
+              <Action tone="secondary" size="compact" verb="换装整备" onIntent={() => { setKitSheetOpen(false); openKit(); }} />
+              <Action tone="battle" size="compact" verb="收起" onIntent={() => setKitSheetOpen(false)} />
+            </>
+          }
+        >
+          <Discipline plan={plan} />
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--wd-space-8)' }}>
+            <Action
+              tone="secondary"
+              size="compact"
+              icon={plan.auto ? <Wind size={15} aria-hidden="true" /> : <Hand size={15} aria-hidden="true" />}
+              verb={plan.auto ? '托管中' : '亲控中'}
+              pressed={plan.auto}
+              dataAttrs={{ 'data-tower': 'auto' }}
+              onIntent={() => change({ ...plan, auto: !plan.auto })}
+            />
+            {attachMeta && (
+              <Action
+                tone="secondary"
+                size="compact"
+                verb={`附身 · ${attachMeta.shortName} ${attachTier}重`}
+                dataAttrs={{ 'data-tower': 'dao-attach' }}
+                onIntent={() => { setKitSheetOpen(false); openKit(); }}
+              />
+            )}
+            <Action
+              tone="secondary"
+              size="compact"
+              icon={<Stamp size={15} aria-hidden="true" />}
+              verb="首通封赏"
+              dataAttrs={{ 'data-tower': 'milestones' }}
+              onIntent={() => { setKitSheetOpen(false); openSheet('combat:milestones'); }}
+            />
+            {!first && (
+              <Action
+                tone="secondary"
+                size="compact"
+                icon={<Compass size={15} aria-hidden="true" />}
+                verb="塔图"
+                dataAttrs={{ 'data-tower': 'atlas' }}
+                onIntent={() => { setKitSheetOpen(false); openSheet('combat:atlas'); }}
+              />
+            )}
+            {best > imprinted && (
+              <Action
+                tone="rite"
+                size="compact"
+                verb={`拓印第 ${best} 层`}
+                dataAttrs={{ 'data-guide': 'tower-imprint' }}
+                onIntent={imprint}
+              />
+            )}
+            {requested === floor && (
+              <Action
+                tone="secondary"
+                size="compact"
+                pressed={trusted === floor}
+                verb={trusted === floor ? '已托此关' : '托战此关'}
+                dataAttrs={{ 'data-tower': 'trust' }}
+                onIntent={() => trust(floor, trusted !== floor)}
+              />
+            )}
+            {floor <= best ? (
+              <Action
+                tone="secondary"
+                size="compact"
+                verb="回前沿"
+                dataAttrs={{ 'data-tower': 'frontier' }}
+                onIntent={() => { setKitSheetOpen(false); lobby(null); }}
+              />
+            ) : best > 0 ? (
+              <Action
+                tone="secondary"
+                size="compact"
+                pressed={autoPushEnabled}
+                verb={autoPushEnabled ? '离塔续行' : '离塔暂歇'}
+                dataAttrs={{ 'data-tower': 'progress' }}
+                onIntent={toggleAutoPush}
+              />
+            ) : null}
+          </div>
+
+          {grandScale && <HeartDemonBar onOpenBoxes={() => { setKitSheetOpen(false); onOpenBoxes?.(); }} />}
+        </SilkScroll>
+      )}
+
+      {cofferSheetOpen && (
+        <CofferEvolutionSheet
+          onClose={() => setCofferSheetOpen(false)}
+          onOpenBoxes={onOpenBoxes}
+          onOpenChests={() => openSheet('shell:chests')}
+        />
+      )}
+      {rushSheetOpen && (
+        <FrontierRushSheet
+          onClose={() => setRushSheetOpen(false)}
+          onJumpCultivation={() => navigateTo('meridian')}
+        />
+      )}
+    </div>
+  );
 }

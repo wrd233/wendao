@@ -178,7 +178,7 @@ h1:not([data-ui="v16"] *), .ink-panel h2, .ink-dialog-heading h2, .realm-name {
   to { background-position: 0 0; opacity: 0; }
 }
 
-[data-guide]:not(.meridian-node, .vein-node), .ink-action { position: relative; }
+[data-guide]:not(.meridian-node, .vein-node, [data-ui="v16"] *), .ink-action { position: relative; }
 .guide-spotlight, [data-guide-hint] {
   z-index: 4;
   outline: 2px solid #f0ce85 !important;

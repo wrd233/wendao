@@ -51,6 +51,12 @@
   --wd-focus-in: var(--wd-silk);
   --wd-focus-out: var(--wd-ink);
 
+  /* Light-parchment bridge for embedded inline RichRuleText spans inside V16 hosts */
+  --sf-accent-gold: var(--wd-ochre);
+  --sf-accent-jade: var(--wd-jade);
+  --sf-accent-red: var(--wd-loss);
+  --sf-fg-secondary: var(--wd-ink);
+
   /* === Alpha & Material === */
   --wd-a-paper: 0.96;
   --wd-a-dark: 0.94;
