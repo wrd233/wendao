@@ -787,7 +787,16 @@ function GameApp() {
       : 'mountain';
   const isArmoryView = activeView === 'gear' || activeView === 'forge' || activeView === 'refining' || activeView === 'annals' || activeView === 'talents';
   const isPrimaryDomainView = activeView === 'hub' || activeView === 'world' || activeView === 'combat' || activeView === 'meridian' || isArmoryView;
-  const isV16Domain = activeView === 'combat' || activeView === 'meridian' || isArmoryView;
+  const isV16Domain =
+    activeView === 'hub' ||
+    activeView === 'world' ||
+    activeView === 'arena' ||
+    activeView === 'school' ||
+    activeView === 'cave' ||
+    activeView === 'alchemy' ||
+    activeView === 'combat' ||
+    activeView === 'meridian' ||
+    isArmoryView;
   const isFullscreenOverlay = Boolean(
     closedDaoId || worldBossOpen || storyDuelId || duelKind || ritual || battleFullscreen || (activeView === 'world' && worldScrollOpen),
   );
@@ -819,6 +828,7 @@ function GameApp() {
           <div
             className={isV16Domain ? 'wd-shell' : 'app-shell v5-shell is-five-domain'}
             data-ui={isV16Domain ? 'v16' : 'v15'}
+            data-chrome={isV16Domain ? (showDomainChrome ? 'domain' : 'scene') : undefined}
             data-fullscreen={isV16Domain && isFullscreenOverlay ? 'true' : undefined}
             data-view={activeView}
             data-domain={activeDomain}

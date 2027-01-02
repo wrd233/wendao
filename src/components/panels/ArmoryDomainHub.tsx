@@ -17,6 +17,7 @@ const ForgeHallPanel = lazy(() => import('./ForgeHallPanel').then((m) => ({ defa
 const RefiningPanel = lazy(() => import('./RefiningPanel').then((m) => ({ default: m.RefiningPanel })));
 const AnnalsHallPanel = lazy(() => import('./AnnalsHallPanel').then((m) => ({ default: m.AnnalsHallPanel })));
 const TalentsPanel = lazy(() => import('./TalentsPanel').then((m) => ({ default: m.TalentsPanel })));
+const StarReflectionHall = lazy(() => import('./star/StarReflectionHall').then((m) => ({ default: m.StarReflectionHall })));
 
 type StarSubTab = 'call' | 'roster' | 'chart' | 'reflection';
 
@@ -271,23 +272,17 @@ export function ArmoryDomainHub({
                   initialGuardianId={focusGuardian}
                   onGoCall={() => setStarTab('call')}
                 />
+              ) : starTab === 'reflection' ? (
+                <StarReflectionHall />
               ) : (
-                <div className="wd-armory-legacy-host" data-ui="v15">
-                  <TalentsPanel />
-                </div>
+                <TalentsPanel />
               )
             ) : activeGearTab === 'forge' ? (
-              <div className="wd-armory-legacy-host" data-ui="v15">
-                <ForgeHallPanel />
-              </div>
+              <ForgeHallPanel />
             ) : activeGearTab === 'inscribe' ? (
-              <div className="wd-armory-legacy-host" data-ui="v15">
-                <RefiningPanel />
-              </div>
+              <RefiningPanel />
             ) : activeGearTab === 'annals' ? (
-              <div className="wd-armory-legacy-host" data-ui="v15">
-                <AnnalsHallPanel />
-              </div>
+              <AnnalsHallPanel />
             ) : (
               <GearPanel />
             )}

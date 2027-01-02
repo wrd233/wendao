@@ -254,5 +254,5 @@
   .wd-map .wd-map-btn { padding-inline:5px; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .wd-map .wd-map-pin img { transition:none !important; }
+  .wd-map .wd-map-pin img { transition: none; }
 }

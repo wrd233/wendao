@@ -6,6 +6,7 @@ import { useWorldStore } from '../../store/worldStore';
 import { HERB_MAP } from '../../data/herbs';
 import type { CraftDebit24 } from '../../store/natalCraft';
 import { source, stateOf, type Piece } from './reading';
+import { Action, JadeControl } from '../system';
 
 export function Horizon({ o, worn }: { o: Piece; worn: boolean }) {
   const state = useWorldStore();
@@ -56,8 +57,7 @@ const names = {
 export function Debit({ bill }: { bill: CraftDebit24 }) {
   if (!bill.changes.length) return null;
   return (
-    <details className="debit">
-      <summary>本次收支</summary>
+    <JadeControl kind="disclosure" label="本次收支" className="debit">
       {bill.changes.map(({ resource, before, after }) => (
         <div key={resource}>
           {resource.startsWith('herb:')
@@ -66,7 +66,7 @@ export function Debit({ bill }: { bill: CraftDebit24 }) {
           {'　'}{before} → {after}
         </div>
       ))}
-    </details>
+    </JadeControl>
   );
 }
 
@@ -127,21 +127,21 @@ export function Annals({ o, replay }: { o: Piece; replay: (m: Moment) => void })
         ['relic_wooden_sword', 'relic_silk_sword', 'relic_iron_cleaver', 'relic_water_mirror'].includes(
           o.species,
         ) && (
-          <details>
-            <summary>辨认器身</summary>
-            <p>穗结随炉印而异，契成系朱穗。柄上每道金箍记一重强化。</p>
-            <p>同行一、十、百、千次各留一枚菱钉。渡劫留纹，取雷填金，炼入招式才显雷芒。</p>
-          </details>
+          <JadeControl kind="disclosure" label="辨认器身">
+            <p className="wd-t2" style={{ margin: '0 0 4px' }}>穗结随炉印而异，契成系朱穗。柄上每道金箍记一重强化。</p>
+            <p className="wd-t2" style={{ margin: 0 }}>同行一、十、百、千次各留一枚菱钉。渡劫留纹，取雷填金，炼入招式才显雷芒。</p>
+          </JadeControl>
         )}
       {record.guardedNine && <p>你曾亲手护它渡尽九雷，成就铭文。</p>}
       {record.unassignedNine && <p>同名器尚有旧档九雷护持记录，归属待定。</p>}
       {((o.enhance ?? 0) > 0 || o.bonded || rites.length > 0) && (
-        <details>
-          <summary>静观旧影</summary>
-          {(o.enhance ?? 0) > 0 && <button onClick={() => replay('砺刃')}>砺刃</button>}
-          {o.bonded && <button onClick={() => replay('结契')}>结契</button>}
-          {rites.length > 0 && <button onClick={() => replay('渡劫')}>渡劫</button>}
-        </details>
+        <JadeControl kind="disclosure" label="静观旧影">
+          <div style={{ display: 'flex', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }}>
+            {(o.enhance ?? 0) > 0 && <Action tone="secondary" size="compact" verb="砺刃" onIntent={() => replay('砺刃')} />}
+            {o.bonded && <Action tone="secondary" size="compact" verb="结契" onIntent={() => replay('结契')} />}
+            {rites.length > 0 && <Action tone="secondary" size="compact" verb="渡劫" onIntent={() => replay('渡劫')} />}
+          </div>
+        </JadeControl>
       )}
     </>
   );

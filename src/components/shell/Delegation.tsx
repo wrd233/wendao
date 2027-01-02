@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { CAVE_BUILDING_MAP } from '../../data/buildings';
 import { HERB_MAP } from '../../data/herbs';
 import { PILL_MAP } from '../../data/pills';
@@ -10,9 +9,10 @@ import type { DelegationQuote, DelegationRequest } from '../../engine/progressio
 import { readWorldBossState } from '../../engine/worldBossMetaEngine';
 import { useWorldStore } from '../../store/worldStore';
 import type { GameState } from '../../types/game';
-import { InkDialog } from '../modals/InkDialog';
 import { exact } from './ResourceBook';
 import { stoneBudget } from './wallet';
+import { Action, JadeControl, OneLine, SilkScroll } from '../system';
+import '../../styles/scenes/life.css';
 
 const stopText = {
   stock: '药材不够，已停炉', reserve: '再投料会动用留草，已停炉', complete: '已到约定的炉数或存量',
@@ -26,6 +26,7 @@ const materialNames: Record<string, string> = {
 const title = { warm: '文火续炉', cave: '照图补空位', boss: '批量扫荡' };
 type Duty = { kind: 'warm' } | { kind: 'cave' } | { kind: 'boss'; bossId: WorldBossId };
 const preview = (request: DelegationRequest) => ({ request, quote: useWorldStore.getState().previewDelegation(request) });
+
 function defaults(duty: Duty): DelegationRequest {
   if (duty.kind === 'warm') return { kind: 'warm', batches: 1, reserve: 20, offline: false };
   if (duty.kind === 'cave') return { kind: 'cave', reserve: 100 };
@@ -73,34 +74,51 @@ function rejected(s: GameState, r: DelegationRequest) {
 }
 
 function QuoteRows({ quote, state, settled }: { quote: DelegationQuote; state: GameState; settled?: boolean }) {
-  if ('rows' in quote) return <>
-    <p>{settled ? '托付时同方存量' : '同方现存'} {quote.stored} 枚。每炉按下列用量复核。</p>
-    {quote.rows.map(row => <p key={row.id}>{HERB_MAP[row.id].name} · {settled ? '托付时有' : '有'} {row.owned} 株，须备 {row.need}，实用 {row.cost}，余 {row.left}</p>)}
-  </>;
+  if ('rows' in quote) return (
+    <div className="wd-duty-rows wd-num">
+      <p style={{ margin: 0 }}>{settled ? '托付时同方存量' : '同方现存'} {quote.stored} 枚。每炉按下列用量复核。</p>
+      {quote.rows.map(row => (
+        <p key={row.id} style={{ margin: 0 }}>
+          {HERB_MAP[row.id].name} · {settled ? '托付时有' : '有'} {row.owned} 株，须备 {row.need}，实用 {row.cost}，余 {row.left}
+        </p>
+      ))}
+    </div>
+  );
   if (!quote.placements) return null;
   const budget = stoneBudget(state);
   const after = state.spiritStones - (settled ? 0 : quote.cost);
-  return <>
-    <p>补后余 {exact(after)}。
-      {budget && '距破境留石还差 ' + exact(Math.max(0, budget.price - after)) + ' 灵石。'}</p>
-    <ul>{quote.placements.map(p => <li key={p.row + '-' + p.col}>
-      第 {p.row + 1} 行 {p.col + 1} 列 · {CAVE_BUILDING_MAP[p.buildingId].name}{p.carriedWonder && '（用一次实证）'}
-    </li>)}</ul>
-  </>;
+  return (
+    <div className="wd-duty-rows wd-num">
+      <p style={{ margin: 0 }}>
+        补后余 {exact(after)}。
+        {budget && '距破境留石还差 ' + exact(Math.max(0, budget.price - after)) + ' 灵石。'}
+      </p>
+      <ul>
+        {quote.placements.map(p => (
+          <li key={p.row + '-' + p.col}>
+            第 {p.row + 1} 行 {p.col + 1} 列 · {CAVE_BUILDING_MAP[p.buildingId].name}{p.carriedWonder && '（用一次实证）'}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
-function Contract({ duty, close }: { duty: Duty; close: () => void }) {
+function Contract({ duty, origin, close }: { duty: Duty; origin: HTMLElement | null; close: () => void }) {
   const state = useWorldStore();
   const [{ request: r, quote }, set] = useState(() => preview(defaults(duty)));
   const [phase, setPhase] = useState<'review' | 'saving' | 'done' | 'failed'>('review');
+  const [targetDraft, setTargetDraft] = useState(() => (r.kind === 'warm' && r.target ? String(r.target) : ''));
   const pending = useRef(false);
   const prefix = 'duty-' + (duty.kind === 'warm' ? 'alchemy' : duty.kind);
   const running = phase === 'saving';
   const done = phase === 'done';
+
   const change = (request: DelegationRequest) => {
     set(preview(request));
     setPhase('review');
   };
+
   async function confirm() {
     if (!quote || pending.current || phase !== 'review') return;
     pending.current = true;
@@ -116,52 +134,180 @@ function Contract({ duty, close }: { duty: Duty; close: () => void }) {
       pending.current = false;
     }
   }
-  return createPortal(<InkDialog title={title[r.kind]} onClose={running ? undefined : close}>
-    <section className="duty-paper" data-testid={prefix + '-preview'} data-eligible={quote ? 'yes' : 'no'}>
-      {done && quote ? <>
-        <p role="status" data-testid={prefix + '-result'}>{r.kind === 'warm' ? '已托付' : r.kind === 'boss' ? '已扫荡' : '已补建'} · {describeQuote(quote)}</p>
-        <QuoteRows quote={quote} state={state} settled />
-        <button type="button" className="ink-primary" onClick={close}>收起</button>
-      </> : <>
-        <fieldset disabled={running}>
-          {r.kind === 'warm' && <>
-            <legend>{PILL_MAP[state.alchemy.selectedRecipeId].name} · 只托亲炼过的文火熟方</legend>
-            <label>最多几炉<input type="number" min={1} value={r.batches || ''} onChange={e => change({ ...r, batches: Number(e.target.value) })} /></label>
-            <label>存至几枚停（可空）<input type="number" min={1} value={r.target ?? ''} onChange={e =>
-              change({ ...r, target: e.target.value === '' ? undefined : Number(e.target.value) })} /></label>
-            <div role="group" aria-label="每味留草">每味留草 {HERB_RESERVES.map(n =>
-              <button type="button" key={n} aria-pressed={r.reserve === n} onClick={() => change({ ...r, reserve: n })}>{n}</button>)}</div>
-            <label><input type="checkbox" checked={r.offline} onChange={e => change({ ...r, offline: e.target.checked })} />闭关也可续炉</label>
-          </>}
-          {r.kind === 'cave' && <>
-            <legend>只补本次空位，轮收另选，留养珍株不动</legend>
-            <label>至少留灵石<input type="number" min={0} value={r.reserve} onChange={e => change({ ...r, reserve: Number(e.target.value) })} /></label>
-            {planCaveRestoration(state).placements.some(p => p.carriedWonder) &&
-              <label><input type="checkbox" checked={!!r.useProof} onChange={e => change({ ...r, useProof: e.target.checked })} />同意使用一次奇观实证</label>}
-          </>}
-          {r.kind === 'boss' && <>
-            <legend>只扫这位旧敌 · 当前 {readWorldBossState(state).tickets} 令</legend>
-            <label>使用讨伐令<input type="number" min={1} value={r.count === 'all' ? readWorldBossState(state).tickets : r.count || ''}
-              onChange={e => change({ ...r, count: Number(e.target.value) })} /></label>
-            <button type="button" aria-pressed={r.count === 'all'} onClick={() => change({ ...r, count: 'all' })}>全部</button>
-          </>}
-        </fieldset>
-        <p data-testid={prefix + '-cost'}>{quote ? describeQuote(quote) : rejected(state, r)}</p>
-        {quote && <QuoteRows quote={quote} state={state} />}
-        {phase === 'failed' && <p role="alert">条件有变、别处正忙，或没能保存。再看一遍再定。</p>}
-        <div className="sheet-actions">
-          <button type="button" className="ink-action" data-testid={prefix + '-cancel'} disabled={running} onClick={close}>先不动</button>
-          {phase === 'failed' && <button type="button" className="ink-action" onClick={() => change(r)}>再看花费</button>}
-          <button type="button" className="ink-primary" data-testid={prefix + '-confirm'} disabled={!quote || phase !== 'review'} onClick={confirm}>
-            {running ? '正在办' : r.kind === 'warm' ? '照此续炉' : r.kind === 'boss' ? '确认扫荡' : '确认补建'}
-          </button>
-        </div>
-      </>}
-    </section>
-  </InkDialog>, document.body);
+
+  const bossTickets = r.kind === 'boss' ? readWorldBossState(state).tickets : 0;
+  const caveNeedsProof = r.kind === 'cave' && planCaveRestoration(state).placements.some(p => p.carriedWonder);
+  const eyebrow =
+    r.kind === 'warm'
+      ? `${PILL_MAP[state.alchemy.selectedRecipeId].name} · 只托亲炼过的文火熟方`
+      : r.kind === 'cave'
+        ? '只补本次空位，轮收另选，留养珍株不动'
+        : `只扫这位旧敌 · 当前 ${bossTickets} 令`;
+
+  return (
+    <SilkScroll
+      title={title[r.kind]}
+      eyebrow={eyebrow}
+      purpose="confirm"
+      closePolicy={running ? 'locked' : 'dismissible'}
+      origin={origin}
+      onClose={running ? undefined : close}
+      actions={
+        done && quote ? (
+          <Action tone="battle" size="compact" verb="收起" dataAttrs={{ 'data-duty-done': 'close' }} onIntent={close} />
+        ) : (
+          <>
+            <Action
+              tone="secondary"
+              size="compact"
+              verb="先不动"
+              state={running ? 'disabled' : 'idle'}
+              testId={prefix + '-cancel'}
+              onIntent={close}
+            />
+            {phase === 'failed' && (
+              <Action tone="secondary" size="compact" verb="再看花费" onIntent={() => change(r)} />
+            )}
+            <Action
+              tone="battle"
+              size="compact"
+              verb={running ? '正在办' : r.kind === 'warm' ? '照此续炉' : r.kind === 'boss' ? '确认扫荡' : '确认补建'}
+              state={running ? 'pending' : !quote || phase !== 'review' ? 'disabled' : 'idle'}
+              testId={prefix + '-confirm'}
+              onIntent={confirm}
+            />
+          </>
+        )
+      }
+    >
+      <section className="duty-paper wd-duty-paper" data-testid={prefix + '-preview'} data-eligible={quote ? 'yes' : 'no'}>
+        {done && quote ? (
+          <>
+            <p role="status" className="wd-duty-quote" data-testid={prefix + '-result'}>
+              {r.kind === 'warm' ? '已托付' : r.kind === 'boss' ? '已扫荡' : '已补建'} · {describeQuote(quote)}
+            </p>
+            <QuoteRows quote={quote} state={state} settled />
+          </>
+        ) : (
+          <>
+            <div className="wd-duty-fields" role="group" aria-label={title[r.kind]} aria-disabled={running || undefined}>
+              {r.kind === 'warm' && (
+                <>
+                  <JadeControl
+                    kind="step"
+                    label="最多几炉"
+                    unit="炉"
+                    value={r.batches}
+                    min={1}
+                    max={50}
+                    presets={[1, 3, 5, 10]}
+                    disabled={running}
+                    onDraft={(batches) => change({ ...r, batches })}
+                  />
+                  <JadeControl
+                    kind="text"
+                    label="存至几枚停（可空）"
+                    placeholder="留空表示不设上限"
+                    value={targetDraft}
+                    disabled={running}
+                    onDraft={(raw) => {
+                      const digits = raw.replace(/[^\d]/g, '').slice(0, 5);
+                      setTargetDraft(digits);
+                      change({ ...r, target: digits === '' ? undefined : Math.max(1, Number(digits)) });
+                    }}
+                  />
+                  <JadeControl
+                    kind="single"
+                    label="每味留草"
+                    value={String(r.reserve)}
+                    disabled={running}
+                    options={HERB_RESERVES.map((n) => ({ value: String(n), label: `${n} 株` }))}
+                    onDraft={(val) => change({ ...r, reserve: Number(val) })}
+                  />
+                  <JadeControl
+                    kind="toggle"
+                    label="闭关也可续炉"
+                    onLabel="闭关也续"
+                    offLabel="仅在线"
+                    value={r.offline}
+                    disabled={running}
+                    onDraft={(offline) => change({ ...r, offline })}
+                  />
+                </>
+              )}
+
+              {r.kind === 'cave' && (
+                <>
+                  <JadeControl
+                    kind="step"
+                    label="至少留灵石"
+                    unit="灵石"
+                    value={r.reserve}
+                    min={0}
+                    max={Math.max(10_000, Math.floor(state.spiritStones))}
+                    step={100}
+                    presets={[0, 100, 500, 1000]}
+                    disabled={running}
+                    onDraft={(reserve) => change({ ...r, reserve })}
+                  />
+                  {caveNeedsProof && (
+                    <JadeControl
+                      kind="toggle"
+                      label="同意使用一次奇观实证"
+                      hint="默认不用，须本人单独点选"
+                      onLabel="同意使用"
+                      offLabel="暂不使用"
+                      value={!!r.useProof}
+                      disabled={running}
+                      testId="duty-cave-proof"
+                      onDraft={(useProof) => change({ ...r, useProof })}
+                    />
+                  )}
+                </>
+              )}
+
+              {r.kind === 'boss' && (
+                <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
+                  <JadeControl
+                    kind="step"
+                    label="使用讨伐令"
+                    unit="令"
+                    value={r.count === 'all' ? Math.max(1, bossTickets) : Math.max(1, r.count ?? 1)}
+                    min={1}
+                    max={Math.max(1, bossTickets)}
+                    disabled={running || bossTickets < 1}
+                    onDraft={(count) => change({ ...r, count })}
+                  />
+                  <div>
+                    <Action
+                      tone="secondary"
+                      size="compact"
+                      verb="全部"
+                      pressed={r.count === 'all'}
+                      state={running || bossTickets < 1 ? 'disabled' : 'idle'}
+                      testId="duty-boss-all"
+                      onIntent={() => change({ ...r, count: 'all' })}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <p className="wd-duty-quote" data-testid={prefix + '-cost'}>
+              {quote ? describeQuote(quote) : rejected(state, r)}
+            </p>
+            {quote && <QuoteRows quote={quote} state={state} />}
+            {phase === 'failed' && (
+              <OneLine kind="blocker" value="条件有变、别处正忙，或没能保存。再看一遍再定。" />
+            )}
+          </>
+        )}
+      </section>
+    </SilkScroll>
+  );
 }
 
-export function DutyButton({ duty, className = 'ink-action', secondary = false }: {
+export function DutyButton({ duty, className, secondary = false }: {
   duty: Duty; className?: string; secondary?: boolean;
 }) {
   const [open, show] = useState(false);
@@ -170,29 +316,56 @@ export function DutyButton({ duty, className = 'ink-action', secondary = false }
   const scope = useWorldStore(s => [s.saveEpoch, s.reincarnationCount, s.ascensionCount].join('/'));
   const [active, setActive] = useState(scope);
   const trigger = useRef<HTMLButtonElement>(null);
-  return <>
-    <button type="button" ref={trigger} aria-haspopup={order ? undefined : 'dialog'} data-kiln={order ? 'revoke' : undefined} className={className + ' duty-trigger'}
-      data-testid={secondary ? undefined : 'duty-' + (duty.kind === 'warm' ? 'alchemy' : duty.kind)}
-      onClick={e => {
-        if (order) return failed(!useWorldStore.getState().revokeWarmOrder());
-        failed(false);
-        e.currentTarget.focus({ preventScroll: true }); setActive(scope); show(true);
-      }}>
-      {order ? '收回托付 · 余 ' + order.remaining + ' 炉' : title[duty.kind]}
-    </button>
-    {failure && <span role="alert">收回未保存，请重试。</span>}
-    {open && active === scope && <Contract duty={duty} close={() => {
-      show(false);
-      queueMicrotask(() => trigger.current?.focus({ preventScroll: true }));
-    }} />}
-  </>;
+
+  return (
+    <>
+      <Action
+        buttonRef={trigger}
+        tone="secondary"
+        size="compact"
+        className={className ? `${className} duty-trigger` : 'duty-trigger'}
+        verb={order ? '收回托付 · 余 ' + order.remaining + ' 炉' : title[duty.kind]}
+        testId={secondary ? undefined : 'duty-' + (duty.kind === 'warm' ? 'alchemy' : duty.kind)}
+        dataAttrs={{
+          'data-kiln': order ? 'revoke' : undefined,
+        }}
+        onIntent={(e) => {
+          if (order) {
+            failed(!useWorldStore.getState().revokeWarmOrder());
+            return;
+          }
+          failed(false);
+          e.currentTarget.focus({ preventScroll: true });
+          setActive(scope);
+          show(true);
+        }}
+      />
+      {failure && <span role="alert" className="wd-t1" style={{ color: 'var(--wd-loss)' }}>收回未保存，请重试。</span>}
+      {open && active === scope && (
+        <Contract
+          duty={duty}
+          origin={trigger.current}
+          close={() => {
+            show(false);
+            queueMicrotask(() => trigger.current?.focus({ preventScroll: true }));
+          }}
+        />
+      )}
+    </>
+  );
 }
 
 export function WarmOrder({ secondary = false }: { secondary?: boolean }) {
   const { order, stopped } = useWorldStore(s => s.alchemy);
-  return <>
-    <DutyButton duty={{ kind: 'warm' }} secondary={secondary} className={secondary ? 'ink-action' : 'kiln-stamp'} />
-    {secondary && stopped && <p role="status">{stopText[stopped]}</p>}
-    {secondary && order && <p>{PILL_MAP[order.recipeId].name} · 每味留 {order.reserve} 株 · {order.offline ? '闭关可续' : '仅在线'}。收回后不再投料，已投不退。</p>}
-  </>;
+  return (
+    <>
+      <DutyButton duty={{ kind: 'warm' }} secondary={secondary} />
+      {secondary && stopped && <p role="status" className="wd-t2" style={{ margin: 0 }}>{stopText[stopped]}</p>}
+      {secondary && order && (
+        <p className="wd-t2" style={{ color: 'var(--wd-quiet)', margin: 0 }}>
+          {PILL_MAP[order.recipeId].name} · 每味留 {order.reserve} 株 · {order.offline ? '闭关可续' : '仅在线'}。收回后不再投料，已投不退。
+        </p>
+      )}
+    </>
+  );
 }

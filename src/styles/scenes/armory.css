@@ -64,15 +64,598 @@
     z-index: var(--wd-z-notice);
   }
 
-  /* Legacy sub-hall host (Forge / Refining / Annals / Star Chart) inside V16 Armory */
-  :where([data-ui="v16"][data-scene="armory"]) .wd-armory-legacy-host {
-    margin-top: 52px;
+  /* Pure V16 Sub-Hall Stage (Forge / Refining / Annals / Star Chart / Reflection) inside Armory */
+  :where([data-ui="v16"]) .wd-subhall-stage {
+    position: relative;
     flex: 1 1 auto;
     min-width: 0;
     min-height: 0;
     display: flex;
     flex-direction: column;
+    overflow: clip;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-backdrop {
+    position: absolute;
+    inset: calc(-1 * var(--wd-hud-h)) 0 calc(-1 * var(--wd-dock-h));
+    z-index: var(--wd-z-view);
+    pointer-events: none;
     overflow: hidden;
+    background:
+      radial-gradient(ellipse at 20% 14%, rgba(243, 233, 200, 0.88), transparent 54%),
+      linear-gradient(180deg, var(--wd-azure) 0%, var(--wd-sky) 50%, var(--wd-mist) 100%);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-backdrop-art {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 42%;
+    opacity: 0.36;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-backdrop-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(216, 236, 233, 0.62) 0%, rgba(246, 237, 215, 0.24) 55%, rgba(246, 237, 215, 0.78) 100%);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-scroll {
+    position: relative;
+    z-index: var(--wd-z-actor);
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    padding: 54px var(--wd-gutter) var(--wd-space-16);
+    overflow-y: auto;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-rail-offset {
+    padding-top: 54px;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    padding: var(--wd-space-16);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(24, 54, 57, 0.16);
+    background: var(--wd-paper-veil);
+    color: var(--wd-ink);
+    box-shadow: var(--wd-shadow);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-8);
+    flex-wrap: wrap;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-list {
+    display: grid;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-12);
+    padding: var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    background: var(--wd-silk);
+    flex-wrap: wrap;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-row-meta {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 160px;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wd-space-4);
+    padding: 2px var(--wd-space-8);
+    border-radius: var(--wd-radius-round);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+    font-size: var(--wd-t1);
+    line-height: var(--wd-lh1);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-tag[data-tone="jade"] {
+    border-color: rgba(21, 97, 84, 0.42);
+    background: rgba(21, 97, 84, 0.1);
+    color: var(--wd-jade);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-tag[data-tone="gold"] {
+    border-color: rgba(122, 76, 23, 0.42);
+    background: rgba(234, 193, 109, 0.24);
+    color: var(--wd-ochre);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-tag[data-tone="aster"] {
+    border-color: rgba(101, 71, 127, 0.44);
+    background: rgba(101, 71, 127, 0.1);
+    color: var(--wd-aster);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-hero-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(24, 54, 57, 0.14);
+    background: var(--wd-silk);
+    text-align: center;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-altar-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 168px;
+    block-size: 168px;
+    border-radius: var(--wd-radius-sheet);
+    border: var(--wd-border) solid rgba(101, 71, 127, 0.34);
+    background: radial-gradient(circle, rgba(213, 185, 250, 0.32) 0%, rgba(216, 236, 233, 0.64) 72%);
+    box-shadow: var(--wd-shadow);
+    overflow: hidden;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-altar-ring {
+    position: absolute;
+    inset: 6px;
+    inline-size: calc(100% - 12px);
+    block-size: calc(100% - 12px);
+    object-fit: contain;
+    opacity: 0.72;
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-altar-art {
+    position: relative;
+    inline-size: 112px;
+    block-size: 112px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 12px rgba(23, 52, 56, 0.36));
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame {
+    --brass: var(--wd-gold);
+    --water: var(--wd-jade-light);
+    --light: var(--wd-gold);
+    --sky-ease: var(--wd-ease-out);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--wd-space-12);
+    padding: var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(199, 230, 222, 0.32);
+    background: var(--wd-plinth-veil);
+    color: var(--wd-on-dark);
+    box-shadow: var(--wd-shadow-lift);
+  }
+
+  @media (min-width: 1024px) {
+    :where([data-ui="v16"]) .wd-subhall-chart-frame {
+      grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+      align-items: center;
+    }
+  }
+
+  /* V16 StarChart & ChartCompass SVG + Astrolabe rules (0 priority overrides) */
+  :where([data-ui="v16"]) .wd-subhall-chart-frame button {
+    min-height: 44px;
+    min-width: 44px;
+    cursor: pointer;
+    color: inherit;
+    background: transparent;
+    border: 0;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .armillary-frame {
+    position: relative;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    min-width: 0;
+    width: 100%;
+    overflow: clip;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame :is(.armillary-dial, .star-wheel) {
+    --sky-turn: 0deg;
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1;
+    width: min(100%, 340px);
+    min-width: 268px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(40, 75, 83, 0.92) 8%, rgba(23, 52, 56, 0.86) 56%, rgba(16, 36, 40, 0.92) 74%, transparent 76%);
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+    container-type: inline-size;
+    overflow: clip;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame :is(.sky-brass, .sky-threads, .sky-rotor, .sky-moon, .star-wheel-orbits, .sky-lines) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    fill: none;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-engraved { stroke: rgba(234, 193, 109, 0.56); stroke-width: 0.9; fill: none; }
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-equator { stroke: rgba(135, 222, 190, 0.48); stroke-width: 0.95; fill: none; }
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-threads { stroke: rgba(199, 230, 222, 0.36); stroke-width: 0.85; fill: none; }
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-law-jewel path { fill: #183639; stroke: var(--wd-sky); }
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-law-jewel circle { fill: var(--wd-sky); }
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-law-jewel[data-state="known"] path { fill: var(--wd-aster); stroke: var(--wd-aster-light); }
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-law-jewel[data-state="woven"] path { fill: var(--wd-gold); stroke: var(--wd-silk); }
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-north { fill: var(--wd-silk); }
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-brass [data-socketed] circle { stroke: var(--wd-sky); fill: var(--wd-plinth); }
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-brass [data-socketed="true"] circle { stroke: var(--wd-gold); fill: var(--wd-aster); }
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-brass [data-socketed="true"] path { fill: var(--wd-silk); }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-rotor {
+    transform: rotate(var(--sky-turn));
+    transition: transform 0.42s var(--wd-ease-out);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-rotor button {
+    pointer-events: auto;
+    transform: translate(-50%, -50%) rotate(calc(0deg - var(--sky-turn)));
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame :is(.sky-seat, .sky-gate, .constellation-node, .sky-observe, .star-wheel-reading) {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    font-family: var(--wd-face-title);
+    line-height: 1.2;
+    text-shadow: 0 1px 4px rgba(10, 24, 26, 0.9);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-seat {
+    width: clamp(44px, 14cqw, 68px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    font-size: clamp(12px, 3.2cqw, 16px);
+    color: var(--wd-sky);
+    background: radial-gradient(circle, rgba(40, 75, 83, 0.86) 34%, transparent 72%);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-seat svg {
+    width: 44%;
+    max-height: 28px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-seat small {
+    position: absolute;
+    bottom: 72%;
+    left: 78%;
+    color: var(--wd-jade-light);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-seat[aria-pressed="true"],
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-seat:hover {
+    color: var(--wd-gold);
+    box-shadow: 0 0 16px rgba(234, 193, 109, 0.36), inset 0 0 0 1px var(--wd-gold);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-gate {
+    transform: translate(-50%, -50%);
+    color: var(--wd-silk);
+    font-size: clamp(13px, 3.4cqw, 16px);
+    font-weight: 700;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(23, 52, 56, 0.92) 45%, transparent 74%);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-east { left: 92%; top: 50%; }
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-west { left: 8%; top: 50%; }
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-dipper { left: 50%; top: 8%; padding-inline: 10px; }
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-cores { left: 50%; top: 92%; padding-inline: 10px; }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-observe {
+    inset: 33%;
+    border-radius: 50%;
+    overflow: hidden;
+    color: var(--wd-gold);
+    gap: 2px;
+    background: radial-gradient(circle, rgba(23, 52, 56, 0.92), rgba(40, 75, 83, 0.78));
+    border: 1px solid rgba(234, 193, 109, 0.44);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-observe strong {
+    font-size: clamp(18px, 4.6cqw, 26px);
+    letter-spacing: 0.16em;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-observe span {
+    color: var(--wd-jade-light);
+    font-size: clamp(11px, 2.8cqw, 14px);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-margins {
+    display: flex;
+    justify-content: center;
+    gap: var(--wd-space-12);
+    flex-wrap: wrap;
+    width: 100%;
+    padding-top: var(--wd-space-8);
+    color: var(--wd-jade-light);
+    font-size: var(--wd-t2);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-page {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(260px, 1fr) auto;
+    min-width: 0;
+    min-height: 360px;
+    border-radius: var(--wd-radius-small);
+    background: rgba(16, 38, 42, 0.56);
+    padding: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wd-space-8);
+    position: relative;
+    min-height: 44px;
+    color: var(--wd-gold);
+    border-bottom: 1px solid rgba(199, 230, 222, 0.22);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-heading [data-star-action="back"] {
+    position: absolute;
+    left: 4px;
+    color: var(--wd-jade-light);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-neighbours {
+    position: absolute;
+    right: 4px;
+    display: inline-flex;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-name {
+    display: flex;
+    align-items: center;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-name h3 {
+    margin: 0;
+    font-family: var(--wd-face-title);
+    font-size: var(--wd-t4);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-name span {
+    color: var(--wd-sky);
+    font-size: var(--wd-t1);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-scroll {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-chart {
+    position: relative;
+    width: 100%;
+    min-width: 280px;
+    min-height: 360px;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-chart[data-region="path"] {
+    min-height: 220px;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-lines path,
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-orbital ellipse {
+    fill: none;
+    stroke: rgba(199, 230, 222, 0.44);
+    stroke-dasharray: 3 5;
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-equinoctial ellipse,
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-equinoctial path {
+    fill: none;
+    stroke: rgba(234, 193, 109, 0.42);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-lines g[data-live="true"] path {
+    stroke: var(--wd-jade-light);
+    stroke-width: 1.6;
+    stroke-dasharray: none;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-lines g[data-ready="true"] path {
+    stroke: var(--wd-gold);
+    stroke-width: 1.5;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-point {
+    position: absolute;
+    width: 78px;
+    height: 48px;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    font-family: var(--wd-face-title);
+    font-size: var(--wd-t2);
+    color: var(--wd-sky);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-point i {
+    position: absolute;
+    left: 50%;
+    top: calc(50% - 10px);
+    translate: -50% -50%;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--wd-sky);
+    border-radius: 50%;
+    background: var(--wd-plinth);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-point span {
+    position: absolute;
+    left: 50%;
+    top: calc(50% + 2px);
+    translate: -50% 0;
+    white-space: nowrap;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(23, 52, 56, 0.86);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-point > small {
+    position: absolute;
+    left: 50%;
+    top: calc(50% + 23px);
+    translate: -50% 0;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--wd-jade-light);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-point[data-status="available"] i {
+    border-color: var(--wd-gold);
+    background: radial-gradient(var(--wd-silk) 18%, var(--wd-gold) 55%, var(--wd-plinth));
+    box-shadow: 0 0 10px rgba(234, 193, 109, 0.65);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-point[data-status="available"] span {
+    color: var(--wd-gold);
+    font-weight: 700;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-point[data-live="true"] i {
+    border-color: var(--wd-jade-light);
+    background: radial-gradient(var(--wd-silk) 22%, var(--wd-jade-light) 65%, var(--wd-plinth));
+    box-shadow: 0 0 10px rgba(135, 222, 190, 0.72);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-point[data-live="true"] span {
+    color: var(--wd-jade-light);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-reading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-top: var(--wd-space-4);
+    color: var(--wd-gold);
+    font-size: var(--wd-t2);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-reading > button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    padding: var(--wd-space-4) var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: 1px solid rgba(234, 193, 109, 0.44);
+    background: rgba(23, 52, 56, 0.88);
+    text-align: left;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .sky-boon {
+    color: var(--wd-jade-light);
+    font-size: var(--wd-t1);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .star-wheel-orbits {
+    stroke: rgba(199, 230, 222, 0.4);
+    stroke-width: 0.28;
+    fill: none;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .constellation-node {
+    border-radius: 50%;
+    width: clamp(44px, 14cqw, 66px);
+    aspect-ratio: 1;
+    border: 1px solid rgba(199, 230, 222, 0.45);
+    color: var(--wd-sky);
+    background: radial-gradient(rgba(40, 75, 83, 0.94), rgba(23, 52, 56, 0.94));
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .constellation-node[data-status="active"] {
+    color: var(--wd-jade-light);
+    border-color: var(--wd-jade-light);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .constellation-node[data-status="ready"] {
+    color: var(--wd-gold);
+    border-color: var(--wd-gold);
+    border-style: dashed;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .star-wheel-reading {
+    inset: 26%;
+    padding: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(40, 75, 83, 0.94), rgba(23, 52, 56, 0.96));
+    color: var(--wd-sky);
+    gap: 4px;
+    text-align: center;
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-chart-frame .star-wheel-reading strong {
+    color: var(--wd-gold);
+  }
+
+  :where([data-ui="v16"]) .wd-subhall-tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: var(--wd-space-8);
+    justify-items: center;
   }
 
   /* === Morning Celadon Bamboo-Screen Armory Backdrop === */

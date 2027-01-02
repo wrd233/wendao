@@ -1,9 +1,7 @@
 import { WarmOrder } from '../shell/Delegation';
 import { useWallet } from '../shell/wallet';
 import { SceneResources } from '../shell/ResourceBook';
-import { RarityFrame } from '../visuals/RarityFrame';
-import {witness} from '../layout/lessonBridge';
-import './alchemyCraft.css';
+import { witness } from '../layout/lessonBridge';
 import { basePillSurplus, combinePills, refinePills } from '../../engine/sinkEngine';
 import { inkSynth } from '../../audio/inkSynth';
 import { DaoGate } from '../layout/SingularityEntry';
@@ -17,7 +15,11 @@ import { HERBS, HERB_MAP } from '../../data/herbs';
 import { BATTLE_PILL_CONDENSATION, CRAFTABLE_PILLS, FIRE_MODES, HIDDEN_PILLS, PILLS, PILL_MAP, RECIPE_NOTES } from '../../data/pills';
 import { carriesUnusedProof } from '../../engine/daoInheritanceEngine';
 import { canInscribe, furnaceReserveStop, herbBill } from '../../engine/alchemyEngine';
-import { mutationTrialBatch, stabilizeFirstFire, takeOverWarmBatch, warmSeconds, alchemyMaterials, alchemyPlan, alchemyPrivileges, canAutoWarm, canExperiment, canSuppress, evaluatePillConsume, furnaceDanger, inFurnaceWindow, hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD } from '../../engine/alchemyEngine';
+import {
+  mutationTrialBatch, stabilizeFirstFire, takeOverWarmBatch, warmSeconds, alchemyMaterials, alchemyPlan,
+  alchemyPrivileges, canAutoWarm, canExperiment, canSuppress, evaluatePillConsume, furnaceDanger, inFurnaceWindow,
+  hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD,
+} from '../../engine/alchemyEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { hasFurnaceClone } from '../../engine/cloneEngine';
 import { effectiveToxicity } from '../../engine/mathCurves';
@@ -28,14 +30,14 @@ import { activePracticeTrial, pillMultiplier } from '../../engine/trialEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { FireMode, GameState, PillConfig, RecipeSignature } from '../../types/game';
 import { formatNumber } from '../../utils/format';
-import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { useSceneUi } from '../layout/SceneUi';
 import { alchemyDisclosure } from '../../engine/craftDisclosure';
-import { InkSheet } from '../modals/InkSheet';
 import { BronzeFurnace } from '../visuals/BronzeFurnace';
 import { CraftCueText } from './crafts/CraftCueText';
-import { JadePopover, RedDotBadge } from '../gameUi';
 import { herbGlyph, InkGlyph, type GlyphSpec } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
+import { Action, JadeControl, JadeLedger, OneLine, SceneSeal, SilkScroll } from '../system';
+import '../../styles/scenes/life.css';
 
 const FIRE_LABELS: Record<FireMode, string> = { gentle: '文火', fierce: '武火', demonic: '魔火' };
 const bottle = (pill: PillConfig): GlyphSpec => ({
@@ -58,26 +60,44 @@ type PillEffect = ReturnType<typeof evaluatePillConsume>;
 function PillEffects({ effect, fine, share }: { effect: PillEffect; fine?: PillEffect; share?: string }) {
   if (!effect) return null;
   const { totalQi, totalSpirit, toxicityDelta } = effect;
-  return <span className="kiln-effects">
-    {totalQi > 0 && <CraftCueText kind="benefit">灵气 <CraftCueText kind="number">+{formatNumber(totalQi)}</CraftCueText>
-      {share && effect.scaledBonus > 0 ? `（${share}）` : ''}</CraftCueText>}
-    {fine && fine.totalQi > 0 && <CraftCueText kind="benefit">手压上品 <CraftCueText kind="number">+{formatNumber(fine.totalQi)}</CraftCueText></CraftCueText>}
-    {totalSpirit > 0 && <CraftCueText kind="benefit">神识 <CraftCueText kind="number">+{formatNumber(totalSpirit)}</CraftCueText></CraftCueText>}
-    {toxicityDelta !== 0 && <CraftCueText kind={toxicityDelta > 0 ? 'risk' : 'benefit'}>
-      丹毒 {toxicityDelta > 0 ? '+' : ''}{Math.round(toxicityDelta)}
-    </CraftCueText>}
-    {!totalQi && !totalSpirit && !toxicityDelta && '此刻药性已化尽'}
-  </span>;
+  return (
+    <span style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 6 }} className="wd-t2 wd-num">
+      {totalQi > 0 && (
+        <CraftCueText kind="benefit">
+          灵气 <CraftCueText kind="number">+{formatNumber(totalQi)}</CraftCueText>
+          {share && effect.scaledBonus > 0 ? `（${share}）` : ''}
+        </CraftCueText>
+      )}
+      {fine && fine.totalQi > 0 && (
+        <CraftCueText kind="benefit">手压上品 <CraftCueText kind="number">+{formatNumber(fine.totalQi)}</CraftCueText></CraftCueText>
+      )}
+      {totalSpirit > 0 && (
+        <CraftCueText kind="benefit">神识 <CraftCueText kind="number">+{formatNumber(totalSpirit)}</CraftCueText></CraftCueText>
+      )}
+      {toxicityDelta !== 0 && (
+        <CraftCueText kind={toxicityDelta > 0 ? 'risk' : 'benefit'}>
+          丹毒 {toxicityDelta > 0 ? '+' : ''}{Math.round(toxicityDelta)}
+        </CraftCueText>
+      )}
+      {!totalQi && !totalSpirit && !toxicityDelta && '此刻药性已化尽'}
+    </span>
+  );
 }
 
 function FireReading({ plan }: { plan: ReturnType<typeof alchemyPlan> }) {
-  return <span className="kiln-effects" role="status">
-    {plan.mutationTrial ? '亲手镇焰' : '自然出炉'} <CraftCueText kind="number">{plan.durationSec.toFixed(1)} 秒</CraftCueText>
-    {plan.mutationTrial ? <CraftCueText kind="risk">错过丹劫必败</CraftCueText> : <>
-      <CraftCueText kind="benefit">基础双丹 {Math.round(FIRE_MODES[plan.fireMode].extraYield * 100)}%</CraftCueText>
-      <CraftCueText kind="risk">失手 {+(plan.failChance * 100).toFixed(2)}%</CraftCueText>
-    </>}
-  </span>;
+  return (
+    <span role="status" style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 8 }} className="wd-t2 wd-num">
+      <span>{plan.mutationTrial ? '亲手镇焰' : '自然出炉'} {plan.durationSec.toFixed(1)} 秒</span>
+      {plan.mutationTrial ? (
+        <CraftCueText kind="risk">错过丹劫必败</CraftCueText>
+      ) : (
+        <>
+          <CraftCueText kind="benefit">基础双丹 {Math.round(FIRE_MODES[plan.fireMode].extraYield * 100)}%</CraftCueText>
+          <CraftCueText kind="risk">失手 {+(plan.failChance * 100).toFixed(2)}%</CraftCueText>
+        </>
+      )}
+    </span>
+  );
 }
 
 function fineEffect(state: GameState, pill: PillConfig) {
@@ -88,31 +108,47 @@ function fineEffect(state: GameState, pill: PillConfig) {
 function FlamePicker({ mode, onChange, guide }: {
   mode: FireMode; onChange: (fire: FireMode) => void; guide?: boolean;
 }) {
-  return <div className="fire-choice" role="group" aria-label="火候">
-    {(Object.keys(FIRE_LABELS) as FireMode[]).map(fire =>
-      <button key={fire} type="button" data-mode={fire} aria-pressed={mode === fire}
-        data-guide={guide && fire === 'fierce' ? 'furnace-fierce' : undefined} onClick={() => onChange(fire)}>
-        <Flame size={17} aria-hidden="true" />{FIRE_LABELS[fire]}
-      </button>)}
-  </div>;
+  return (
+    <JadeControl
+      kind="single"
+      label="火候"
+      value={mode}
+      options={(Object.keys(FIRE_LABELS) as FireMode[]).map((fire) => ({
+        value: fire,
+        label: FIRE_LABELS[fire],
+        testId: guide && fire === 'fierce' ? 'furnace-fierce' : undefined,
+      }))}
+      onDraft={(next) => onChange(next as FireMode)}
+    />
+  );
 }
 
 function HeatScale({ level, start, end, trial, cost, active }: {
   level: number; start: number; end: number; trial: boolean; cost: number; active: boolean;
 }) {
-  const title = trial ? '丹劫' : '炉温';
-  const window = `${+start.toFixed(1)}–${+end.toFixed(1)}${trial ? '%' : ''}`;
+  const label = trial ? '丹劫' : '炉温';
+  const win = `${+start.toFixed(1)}–${+end.toFixed(1)}${trial ? '%' : ''}`;
   const reading = `${level.toFixed(1)}${trial ? '%' : ''}`;
-  return <div className="kiln-fireline">
-    {active ? <span>{title} <CraftCueText kind="number">{reading}</CraftCueText></span>
-      : <CraftCueText kind="risk">压炉耗 {cost} 神识</CraftCueText>}
-    <div className="heat-scale" role="meter" aria-label={title} aria-valuemin={0} aria-valuemax={100}
-      aria-valuenow={+level.toFixed(1)} aria-valuetext={`${title} ${reading}，金窗 ${window}`}>
-      <i style={{ left: start + '%', width: (end - start) + '%' }} />
-      <b style={{ left: level + '%' }} />
+  return (
+    <div className="wd-heat-scale wd-num">
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--wd-t1)' }}>
+        <span>{active ? `${label} ${reading}` : `压炉耗 ${cost} 神识`}</span>
+        <span style={{ color: 'var(--wd-ochre)' }}>金窗 {win}</span>
+      </div>
+      <div
+        className="wd-heat-track"
+        role="meter"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={+level.toFixed(1)}
+        aria-valuetext={`${label} ${reading}，金窗 ${win}`}
+      >
+        <span className="wd-heat-window" style={{ left: `${start}%`, width: `${end - start}%` }} />
+        <span className="wd-heat-needle" style={{ left: `${Math.min(100, Math.max(0, level))}%` }} />
+      </div>
     </div>
-    <CraftCueText kind="number">金窗 {window}</CraftCueText>
-  </div>;
+  );
 }
 
 function FormulaSlip({ recipe, missing, inputs, handCost }: {
@@ -132,65 +168,96 @@ function FormulaSlip({ recipe, missing, inputs, handCost }: {
     : batch && (!batch.autoWarm || batch.recipeId !== recipe.id) ? '先候炉中丹成。'
     : !canPay ? '药还不齐，去看原料出处。'
     : !ready ? '方名请用一至六个汉字、字母或数字。' : '';
+
   function start() {
     const state = useGameStore.getState();
     if (!ready || state.alchemy.selectedRecipeId !== recipe.id) return;
     state.craftPillNow(signature);
     if (useGameStore.getState().alchemy.batch?.signature === signature) closeSheet();
   }
-  return <InkSheet id="alchemy:inscribe" eyebrow={`底方 · ${recipe.name}`} title="独门题方">
-    <div className="kiln-slip">
-      <div className="kiln-blends" role="group" aria-label="调配火候">
-        {NOTES.map(key => {
-          const choice = RECIPE_NOTES[key];
-          return <button key={key} type="button" data-note={key} aria-pressed={note === key}
-            onClick={() => {
-              setNote(key);
-              if (name === RECIPE_NOTES[note].preset) setName(choice.preset);
-            }}>
-            <b>{choice.title} · {FIRE_LABELS[choice.fire]}</b><CraftCueText kind="benefit">{choice.effect}</CraftCueText>
-          </button>;
-        })}
+
+  return (
+    <SilkScroll
+      sheetId="alchemy:inscribe"
+      eyebrow={`底方 · ${recipe.name}`}
+      title="独门题方"
+      purpose="confirm"
+      onClose={closeSheet}
+      actions={
+        <>
+          <Action tone="secondary" size="compact" verb="原料出处" onIntent={() => openSheet(`alchemy:recipe:${recipe.id}`)} />
+          <Action
+            tone="battle"
+            size="compact"
+            verb={batch?.autoWarm ? '接火手炼' : '投药手炼'}
+            state={ready ? 'idle' : 'disabled'}
+            dataAttrs={{ 'data-kiln': 'sign' }}
+            onIntent={start}
+          />
+        </>
+      }
+    >
+      <div style={{ display: 'grid', gap: 'var(--wd-space-12)' }}>
+        <JadeControl
+          kind="single"
+          label="调配火候"
+          value={note}
+          options={NOTES.map((key) => ({
+            value: key,
+            label: `${RECIPE_NOTES[key].title} · ${FIRE_LABELS[RECIPE_NOTES[key].fire]}`,
+            subLabel: RECIPE_NOTES[key].effect,
+          }))}
+          onDraft={(next) => {
+            const k = next as RecipeSignature['note'];
+            setNote(k);
+            if (name === RECIPE_NOTES[note].preset) setName(RECIPE_NOTES[k].preset);
+          }}
+        />
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }}>
+          <div style={{ flex: '1 1 180px' }}>
+            <JadeControl
+              kind="text"
+              label="独门方名"
+              placeholder="一至六字"
+              value={name}
+              onDraft={(val) => setName(val.slice(0, 6))}
+            />
+          </div>
+          <Action tone="secondary" size="compact" verb="取雅名" onIntent={() => setName(RECIPE_NOTES[note].preset)} />
+        </div>
+        <p className="wd-t2" style={{ margin: 0, color: 'var(--wd-quiet)' }}>
+          {batch?.autoWarm && batch.recipeId === recipe.id
+            ? '沿用炉中药，重新起火，不再扣草。'
+            : handCost && canPay
+              ? `手炼会动用留草 · ${handCost}`
+              : inputs}
+        </p>
+        <p className="wd-t2" style={{ margin: 0, color: 'var(--wd-quiet)' }}>
+          药成留名，收进丹方簿。{old ? '新方替换旧笺，已有丹药的效力不变。' : '此后交炉，便依此方。'}
+        </p>
+        {guidance && <OneLine kind="blocker" value={guidance} />}
       </div>
-      <div className="kiln-calligraphy">
-        <label>方名
-          <input aria-label="独门方名" maxLength={6} value={name}
-            placeholder="一至六字" onChange={event => setName(event.target.value)} />
-        </label>
-        <button className="ink-action" onClick={() => setName(RECIPE_NOTES[note].preset)}>取雅名</button>
-      </div>
-      {batch?.autoWarm && batch.recipeId === recipe.id ? <p>沿用炉中药，重新起火，不再扣草。</p>
-        : handCost && canPay ? <CraftCueText kind="risk">手炼会动用留草 · {handCost}</CraftCueText> : <p>{inputs}</p>}
-      <p>药成留名，收进丹方簿。{old ? '新方替换旧笺，已有丹药的效力不变。' : '此后交炉，便依此方。'}</p>
-      {guidance && <p className="kiln-wait">{guidance}</p>}
-      <div className="sheet-actions">
-        <button className="ink-primary" data-kiln="sign" disabled={!ready} onClick={start}>
-          {batch?.autoWarm ? '接火手炼' : '投药手炼'}
-        </button>
-        <button className="ink-action" onClick={() => openSheet(`alchemy:recipe:${recipe.id}`)}>原料出处</button>
-      </div>
-    </div>
-  </InkSheet>;
+    </SilkScroll>
+  );
 }
 
 export function AlchemyPanel() {
   const wallet = useWallet();
   const state = useGameStore();
-  const { sheet, guide, openSheet, closeSheet, navigateTo } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet, navigateTo, returnToHub } = useSceneUi();
   const trial = activePracticeTrial(state);
   const privileges = alchemyPrivileges(state);
   const medicineBonus = pillMultiplier(state);
   const [first, setFirst] = useState('green_spirit_grass');
   const [second, setSecond] = useState('green_spirit_grass');
   const [activeSlot, setActiveSlot] = useState<0 | 1>(0);
-  const [slotPulse, setSlotPulse] = useState<{ slot: 0 | 1; seq: number } | null>(null);
   const [suppressFx, setSuppressFx] = useState<{ seq: number; text: string; waste: boolean } | null>(null);
   const suppressTimerRef = useRef<number | null>(null);
 
   useEffect(() => () => {
     if (suppressTimerRef.current !== null) window.clearTimeout(suppressTimerRef.current);
   }, []);
-  // Disclosure opens the requested view. The store's original rules still govern every paid action.
+
   const { experiments, advanced } = alchemyDisclosure(state, { guide: guide?.anchor, sheet });
   const canTry = alchemyExperimentsUnlocked(state);
   const cave = evaluateGameCave(state);
@@ -201,11 +268,9 @@ export function AlchemyPanel() {
   const batch = state.alchemy.batch;
   const destiny = destinyBonuses(state);
   const danger = batch ? furnaceDanger(batch) : 0;
-  // Relief permits an earlier intervention, but does not grant the gold quality.
   const goldenWindow = !!batch && inFurnaceWindow(batch);
   const pressureReady = canSuppress(batch, state.spirit, stats.suppressionHeatRelief);
-  const plan = alchemyPlan(recipe, state.alchemy.fireMode, stats.alchemyQualityBonus, cave, stats.furnaceSpeed,
-    fire);
+  const plan = alchemyPlan(recipe, state.alchemy.fireMode, stats.alchemyQualityBonus, cave, stats.furnaceSpeed, fire);
   const nextPlan = stabilizeFirstFire(mutationTrialBatch(state, plan, Object.keys(recipe.ingredients)), carriesUnusedProof(state, 'alchemy_sage'));
   const preview = batch?.autoWarm ? takeOverWarmBatch(batch, stats.alchemyQualityBonus, cave, stats.furnaceSpeed)! : batch ?? nextPlan;
   const [reading, setReading] = useState(0);
@@ -224,6 +289,7 @@ export function AlchemyPanel() {
     if (goldenWindow && !heardGold.current) inkSynth.play({ kind: 'golden' });
     heardGold.current = goldenWindow;
   }, [goldenWindow]);
+
   const manual = !!batch && !batch.autoWarm;
   const progress = batch ? batch.elapsedSec / batch.durationSec * 100 : 0;
   const trialWindow = preview.mutationTrial;
@@ -300,7 +366,7 @@ export function AlchemyPanel() {
     if (!pressureReady || !batch) return;
     const prevPills = { ...useGameStore.getState().pills };
     const wasMutation = !!batch.mutationTrial;
-    witness('press',batch.recipeId,()=>inkSynth.asPill(state.suppressFurnaceWithSpirit));
+    witness('press', batch.recipeId, () => inkSynth.asPill(state.suppressFurnaceWithSpirit));
     const after = useGameStore.getState();
     if (!after.alchemy.batch) {
       let gainedName = '';
@@ -336,7 +402,7 @@ export function AlchemyPanel() {
   const press = trialWindow ? '亲手镇焰' : '神识压炉';
   const label = manual ? goldenWindow ? pressureReady ? press : '神识不足' : pressureReady ? '早压' : '候火'
     : batch ? '接火' : short ? '缺药' : activeMark ? '手炼' : start;
-  const status = goldenWindow ? pressureReady ? '金窗已开 · 点炉心' : '神识不足'
+  const statusText = goldenWindow ? pressureReady ? '金窗已开 · 点炉心' : '神识不足'
     : trialWindow ? level > end ? '错过丹劫' : '异变丹劫 · 候金窗'
     : pressureReady ? '可早压 · 候金窗得上品' : '候金窗 · 点炉心压炉';
   const showBeacon = !sheet && !guide && (manual ? goldenWindow && pressureReady : !batch && !short);
@@ -346,162 +412,387 @@ export function AlchemyPanel() {
     if (manual) return handleSuppress();
     if (!batch && short) return openSheet(`alchemy:recipe:${recipe.id}`);
     if (!batch && activeMark) return openSheet('alchemy:inscribe');
-    witness('alchemy',recipe.id,state.craftPillNow);
+    witness('alchemy', recipe.id, state.craftPillNow);
   }
 
-  return (
-    <SceneFrame variant="alchemy" title="控火丹房" status={
-      <span className="kiln-status num-tabular">
-        <span>神识 <CraftCueText kind="number">{formatNumber(state.spirit)}</CraftCueText></span>
-        <span title="相对筑基直用灵草，入炉压上品丹的等效转化倍率">药效 <CraftCueText kind="benefit">×{(3 * (1 + stats.alchemyQualityBonus)).toFixed(1)}</CraftCueText></span>
-        {state.pillToxicity > 0 ? <CraftCueText kind="risk">丹毒 {formatNumber(state.pillToxicity)}</CraftCueText> : <span>丹毒 0</span>}
-      </span>
-    } tools={<>
-      <button className="kiln-stamp" data-kiln="recipes" onClick={() => openSheet('alchemy:recipes')}><BookOpen aria-hidden="true" />丹方</button>
-      {experiments && <button className="kiln-stamp" data-kiln="experiment" onClick={() => openSheet('alchemy:experiment')}><Leaf aria-hidden="true" />试药</button>}
+  const toolBar = (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--wd-space-4)' }}>
+      <Action tone="secondary" size="compact" icon={<BookOpen size={14} aria-hidden="true" />} verb="丹方" dataAttrs={{ 'data-kiln': 'recipes' }} onIntent={() => openSheet('alchemy:recipes')} />
+      {experiments && (
+        <Action tone="secondary" size="compact" icon={<Leaf size={14} aria-hidden="true" />} verb="试药" dataAttrs={{ 'data-kiln': 'experiment' }} onIntent={() => openSheet('alchemy:experiment')} />
+      )}
       <WarmOrder />
-      <button className="kiln-stamp" style={{ position: 'relative' }} data-kiln="pills" onClick={() => openSheet('alchemy:pills')}><FlaskConical aria-hidden="true" />吃丹{count > 0 && <small>{formatNumber(count)}</small>}<RedDotBadge show={count > 0} compact /></button>
-      <button className="kiln-stamp" data-kiln="settings" onClick={() => openSheet('alchemy:settings')}><Flame aria-hidden="true" />设置</button>
-    </>}>
-      <div className="kiln" data-fire={preview.fireMode} data-window={goldenWindow} data-beacon={showBeacon} data-tier={state.daoTiers.alchemy_sage} data-guide="furnace" tabIndex={-1}>
-        <div className="kiln-head">
-          <button className="kiln-formula" title="换方" onClick={() => openSheet('alchemy:recipes')}>
-            {batch?.experiment ? '两味试药' : activeMark?.name ?? current.name}
-          </button>
-          {batch ? <span>{batch.entrusted ? '托管 · ' : batch.autoWarm ? '温炉 · ' : ''}{FIRE_LABELS[batch.fireMode]} · 余 <CraftCueText kind="number">{(batch.durationSec - batch.elapsedSec).toFixed(1)} 秒</CraftCueText></span>
-            : reading ? <FireReading plan={nextPlan} /> : pill.battleOnly ? <CraftCueText kind="benefit">{pill.description}</CraftCueText> : <PillEffects effect={effect} />}
-          {state.grandTowerScale === 600 && (() => {
-            const caps = getEffectiveCapsWithDao(state);
-            return <CapOverrideBadge line={caps.lines.alchemy} realmName={caps.realm.realmName} compact theme="ink" />;
-          })()}
-        </div>
-        <div className="kiln-space">
-          <div className="kiln-art">
-            <BronzeFurnace fire={preview.fireMode} burning={!!batch} windowOpen={goldenWindow}
-              flame={furnaceFire?.hue} danger={danger} progress={progress} />
-            <button className="hearth" data-tutorial={manual ? 'press-kiln' : 'light-kiln'} data-kiln-step={manual ? goldenWindow ? pressureReady ? 'press':'low' : pressureReady?'early':'wait' : batch?'warm':short?'short':'start'} data-guide={manual ? 'furnace-suppress' : 'furnace-start'}
-              aria-label={manual ? `${press} · ${cost} 神识` : start}
-              aria-disabled={!!manual && !pressureReady} onClick={tendKiln}>
-              {label.length === 4 ? <>{label.slice(0, 2)}<br />{label.slice(2)}</> : label}
-            </button>
-            {suppressFx && <strong key={suppressFx.seq} className="elixir" role="status">
-              <CraftCueText kind={suppressFx.waste ? 'risk' : 'benefit'}>{suppressFx.text}</CraftCueText>
-            </strong>}
-            {recent && !suppressFx && !manual && <output className="elixir">{recent}</output>}
+      <Action
+        tone={count > 0 ? 'battle' : 'secondary'}
+        size="compact"
+        icon={<FlaskConical size={14} aria-hidden="true" />}
+        verb={count > 0 ? `吃丹 ${formatNumber(count)}` : '吃丹'}
+        dataAttrs={{ 'data-kiln': 'pills' }}
+        onIntent={() => openSheet('alchemy:pills')}
+      />
+      <Action tone="secondary" size="compact" icon={<Flame size={14} aria-hidden="true" />} verb="炉务" dataAttrs={{ 'data-kiln': 'settings' }} onIntent={() => openSheet('alchemy:settings')} />
+    </div>
+  );
+
+  return (
+    <section className="wd-alchemy-scene" data-ui="v16" data-scene="alchemy" aria-label="控火丹房">
+      <SceneSeal
+        title="控火丹房"
+        back={{ label: '仙山', onBack: returnToHub }}
+        trailing={
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-4)' }}>
+            <span className="wd-life-tag wd-num">神识 {formatNumber(state.spirit)}</span>
+            <span className="wd-life-tag wd-num" data-tone={state.pillToxicity > 0 ? 'loss' : 'jade'}>
+              丹毒 {formatNumber(state.pillToxicity)}
+            </span>
           </div>
-          {advanced && <div className="votive-slots" role="group" aria-label="炉旁战备">
-            <button data-kiln="fires" data-lit={!!fire} onClick={() => openSheet('alchemy:fires')} aria-label={`异火匣 · ${fireConfig?.name ?? '空'}`}>
-              <InkGlyph kind="hearth" tone={fire ? 'violet' : 'gold'} />
-              {batch && batch.spiritFire !== fire ? '下炉 · ' : ''}{fireConfig?.short ?? '异火'}
-            </button>
-            {state.battlePillSlots.map((id, index) => (
-              <button key={index} data-kiln={`battle-${index}`} data-lit={!!id} onClick={() => openSheet(`alchemy:battle:${index}`)}
-                aria-label={`战备丹位 ${index + 1} · ${id ? PILL_MAP[id].name : '空'}`}>
-                <InkGlyph kind="bottle" tone={id ? 'jade' : 'gold'} />
-                {id ? `${PILL_MAP[id].name.replace(/^.*·/, '').slice(0, 2)} ×${formatNumber(state.pills[id] ?? 0)}` : `丹位 ${index + 1}`}
-              </button>
-            ))}
-          </div>}
+        }
+      />
+
+      <div className="wd-scroll-layout">
+        <div className="wd-life-backdrop" aria-hidden="true">
+          <picture>
+            <source media="(max-aspect-ratio: 1/1)" srcSet="/art/scene-alchemy-p.webp" />
+            <img className="wd-life-backdrop-art" src="/art/scene-alchemy.webp" alt="" />
+          </picture>
+          <div className="wd-life-backdrop-veil" />
         </div>
-        <div className="kiln-foot">
-          {manual ? <strong role="status" className="kiln-prompt">
-            <CraftCueText kind={goldenWindow && pressureReady ? 'number' : cost > state.spirit ? 'risk' : 'benefit'}>{status}</CraftCueText>
-            <CraftCueText kind="risk">耗 {cost} 神识</CraftCueText>
-          </strong> : batch ? <span className="kiln-prompt">接火即停续炉 · 沿用炉中药</span>
-            : activeMark ? <span className="kiln-prompt">{RECIPE_NOTES[activeMark.note].title} · {FIRE_LABELS[masteredPlan!]}托管</span>
-            : <FlamePicker mode={preview.fireMode} onChange={turnFire} />}
-          <HeatScale level={manual ? level : 0} start={target} end={end} trial={!!trialWindow} cost={cost} active={manual} />
-          {manual ? <div className="kiln-reward">
-            {batch.experiment ? '试出古方，收进丹方簿' : pill.battleOnly ? <CraftCueText kind="benefit">{pill.description}</CraftCueText>
-              : <>上品每枚 <PillEffects effect={fineEffect(state, pill)} /></>}
-          </div> : <button className="kiln-hint" onClick={() => waiting ? openSheet('alchemy:reserve')
-            : missingHerbs.length ? navigateTo('cave') : openSheet(`alchemy:recipe:${recipe.id}`)}>
-            {waiting || missingHerbs.length > 0 ? <CraftCueText kind="risk">{autoHint}</CraftCueText>
-              : <>
-                {batch && recipe.id !== batch.recipeId ? <span>下炉 · {recipe.name}</span>
-                  : bill.map(({ id, need, owned, cost }) => (
-                  <span key={id}>
-                    <InkGlyph {...herbGlyph(HERB_MAP[id])} />{HERB_MAP[id].name}
-                    <CraftCueText kind={cost && owned - cost < reserve ? 'risk' : 'number'}>{cost ? `×${need}` : '留用'}</CraftCueText>
-                    存{formatNumber(owned)}
-                  </span>
-                ))}
-              </>}
-          </button>}
+
+        <aside className="wd-scroll-left wd-life-rail-offset" data-local-scroll="" aria-label="丹房炉务">
+          <div className="wd-life-card">
+            <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>炉旁器用</span>
+            <Action tone="secondary" size="compact" fullWidth icon={<BookOpen size={14} aria-hidden="true" />} verb="丹方簿" onIntent={() => openSheet('alchemy:recipes')} />
+            {experiments && (
+              <Action tone="secondary" size="compact" fullWidth icon={<Leaf size={14} aria-hidden="true" />} verb="两味试药" onIntent={() => openSheet('alchemy:experiment')} />
+            )}
+            <Action tone="secondary" size="compact" fullWidth icon={<FlaskConical size={14} aria-hidden="true" />} verb={count > 0 ? `丹药玉瓶 (${formatNumber(count)})` : '丹药玉瓶'} onIntent={() => openSheet('alchemy:pills')} />
+            <Action tone="secondary" size="compact" fullWidth icon={<Flame size={14} aria-hidden="true" />} verb="炉务设置" onIntent={() => openSheet('alchemy:settings')} />
+            <SceneResources v16 section="alchemy" label="查药材与神识" />
+          </div>
+        </aside>
+
+        <div className="wd-scroll-center">
+          <div
+            className="wd-life-scroll"
+            data-local-scroll=""
+            data-fire={preview.fireMode}
+            data-window={goldenWindow}
+            data-beacon={showBeacon}
+            data-tier={state.daoTiers.alchemy_sage}
+            data-guide="furnace"
+            tabIndex={-1}
+          >
+            <div className="wd-life-card">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                <Action
+                  tone="secondary"
+                  size="compact"
+                  verb={batch?.experiment ? '两味试药' : activeMark?.name ?? current.name}
+                  title="换方"
+                  onIntent={() => openSheet('alchemy:recipes')}
+                />
+                {state.grandTowerScale === 600 && (() => {
+                  const caps = getEffectiveCapsWithDao(state);
+                  return <CapOverrideBadge line={caps.lines.alchemy} realmName={caps.realm.realmName} compact theme="ink" />;
+                })()}
+              </div>
+              {batch ? (
+                <p className="wd-t2 wd-num" style={{ margin: 0 }}>
+                  {batch.entrusted ? '托管 · ' : batch.autoWarm ? '温炉 · ' : ''}{FIRE_LABELS[batch.fireMode]} · 余 {(batch.durationSec - batch.elapsedSec).toFixed(1)} 秒
+                </p>
+              ) : reading ? (
+                <FireReading plan={nextPlan} />
+              ) : pill.battleOnly ? (
+                <p className="wd-t2" style={{ margin: 0, color: 'var(--wd-jade)' }}>{pill.description}</p>
+              ) : (
+                <PillEffects effect={effect} />
+              )}
+            </div>
+
+            <div className="wd-life-card wd-kiln-stage">
+              <div className="wd-kiln-art-box">
+                <BronzeFurnace
+                  fire={preview.fireMode}
+                  burning={!!batch}
+                  windowOpen={goldenWindow}
+                  flame={furnaceFire?.hue}
+                  danger={danger}
+                  progress={progress}
+                />
+                <button
+                  type="button"
+                  className="wd-kiln-hearth-btn"
+                  data-tutorial={manual ? 'press-kiln' : 'light-kiln'}
+                  data-kiln-step={manual ? (goldenWindow ? (pressureReady ? 'press' : 'low') : pressureReady ? 'early' : 'wait') : batch ? 'warm' : short ? 'short' : 'start'}
+                  data-guide={manual ? 'furnace-suppress' : 'furnace-start'}
+                  aria-label={manual ? `${press} · ${cost} 神识` : start}
+                  aria-disabled={!!manual && !pressureReady}
+                  onClick={tendKiln}
+                >
+                  {label.length === 4 ? <>{label.slice(0, 2)}<br />{label.slice(2)}</> : label}
+                </button>
+                {suppressFx && (
+                  <strong key={suppressFx.seq} className="wd-kiln-elixir-toast" role="status">
+                    {suppressFx.text}
+                  </strong>
+                )}
+                {recent && !suppressFx && !manual && (
+                  <output className="wd-kiln-elixir-toast">{recent}</output>
+                )}
+              </div>
+
+              {advanced && (
+                <div className="wd-kiln-votive-row" role="group" aria-label="炉旁战备">
+                  <Action
+                    tone="secondary"
+                    size="compact"
+                    verb={`${batch && batch.spiritFire !== fire ? '下炉·' : ''}${fireConfig?.short ?? '异火'}`}
+                    ariaLabel={`异火匣 · ${fireConfig?.name ?? '空'}`}
+                    dataAttrs={{ 'data-kiln': 'fires', 'data-lit': String(!!fire) }}
+                    onIntent={() => openSheet('alchemy:fires')}
+                  />
+                  {state.battlePillSlots.map((id, index) => (
+                    <Action
+                      key={index}
+                      tone="secondary"
+                      size="compact"
+                      verb={id ? `${PILL_MAP[id].name.replace(/^.*·/, '').slice(0, 2)} ×${formatNumber(state.pills[id] ?? 0)}` : `丹位 ${index + 1}`}
+                      ariaLabel={`战备丹位 ${index + 1} · ${id ? PILL_MAP[id].name : '空'}`}
+                      dataAttrs={{ 'data-kiln': `battle-${index}`, 'data-lit': String(!!id) }}
+                      onIntent={() => openSheet(`alchemy:battle:${index}`)}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {manual ? (
+                <OneLine kind={goldenWindow && pressureReady ? 'progress' : 'risk'} value={statusText} reason={`耗 ${cost} 神识`} />
+              ) : batch ? (
+                <OneLine kind="info" value="接火即停续炉 · 沿用炉中药" />
+              ) : activeMark ? (
+                <OneLine kind="info" value={`${RECIPE_NOTES[activeMark.note].title} · ${FIRE_LABELS[masteredPlan!]}托管`} />
+              ) : (
+                <div style={{ inlineSize: '100%' }}>
+                  <FlamePicker mode={preview.fireMode} onChange={turnFire} />
+                </div>
+              )}
+
+              <HeatScale level={manual ? level : 0} start={target} end={end} trial={!!trialWindow} cost={cost} active={manual} />
+
+              {manual ? (
+                <div className="wd-t2">
+                  {batch.experiment ? '试出古方，收进丹方簿' : pill.battleOnly ? pill.description : <>上品每枚 <PillEffects effect={fineEffect(state, pill)} /></>}
+                </div>
+              ) : (
+                <Action
+                  tone="secondary"
+                  size="compact"
+                  fullWidth
+                  verb={
+                    waiting || missingHerbs.length > 0
+                      ? autoHint
+                      : batch && recipe.id !== batch.recipeId
+                        ? `下炉 · ${recipe.name}`
+                        : bill.map(({ id, need, owned, cost: c }) => `${HERB_MAP[id].name}${c ? ` ×${need}` : '留用'}（存${formatNumber(owned)}）`).join(' · ')
+                  }
+                  onIntent={() => waiting ? openSheet('alchemy:reserve') : missingHerbs.length ? navigateTo('cave') : openSheet(`alchemy:recipe:${recipe.id}`)}
+                />
+              )}
+            </div>
+
+            <div className="wd-life-card">
+              {toolBar}
+            </div>
+          </div>
         </div>
+
+        <aside className="wd-scroll-right wd-life-rail-offset" data-local-scroll="" aria-label="丹炉概要">
+          <JadeLedger
+            mode="inline"
+            subject="药效与丹炉"
+            snapshot={`等效药效 ×${(3 * (1 + stats.alchemyQualityBonus)).toFixed(1)} · 丹毒 ${formatNumber(state.pillToxicity)}`}
+            sections={[
+              {
+                id: 'kiln-bill',
+                title: '当前用料',
+                content: (
+                  <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }} className="wd-t2 wd-num">
+                    <p style={{ margin: 0 }}>{inputs}</p>
+                    <p style={{ margin: 0, color: 'var(--wd-quiet)' }}>{autoHint}</p>
+                  </div>
+                ),
+              },
+            ]}
+          />
+        </aside>
       </div>
-      {sheet === 'alchemy:inscribe' && <FormulaSlip recipe={recipe} missing={short} inputs={inputs} handCost={handCost}/>}
-      {sheet === 'alchemy:reserve' && <InkSheet id="alchemy:reserve" title="留草底线" eyebrow={`下炉 · ${mark?.name ?? recipe.name}`}>
-        <div className="kiln-slip">
-          <p>续炉按此留草，手炼仍可取用。</p>
-          <WarmOrder secondary />
-          <ul className="sheet-list">
-            {autoMaterials.map(({ id, need, owned, cost, left }) =>
-              <li key={id}><span>{HERB_MAP[id].name} · 现有 {owned}</span>
-                <CraftCueText kind={owned < need ? 'risk' : 'benefit'}>
-                  {owned < need ? `缺 ${need - owned} 株` : !cost ? '留用不扣' : left < reserve ? '留作他用' : `可余 ${left} 株`}
-                </CraftCueText></li>)}
-          </ul>
-          <p>{batch ? '已投药的不退，下一炉再按底线取用。' : '不足就等，药齐自行续上。'}</p>
-        </div>
-      </InkSheet>}
-      {sheet === 'alchemy:recipes' && <InkSheet id="alchemy:recipes" title="丹方簿">
-        {matches.some(pill => state.alchemy.signatures?.[pill.id]) && <div className="kiln-ledger" data-kiln="ledger">
-          {matches.map(pill => {
-            const entry = state.alchemy.signatures?.[pill.id];
-            if (!entry) return null;
-            return <button key={pill.id} onClick={() => openSheet(`alchemy:recipe:${pill.id}`)}>
-              <span className="kiln-seal">独门</span>
-              <b>{entry.name}</b><small>{pill.name} · {RECIPE_NOTES[entry.note].effect}</small>
-            </button>;
-          })}
-        </div>}
-        <div className="sheet-actions"><input className="ink-input" aria-label="搜索丹方" placeholder="丹名、用途或灵草" value={query} onChange={e=>setQuery(e.target.value)}/>
-          <button className="ink-action" aria-pressed={readyOnly} onClick={()=>setReadyOnly(!readyOnly)}>{readyOnly?'显示全部':'只看药齐'}</button></div>
-        {carriedRecipe && <button className="ink-action" onClick={() => openSheet('alchemy:clues')}>承证残方暗语</button>}
-        <div className="tile-grid">
-          {!matches.length && <p>没有相符丹方，试试清空搜索或显示全部。</p>}
-          {matches.map(pill => {
-            const ready = hasIngredients(pill, state.herbs, privileges.saveHerb, fire, privileges.deepMaterials);
-            return <ItemTile key={pill.id} glyph={bottle(pill)} name={pill.name}
-              marked={pill.id === recipe.id ? 'active' : ready ? 'ready' : undefined}
-              badge={state.alchemy.mastered?.[pill.id] ? '熟' : ready ? '齐' : '缺'}
-              data-guide={pill.id === recipe.id ? 'furnace-ingredients' : undefined}
-              onClick={() => openSheet(`alchemy:recipe:${pill.id}`)} />;
-          })}
-        </div>
-      </InkSheet>}
+
+      {sheet === 'alchemy:inscribe' && <FormulaSlip recipe={recipe} missing={short} inputs={inputs} handCost={handCost} />}
+
+      {sheet === 'alchemy:reserve' && (
+        <SilkScroll
+          sheetId="alchemy:reserve"
+          title="留草底线"
+          eyebrow={`下炉 · ${mark?.name ?? recipe.name}`}
+          purpose="brief"
+          onClose={closeSheet}
+          actions={<Action tone="secondary" size="compact" verb="收起" onIntent={closeSheet} />}
+        >
+          <div style={{ display: 'grid', gap: 'var(--wd-space-12)' }}>
+            <p className="wd-t2" style={{ margin: 0 }}>续炉按此留草，手炼仍可取用。</p>
+            <WarmOrder secondary />
+            <div className="wd-life-list wd-num">
+              {autoMaterials.map(({ id, need, owned, cost: c, left }) => (
+                <div key={id} className="wd-life-row">
+                  <span className="wd-t2">{HERB_MAP[id].name} · 现有 {owned}</span>
+                  <CraftCueText kind={owned < need ? 'risk' : 'benefit'}>
+                    {owned < need ? `缺 ${need - owned} 株` : !c ? '留用不扣' : left < reserve ? '留作他用' : `可余 ${left} 株`}
+                  </CraftCueText>
+                </div>
+              ))}
+            </div>
+            <p className="wd-t1" style={{ color: 'var(--wd-quiet)', margin: 0 }}>
+              {batch ? '已投药的不退，下一炉再按底线取用。' : '不足就等，药齐自行续上。'}
+            </p>
+          </div>
+        </SilkScroll>
+      )}
+
+      {sheet === 'alchemy:recipes' && (
+        <SilkScroll
+          sheetId="alchemy:recipes"
+          title="丹方簿"
+          purpose="roster"
+          wide
+          onClose={closeSheet}
+          actions={<Action tone="secondary" size="compact" verb="收起" onIntent={closeSheet} />}
+        >
+          <div style={{ display: 'grid', gap: 'var(--wd-space-12)' }}>
+            {matches.some(p => state.alchemy.signatures?.[p.id]) && (
+              <div className="wd-life-list" data-kiln="ledger">
+                {matches.map(p => {
+                  const entry = state.alchemy.signatures?.[p.id];
+                  if (!entry) return null;
+                  return (
+                    <div key={p.id} className="wd-life-row">
+                      <div>
+                        <span className="wd-life-tag" data-tone="gold">独门</span>{' '}
+                        <strong className="wd-t2">{entry.name}</strong>
+                        <p className="wd-t1" style={{ color: 'var(--wd-quiet)', margin: '2px 0 0' }}>{p.name} · {RECIPE_NOTES[entry.note].effect}</p>
+                      </div>
+                      <Action tone="secondary" size="compact" verb="查看" onIntent={() => openSheet(`alchemy:recipe:${p.id}`)} />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
+              <JadeControl
+                kind="text"
+                label="搜索丹方"
+                inputType="search"
+                placeholder="丹名、用途或灵草"
+                value={query}
+                onDraft={setQuery}
+              />
+              <div style={{ display: 'flex', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }}>
+                <Action
+                  tone="secondary"
+                  size="compact"
+                  verb={readyOnly ? '显示全部' : '只看药齐'}
+                  pressed={readyOnly}
+                  onIntent={() => setReadyOnly(!readyOnly)}
+                />
+                {carriedRecipe && (
+                  <Action tone="secondary" size="compact" verb="承证残方暗语" onIntent={() => openSheet('alchemy:clues')} />
+                )}
+              </div>
+            </div>
+
+            {!matches.length ? (
+              <p className="wd-t2" style={{ color: 'var(--wd-quiet)' }}>没有相符丹方，试试清空搜索或显示全部。</p>
+            ) : (
+              <div className="wd-life-tile-grid">
+                {matches.map(p => {
+                  const ready = hasIngredients(p, state.herbs, privileges.saveHerb, fire, privileges.deepMaterials);
+                  return (
+                    <ItemTile
+                      key={p.id}
+                      glyph={bottle(p)}
+                      name={p.name}
+                      marked={p.id === recipe.id ? 'active' : ready ? 'ready' : undefined}
+                      badge={state.alchemy.mastered?.[p.id] ? '熟' : ready ? '齐' : '缺'}
+                      data-guide={p.id === recipe.id ? 'furnace-ingredients' : undefined}
+                      onClick={() => openSheet(`alchemy:recipe:${p.id}`)}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </SilkScroll>
+      )}
+
       {sheet && selectedRecipe && (() => {
         const plainFx = !selectedRecipe.battleOnly ? evaluatePillConsume(state, selectedRecipe.id, 1, { ignoreInventory: true }) : null;
         const fineFx = fineEffect(state, selectedRecipe);
         return (
-          <InkSheet id={sheet} title={selectedRecipe.name} eyebrow={state.alchemy.mastered?.[selectedRecipe.id] ? '丹方 · 熟路' : '丹方'}>
-            {state.alchemy.signatures?.[selectedRecipe.id] && <p>
-              独门 · {state.alchemy.signatures[selectedRecipe.id]!.name} · {RECIPE_NOTES[state.alchemy.signatures[selectedRecipe.id]!.note].effect}。选此方后，交炉自动沿用。
-            </p>}
-            <SheetItem glyph={bottle(selectedRecipe)}>
-              {selectedRecipe.battleOnly ? <CraftCueText kind="benefit">{selectedRecipe.description}</CraftCueText>
-                : <PillEffects effect={plainFx} fine={fineFx} />}
-            </SheetItem>
-            {selectedRecipe.hidden?.byproductHerbId && <CraftCueText kind="benefit">
-              成丹另得 {HERB_MAP[selectedRecipe.hidden.byproductHerbId].name} ×1
-            </CraftCueText>}
-            <SceneResources section="alchemy" label="查药材与神识" />
-            <ul className="sheet-list" aria-label="丹方所需灵材">
-              {alchemyMaterials(selectedRecipe, privileges.saveHerb, fire, privileges.deepMaterials).map(([id, needed]) => (
-                <li key={id} className="recipe-material">
-                  <span><strong>{HERB_MAP[id].name}</strong><span className="ink-caption">{CODEX_MAP[HERB_MAP[id].codexId].acquisition}</span></span>
-                  <CraftCueText kind={(state.herbs[id] ?? 0) < needed ? 'risk' : 'number'}>{formatNumber(state.herbs[id] ?? 0)}/{needed}</CraftCueText>
-                </li>
-              ))}
-            </ul>
-            <div className="sheet-actions">
-              <button className="ink-primary" onClick={() => { state.selectRecipe(selectedRecipe.id); wallet.select({ kind: 'recipe', id: selectedRecipe.id }); closeSheet(); }}>{batch?'下炉改用此方':'选此丹方'}</button>
-              <button className="ink-action" onClick={() => openSheet('alchemy:recipes')}>丹方簿</button>
+          <SilkScroll
+            sheetId={sheet}
+            title={selectedRecipe.name}
+            eyebrow={state.alchemy.mastered?.[selectedRecipe.id] ? '丹方 · 熟路' : '丹方'}
+            purpose="choice"
+            onClose={closeSheet}
+            actions={
+              <>
+                <Action tone="secondary" size="compact" verb="丹方簿" onIntent={() => openSheet('alchemy:recipes')} />
+                <Action
+                  tone="battle"
+                  size="compact"
+                  verb={batch ? '下炉改用此方' : '选此丹方'}
+                  onIntent={() => {
+                    state.selectRecipe(selectedRecipe.id);
+                    wallet.select({ kind: 'recipe', id: selectedRecipe.id });
+                    closeSheet();
+                  }}
+                />
+              </>
+            }
+          >
+            <div style={{ display: 'grid', gap: 'var(--wd-space-12)' }}>
+              {state.alchemy.signatures?.[selectedRecipe.id] && (
+                <p className="wd-t2" style={{ margin: 0 }}>
+                  独门 · {state.alchemy.signatures[selectedRecipe.id]!.name} · {RECIPE_NOTES[state.alchemy.signatures[selectedRecipe.id]!.note].effect}。选此方后，交炉自动沿用。
+                </p>
+              )}
+              <SheetItem glyph={bottle(selectedRecipe)}>
+                {selectedRecipe.battleOnly ? <CraftCueText kind="benefit">{selectedRecipe.description}</CraftCueText> : <PillEffects effect={plainFx} fine={fineFx} />}
+              </SheetItem>
+              {selectedRecipe.hidden?.byproductHerbId && (
+                <CraftCueText kind="benefit">成丹另得 {HERB_MAP[selectedRecipe.hidden.byproductHerbId].name} ×1</CraftCueText>
+              )}
+              <div>
+                <SceneResources v16 section="alchemy" label="查药材与神识" />
+              </div>
+              <div className="wd-life-list" aria-label="丹方所需灵材">
+                {alchemyMaterials(selectedRecipe, privileges.saveHerb, fire, privileges.deepMaterials).map(([id, needed]) => (
+                  <div key={id} className="wd-life-row">
+                    <div>
+                      <strong className="wd-t2">{HERB_MAP[id].name}</strong>
+                      <p className="wd-t1" style={{ color: 'var(--wd-quiet)', margin: 0 }}>{CODEX_MAP[HERB_MAP[id].codexId].acquisition}</p>
+                    </div>
+                    <CraftCueText kind={(state.herbs[id] ?? 0) < needed ? 'risk' : 'number'}>
+                      {formatNumber(state.herbs[id] ?? 0)}/{needed}
+                    </CraftCueText>
+                  </div>
+                ))}
+              </div>
             </div>
-          </InkSheet>
+          </SilkScroll>
         );
       })()}
+
       {sheet === 'alchemy:experiment' && experiments && (() => {
         const ownedHerbs = HERBS.filter(herb => (state.herbs[herb.id] ?? 0) > 0);
         const unavailable = !!batch || !canTry || !canExperiment(state.herbs, first, second, privileges.protectMainHerb);
@@ -509,89 +800,146 @@ export function AlchemyPanel() {
           if (activeSlot === 0) setFirst(herbId);
           else setSecond(herbId);
           inkSynth.playChime(3);
-          setSlotPulse(prev => ({ slot: activeSlot, seq: (prev?.seq ?? 0) + 1 }));
           setActiveSlot(activeSlot === 0 ? 1 : 0);
         }
         return (
-          <InkSheet id="alchemy:experiment" title="两味试药">
-            <p>{privileges.protectMainHerb ? '第一味留用，只耗第二味一株。' : '每味一株，同种耗两株。'}
-              <CraftCueText kind="risk">配错会成废丹。</CraftCueText></p>
-            <div className="experiment-slots" role="group" aria-label="试药双槽">
-              {([0, 1] as const).map(idx => {
-                const herb = HERB_MAP[idx === 0 ? first : second];
-                const active = activeSlot === idx;
-                const pulse = slotPulse?.slot === idx ? slotPulse.seq : 0;
-                return <button key={idx} type="button" data-guide={idx === 0 ? 'alchemy-experiment' : undefined}
-                  aria-pressed={active} className={`experiment-slot-card ${active ? 'is-active-slot' : ''}`}
-                  onClick={() => setActiveSlot(idx)}>
-                  <span className="experiment-slot-head">
-                    {idx === 0 ? '第一味' : '第二味'}{active && <em>挑选此味</em>}
-                  </span>
-                  <span key={pulse} className={`experiment-slot-body ${pulse ? 'is-pulsing' : ''}`}>
-                    <InkGlyph {...herbGlyph(herb)} />
-                    <strong>{herb.name}</strong>
-                    <span className="experiment-slot-stock num-tabular">存 {formatNumber(state.herbs[herb.id] ?? 0)}</span>
-                  </span>
-                </button>;
-              })}
-            </div>
-            {ownedHerbs.length > 0 ? (
-              <div className="herb-picker-strip" role="group" aria-label="挑选灵草" data-local-scroll>
-                {ownedHerbs.map(herb => {
-                  const current = (activeSlot === 0 ? first : second) === herb.id;
-                  const used = first === herb.id || second === herb.id;
-                  return <button key={herb.id} type="button" data-rank={herb.rarity}
-                    className={`herb-picker-card ${current ? 'is-current' : used ? 'is-used' : ''}`}
-                    onClick={() => pickHerb(herb.id)} aria-label={`选入${herb.name}，库存 ${state.herbs[herb.id]}`}>
-                    <RarityFrame rank={herb.rarity} />
-                    <span className="herb-picker-badge num-tabular">{formatNumber(state.herbs[herb.id])}</span>
-                    <InkGlyph {...herbGlyph(herb)} />
-                    <span className="herb-picker-name">{herb.name}</span>
-                  </button>;
+          <SilkScroll
+            sheetId="alchemy:experiment"
+            title="两味试药"
+            purpose="choice"
+            onClose={closeSheet}
+            actions={
+              <>
+                {batch?.autoWarm && state.alchemy.autoCraft && (
+                  <Action tone="secondary" size="compact" verb="停止续炉" onIntent={state.revokeWarmOrder} />
+                )}
+                <Action tone="secondary" size="compact" verb={`残卷线索 ${state.learnedRecipes.length}/${HIDDEN_PILLS.length}`} onIntent={() => openSheet('alchemy:clues')} />
+                <Action
+                  tone="battle"
+                  size="compact"
+                  verb="投两味灵草"
+                  state={unavailable ? 'disabled' : 'idle'}
+                  onIntent={() => {
+                    state.experimentPill(first, second);
+                    if (useGameStore.getState().alchemy.batch?.experiment) closeSheet();
+                  }}
+                />
+              </>
+            }
+          >
+            <div style={{ display: 'grid', gap: 'var(--wd-space-12)' }}>
+              <p className="wd-t2" style={{ margin: 0 }}>
+                {privileges.protectMainHerb ? '第一味留用，只耗第二味一株。' : '每味一株，同种耗两株。'}
+                <CraftCueText kind="risk">配错会成废丹。</CraftCueText>
+              </p>
+              <div className="wd-experiment-slots" role="group" aria-label="试药双槽">
+                {([0, 1] as const).map(idx => {
+                  const herb = HERB_MAP[idx === 0 ? first : second];
+                  const active = activeSlot === idx;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      data-guide={idx === 0 ? 'alchemy-experiment' : undefined}
+                      aria-pressed={active}
+                      className="wd-experiment-slot"
+                      onClick={() => setActiveSlot(idx)}
+                    >
+                      <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>{idx === 0 ? '第一味' : '第二味'}{active ? ' · 挑选' : ''}</span>
+                      <InkGlyph {...herbGlyph(herb)} />
+                      <strong className="wd-t2">{herb.name}</strong>
+                      <span className="wd-t1 wd-num" style={{ color: 'var(--wd-quiet)' }}>存 {formatNumber(state.herbs[herb.id] ?? 0)}</span>
+                    </button>
+                  );
                 })}
               </div>
-            ) : <button className="ink-action" onClick={() => navigateTo('cave')}>灵草已尽 · 去灵田</button>}
-            {!canTry ? <DaoGate id="alchemy_sage" tier={1} /> : batch && <p>先候炉中丹成，再投两味。</p>}
-            <div className="sheet-actions">
-              {batch?.autoWarm && state.alchemy.autoCraft && <button type="button" className="ink-action" onClick={state.revokeWarmOrder}>停止续炉</button>}
-              <button type="button" className="ink-primary" disabled={unavailable}
-                onClick={() => { state.experimentPill(first, second); if (useGameStore.getState().alchemy.batch?.experiment) closeSheet(); }}>投两味灵草</button>
-              <button type="button" className="ink-action" onClick={() => openSheet('alchemy:clues')}>残卷线索 {state.learnedRecipes.length}/{HIDDEN_PILLS.length}</button>
+              {ownedHerbs.length > 0 ? (
+                <div className="wd-herb-strip" role="group" aria-label="挑选灵草">
+                  {ownedHerbs.map(herb => (
+                    <Action
+                      key={herb.id}
+                      tone={(activeSlot === 0 ? first : second) === herb.id ? 'battle' : 'secondary'}
+                      size="compact"
+                      verb={herb.name}
+                      price={`存 ${formatNumber(state.herbs[herb.id])}`}
+                      onIntent={() => pickHerb(herb.id)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <Action tone="secondary" size="compact" verb="灵草已尽 · 去灵田" onIntent={() => navigateTo('cave')} />
+              )}
+              {!canTry ? <DaoGate id="alchemy_sage" tier={1} /> : batch && <p className="wd-t2">先候炉中丹成，再投两味。</p>}
             </div>
-          </InkSheet>
+          </SilkScroll>
         );
       })()}
-      {sheet === 'alchemy:clues' && <InkSheet id="alchemy:clues" title="残卷线索">
-        <ul className="sheet-list" data-guide="alchemy-clues" tabIndex={-1}>
-          {!clueRecipes.length && <li>
-            <p>尚无残方。去灵田采药、闯塔或派分身游历，都能寻到线索。</p>
-            <button className="ink-action" onClick={() => navigateTo('cave')}>去灵田</button>
-          </li>}
-          {clueRecipes.map((pill) => {
-            const learned = state.learnedRecipes.includes(pill.id);
-            const hasClue = clues.some(c => !c.recipeId || c.recipeId === pill.id);
-            const herbs = Object.keys(pill.ingredients).map(id => HERB_MAP[id].name).join('与');
-            return <li key={pill.id}>
-              <div>
-                {learned ? <CraftCueText kind="benefit">已悟 · {pill.name}</CraftCueText> : pill.hidden!.hint}
-                {pill.id === carriedRecipe && <small> · 承证暗语</small>}
+
+      {sheet === 'alchemy:clues' && (
+        <SilkScroll
+          sheetId="alchemy:clues"
+          title="残卷线索"
+          purpose="brief"
+          onClose={closeSheet}
+          actions={
+            canTry
+              ? <Action tone="battle" size="compact" verb="两味试药" onIntent={() => openSheet('alchemy:experiment')} />
+              : <Action tone="secondary" size="compact" verb="收起" onIntent={closeSheet} />
+          }
+        >
+          <div className="wd-life-list" data-guide="alchemy-clues" tabIndex={-1}>
+            {!clueRecipes.length && (
+              <div className="wd-life-row">
+                <p className="wd-t2" style={{ margin: 0 }}>尚无残方。去灵田采药、闯塔或派分身游历，都能寻到线索。</p>
+                <Action tone="secondary" size="compact" verb="去灵田" onIntent={() => navigateTo('cave')} />
               </div>
-              {!learned && hasClue && <p>试投 <CraftCueText kind="benefit">{herbs}</CraftCueText></p>}
-            </li>;
-          })}
-        </ul>
-        {canTry ? <button className="ink-action justify-self-start" onClick={() => openSheet('alchemy:experiment')}>两味试药</button>
-          : <DaoGate id="alchemy_sage" tier={1} />}
-      </InkSheet>}
-      {sheet === 'alchemy:pills' && <InkSheet id="alchemy:pills" title="丹药玉瓶">
-        <div className="tile-grid" data-guide="alchemy-pills">
-          {!inventory.length && <button className="ink-action" onClick={() => openSheet('alchemy:recipes')}>玉瓶尚空 · 看丹方</button>}
-          {inventory.map((pill) => (
-            <ItemTile key={pill.id} name={bottleName(pill, state.alchemy)} glyph={bottle(pill)} badge={state.pills[pill.id] ?? 0}
-              onClick={() => openSheet(`alchemy:pill:${pill.id}`)} />
-          ))}
-        </div>
-      </InkSheet>}
+            )}
+            {clueRecipes.map((p) => {
+              const learned = state.learnedRecipes.includes(p.id);
+              const hasClue = clues.some(c => !c.recipeId || c.recipeId === p.id);
+              const herbs = Object.keys(p.ingredients).map(id => HERB_MAP[id].name).join('与');
+              return (
+                <div key={p.id} className="wd-life-row">
+                  <div>
+                    <div className="wd-t2">
+                      {learned ? <CraftCueText kind="benefit">已悟 · {p.name}</CraftCueText> : p.hidden!.hint}
+                      {p.id === carriedRecipe && <small> · 承证暗语</small>}
+                    </div>
+                    {!learned && hasClue && <p className="wd-t1" style={{ margin: '4px 0 0' }}>试投 <CraftCueText kind="benefit">{herbs}</CraftCueText></p>}
+                  </div>
+                </div>
+              );
+            })}
+            {!canTry && <DaoGate id="alchemy_sage" tier={1} />}
+          </div>
+        </SilkScroll>
+      )}
+
+      {sheet === 'alchemy:pills' && (
+        <SilkScroll
+          sheetId="alchemy:pills"
+          title="丹药玉瓶"
+          purpose="roster"
+          onClose={closeSheet}
+          actions={<Action tone="secondary" size="compact" verb="收起" onIntent={closeSheet} />}
+        >
+          <div className="wd-life-tile-grid" data-guide="alchemy-pills">
+            {!inventory.length && (
+              <Action tone="secondary" size="compact" verb="玉瓶尚空 · 看丹方" onIntent={() => openSheet('alchemy:recipes')} />
+            )}
+            {inventory.map((p) => (
+              <ItemTile
+                key={p.id}
+                name={bottleName(p, state.alchemy)}
+                glyph={bottle(p)}
+                badge={state.pills[p.id] ?? 0}
+                onClick={() => openSheet(`alchemy:pill:${p.id}`)}
+              />
+            ))}
+          </div>
+        </SilkScroll>
+      )}
+
       {sheet && selectedPill && (() => {
         const hasSurplusOps = !selectedPill.potency && !selectedPill.battleOnly && !!PILL_MAP[selectedPill.id + '_fine'];
         const surplusCount = hasSurplusOps ? basePillSurplus(state, selectedPill.id) : 0;
@@ -606,121 +954,227 @@ export function AlchemyPanel() {
         const activeShare = singleFx ? (singleFx.combinedUsed > 0 ? singleFx.combinedShare : singleFx.manualShare) : 0;
         const sharePct = activeShare > 0 ? `${Number((activeShare * 100).toFixed(2))}% 本境` : '';
         return (
-          <InkSheet id={sheet} title={bottleName(selectedPill, state.alchemy)} eyebrow={`库存 ${qty} 枚`}>
-            <SheetItem glyph={bottle(selectedPill)}>
-              {selectedPill.battleOnly ? <CraftCueText kind="benefit">{selectedPill.description}</CraftCueText>
-                : <PillEffects effect={singleFx} share={sharePct} />}
-            </SheetItem>
-            {singleFx && singleFx.uncappedScaledBonus > 0 && <p className="ink-caption num-tabular">
-              {singleFx.remainingAllowance > 0
-                ? <>本境加速余量 <CraftCueText kind="number">{formatNumber(singleFx.remainingAllowance)}</CraftCueText>
-                  {combinedStock > 0 && ` · 含合炼上品 ${combinedStock} 枚（本境 0.5%）`}</>
-                : '本境加速已满，只计基础药力、神识和丹毒。'}
-            </p>}
-            {trial?.rules.forbidPills && <CraftCueText kind="risk">绝丹证道 · 禁服丹药</CraftCueText>}
-            {medicineBonus > 1 && <CraftCueText kind="benefit">永久药效 +{Math.round((medicineBonus - 1) * 100)}%</CraftCueText>}
-
-            <div className="sheet-actions">
-              {selectedPill.battleOnly ? <button className="ink-primary" onClick={() => openSheet('alchemy:battle:0')}>装入战备</button> :
-                [1, 5].filter(n => n === 1 || qty >= n).map(n => <button key={n} className={n === 1 ? 'ink-primary' : 'ink-action'}
-                  disabled={qty < n || trial?.rules.forbidPills} onClick={() => state.consumePill(selectedPill.id, n)}>
-                  {n === 1 ? '服用' : '服用 ×5'}
-                </button>)}
-              <button className="ink-action" onClick={() => openSheet('alchemy:pills')}>返回玉瓶</button>
+          <SilkScroll
+            sheetId={sheet}
+            title={bottleName(selectedPill, state.alchemy)}
+            eyebrow={`库存 ${qty} 枚`}
+            purpose="choice"
+            onClose={closeSheet}
+            actions={
+              <>
+                <Action tone="secondary" size="compact" verb="返回玉瓶" onIntent={() => openSheet('alchemy:pills')} />
+                {selectedPill.battleOnly ? (
+                  <Action tone="battle" size="compact" verb="装入战备" onIntent={() => openSheet('alchemy:battle:0')} />
+                ) : (
+                  [1, 5].filter(n => n === 1 || qty >= n).map(n => (
+                    <Action
+                      key={n}
+                      tone={n === 1 ? 'battle' : 'secondary'}
+                      size="compact"
+                      verb={n === 1 ? '服用' : '服用 ×5'}
+                      state={qty < n || trial?.rules.forbidPills ? 'disabled' : 'idle'}
+                      onIntent={() => state.consumePill(selectedPill.id, n)}
+                    />
+                  ))
+                )}
+              </>
+            }
+          >
+            <div style={{ display: 'grid', gap: 'var(--wd-space-12)' }}>
+              <SheetItem glyph={bottle(selectedPill)}>
+                {selectedPill.battleOnly ? <CraftCueText kind="benefit">{selectedPill.description}</CraftCueText> : <PillEffects effect={singleFx} share={sharePct} />}
+              </SheetItem>
+              {singleFx && singleFx.uncappedScaledBonus > 0 && (
+                <p className="wd-t1 wd-num" style={{ color: 'var(--wd-quiet)', margin: 0 }}>
+                  {singleFx.remainingAllowance > 0
+                    ? `本境加速余量 ${formatNumber(singleFx.remainingAllowance)}${combinedStock > 0 ? ` · 含合炼上品 ${combinedStock} 枚（本境 0.5%）` : ''}`
+                    : '本境加速已满，只计基础药力、神识和丹毒。'}
+                </p>
+              )}
+              {trial?.rules.forbidPills && <OneLine kind="risk" value="绝丹证道 · 禁服丹药" />}
+              {medicineBonus > 1 && <OneLine kind="progress" value={`永久药效 +${Math.round((medicineBonus - 1) * 100)}%`} />}
+              {hasSurplusOps && (
+                <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
+                  <span className="wd-t2 wd-num">余丹化用 · 保留 20 枚（可用 {surplusCount} 枚）</span>
+                  {surplusCount > 0 && (
+                    <div style={{ display: 'flex', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }}>
+                      <Action
+                        tone="secondary"
+                        size="compact"
+                        verb="十丹合一"
+                        price={`耗 15 神识${fine && fine.totalQi > 0 ? ` · +${formatNumber(fine.totalQi)}` : ''}`}
+                        state={!combinePills(state, selectedPill.id) ? 'disabled' : 'idle'}
+                        onIntent={() => state.combineBasePills(selectedPill.id)}
+                      />
+                      {fireUnlocked && battleFusion && (
+                        <Action
+                          tone="secondary"
+                          size="compact"
+                          verb={`凝成${PILL_MAP[battleFusion].name}`}
+                          price="耗 10 丹、15 神识"
+                          state={!combinePills(state, selectedPill.id, battleFusion) ? 'disabled' : 'idle'}
+                          onIntent={() => state.combineBasePills(selectedPill.id, battleFusion)}
+                        />
+                      )}
+                      <Action
+                        tone="secondary"
+                        size="compact"
+                        verb="丹气反哺"
+                        price={refineTemperDelta > 0 ? `淬体 +${formatNumber(refineTemperDelta)}` : '余丹化灵'}
+                        state={!refinePreview ? 'disabled' : 'idle'}
+                        onIntent={() => state.refineBasePills(selectedPill.id)}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
-            {hasSurplusOps && <div className="pill-surplus-group">
-              <div className="pill-group-head num-tabular">
-                <span>余丹化用 · 保留 20 枚</span>
-                <CraftCueText kind="number">可用 {surplusCount} 枚</CraftCueText>
-              </div>
-              {surplusCount > 0 && <div className="pill-surplus-actions">
-                <button className="ink-action pill-surplus-btn" disabled={!combinePills(state, selectedPill.id)}
-                  onClick={() => state.combineBasePills(selectedPill.id)}>
-                  <strong>十丹合一</strong>
-                  <small><CraftCueText kind="risk">耗 15 神识</CraftCueText> · 上品{fine && fine.totalQi > 0 && ` +${formatNumber(fine.totalQi)}`}</small>
-                </button>
-                {fireUnlocked && battleFusion && <button className="ink-action pill-surplus-btn"
-                  disabled={!combinePills(state, selectedPill.id, battleFusion)}
-                  onClick={() => state.combineBasePills(selectedPill.id, battleFusion)}>
-                  <strong>凝成{PILL_MAP[battleFusion].name}</strong>
-                  <small><CraftCueText kind="risk">耗 10 丹、15 神识</CraftCueText></small>
-                </button>}
-                <button className="ink-action pill-surplus-btn" disabled={!refinePreview}
-                  onClick={() => state.refineBasePills(selectedPill.id)}>
-                  <strong>丹气反哺</strong>
-                  <small>{refineTemperDelta > 0 ? `淬体 +${formatNumber(refineTemperDelta)}` : '余丹化灵'}</small>
-                </button>
-              </div>}
-            </div>}
-          </InkSheet>
+          </SilkScroll>
         );
       })()}
-      {sheet === 'alchemy:fires' && <InkSheet id="alchemy:fires" title="异火匣">
-        <div className="tile-grid" data-guide="alchemy-fires">
-          {(Object.keys(SPIRIT_FIRES) as SpiritFireId[]).map(id => {
-            const item = SPIRIT_FIRES[id];
-            const owned = state.spiritFires.includes(id);
-            return <ItemTile key={id} name={item.name} short={item.short} glyph={{ kind: 'hearth', tone: owned ? 'violet' : 'gold' }}
-              className={owned ? undefined : 'v5-veiled-item'} badge={id === fire ? '在炉' : owned ? '已得' : '未见'}
-              onClick={() => openSheet(`alchemy:fire:${id}`)} />;
-          })}
-        </div>
-        {!fireUnlocked && <DaoGate id="alchemy_sage" tier={2} />}
-        {state.spiritFire && <button className="ink-action" onClick={() => changeFlame(null)}>收起炉火</button>}
-      </InkSheet>}
-      {sheet && fireId && inspectedFire && <InkSheet id={sheet} title={inspectedFire.name} eyebrow={inspectedFire.hint}>
-        <SheetItem glyph={{ kind: 'hearth', tone: 'violet' }}><CraftCueText kind="benefit">{inspectedFire.effect}</CraftCueText></SheetItem>
-        {!fireUnlocked ? <DaoGate id="alchemy_sage" tier={2} /> :
-          state.spiritFires.includes(fireId) && <button className="ink-primary" onClick={() => changeFlame(fireId)}>引火入炉</button>}
-        {batch && <p>此炉已定火候，下炉起用。</p>}
-      </InkSheet>}
-      {sheet && slotIndex !== null && <InkSheet id={sheet} title={`战备丹位 ${slotIndex + 1}`}>
-        <p>登塔或上擂台时，各丹位耗 <CraftCueText kind="risk">1 枚</CraftCueText>。同效取强。</p>
-        <div className="tile-grid" data-guide={slotIndex === 0 ? 'alchemy-battle-0' : undefined} tabIndex={-1}>
-          {battleStock.length ? battleStock.map(pill => (
-            <ItemTile key={pill.id} name={pill.name} glyph={bottle(pill)} badge={state.pills[pill.id]}
-              title={pill.description} marked={state.battlePillSlots[slotIndex] === pill.id ? 'active' : undefined}
-              disabled={!fireUnlocked}
-              onClick={() => { if (state.setBattlePill(slotIndex, pill.id)) closeSheet(); }} />
-          )) : <button className="ink-action" onClick={() => openSheet('alchemy:recipes')}>尚无战备丹 · 看丹方</button>}
-        </div>
-        {!fireUnlocked && <DaoGate id="alchemy_sage" tier={2} />}
-        {state.battlePillSlots[slotIndex] && <button className="ink-action" onClick={() => { if (state.setBattlePill(slotIndex, null)) closeSheet(); }}>卸下此丹</button>}
-      </InkSheet>}
-      {sheet === 'alchemy:settings' && <InkSheet id="alchemy:settings" title="炉务" eyebrow={`下炉 · ${recipe.name} · ${inputs}`}>
-        <FlamePicker mode={state.alchemy.fireMode} onChange={turnFire} guide />
-        <FireReading plan={nextPlan} />
-        {batch && <p>炉中火候已定，换火只改下一炉。</p>}
-        <div className="kiln-docket" role="group" aria-label="丹炉照料">
-          <WarmOrder secondary />
-          <button data-kiln="reserve" onClick={() => openSheet('alchemy:reserve')}>留草 {reserve} 株</button>
-          <button data-kiln="inscribe" onClick={() => openSheet('alchemy:inscribe')}>{mark ? '改方' : '题方'}</button>
-        </div>
-        <p>{autoHint}</p>
-        {state.alchemy.autoCraft && !autoWarmAvailable && <CraftCueText kind="risk">续炉暂停 · 请用文火和普通丹方{fire ? '，并收起异火' : ''}。</CraftCueText>}
-        <p className="kiln-effects">
-          <CraftCueText kind="risk">有效丹毒 {formatNumber(effectiveToxicity(state.pillToxicity, stats.lawRules?.toxinThreshold))}</CraftCueText>
-          <CraftCueText kind="number">毒伤 ×{stats.poisonDamageMultiplier.toFixed(2)}</CraftCueText>
-        </p>
-        <div className="sheet-actions">
-          {canTry && !experiments && <button className="ink-action" onClick={() => openSheet('alchemy:experiment')}>两味试药</button>}
-          {fireUnlocked && !advanced && <>
-            <button className="ink-action" onClick={() => openSheet('alchemy:fires')}>异火纳炉</button>
-            {state.battlePillSlots.map((_, i) => <button key={i} className="ink-action" onClick={() => openSheet(`alchemy:battle:${i}`)}>战备丹位 {i + 1}</button>)}
-          </>}
-        </div>
-        <div className="kiln-rule-wrap">
-          <JadePopover title="炼丹要诀 · 怎样炼出上品？" trigger="ⓘ 怎样炼出上品？">
-            <p>炉温达到 <CraftCueText kind="number">{SUPPRESSION_THRESHOLD}</CraftCueText> 时点炉心 <CraftCueText kind="action">压炉</CraftCueText>，
-              <CraftCueText kind="risk">耗 {suppressionCost(nextPlan)} 神识</CraftCueText>，
-              <CraftCueText kind="benefit">压成 {2 + (destiny?.bonusPills ?? 0)} 枚</CraftCueText>。早压未必出上品。</p>
-            <p>温炉不会炸炉。接火手炼后，原药不退，重新计时。</p>
-            {advanced && alchemyTrialUnlocked(state) && <p>遇异变丹劫，改看进度尺；务必在金窗内亲手镇焰。</p>}
-            {nextPlan.corrupted && <p>魔火或水克火会使炸炉留下淬煞废丹。</p>}
-            {hasFurnaceClone(state) && <p>分身代管时消耗本体神识压炉。</p>}
-          </JadePopover>
-        </div>
-      </InkSheet>}
-    </SceneFrame>
+
+      {sheet === 'alchemy:fires' && (
+        <SilkScroll
+          sheetId="alchemy:fires"
+          title="异火匣"
+          purpose="choice"
+          onClose={closeSheet}
+          actions={
+            state.spiritFire
+              ? <Action tone="secondary" size="compact" verb="收起炉火" onIntent={() => changeFlame(null)} />
+              : <Action tone="secondary" size="compact" verb="收起" onIntent={closeSheet} />
+          }
+        >
+          <div style={{ display: 'grid', gap: 'var(--wd-space-12)' }}>
+            <div className="wd-life-tile-grid" data-guide="alchemy-fires">
+              {(Object.keys(SPIRIT_FIRES) as SpiritFireId[]).map(id => {
+                const item = SPIRIT_FIRES[id];
+                const owned = state.spiritFires.includes(id);
+                return (
+                  <ItemTile
+                    key={id}
+                    name={item.name}
+                    short={item.short}
+                    glyph={{ kind: 'hearth', tone: owned ? 'violet' : 'gold' }}
+                    badge={id === fire ? '在炉' : owned ? '已得' : '未见'}
+                    onClick={() => openSheet(`alchemy:fire:${id}`)}
+                  />
+                );
+              })}
+            </div>
+            {!fireUnlocked && <DaoGate id="alchemy_sage" tier={2} />}
+          </div>
+        </SilkScroll>
+      )}
+
+      {sheet && fireId && inspectedFire && (
+        <SilkScroll
+          sheetId={sheet}
+          title={inspectedFire.name}
+          eyebrow={inspectedFire.hint}
+          purpose="confirm"
+          onClose={closeSheet}
+          actions={
+            fireUnlocked && state.spiritFires.includes(fireId)
+              ? <Action tone="battle" size="compact" verb="引火入炉" onIntent={() => changeFlame(fireId)} />
+              : <Action tone="secondary" size="compact" verb="收起" onIntent={closeSheet} />
+          }
+        >
+          <div style={{ display: 'grid', gap: 'var(--wd-space-12)' }}>
+            <SheetItem glyph={{ kind: 'hearth', tone: 'violet' }}>
+              <CraftCueText kind="benefit">{inspectedFire.effect}</CraftCueText>
+            </SheetItem>
+            {!fireUnlocked && <DaoGate id="alchemy_sage" tier={2} />}
+            {batch && <p className="wd-t2" style={{ margin: 0 }}>此炉已定火候，下炉起用。</p>}
+          </div>
+        </SilkScroll>
+      )}
+
+      {sheet && slotIndex !== null && (
+        <SilkScroll
+          sheetId={sheet}
+          title={`战备丹位 ${slotIndex + 1}`}
+          purpose="choice"
+          onClose={closeSheet}
+          actions={
+            state.battlePillSlots[slotIndex]
+              ? <Action tone="secondary" size="compact" verb="卸下此丹" onIntent={() => { if (state.setBattlePill(slotIndex, null)) closeSheet(); }} />
+              : <Action tone="secondary" size="compact" verb="收起" onIntent={closeSheet} />
+          }
+        >
+          <div style={{ display: 'grid', gap: 'var(--wd-space-12)' }}>
+            <p className="wd-t2" style={{ margin: 0 }}>登塔或上擂台时，各丹位耗 1 枚。同效取强。</p>
+            <div className="wd-life-tile-grid" data-guide={slotIndex === 0 ? 'alchemy-battle-0' : undefined} tabIndex={-1}>
+              {battleStock.length ? battleStock.map(p => (
+                <ItemTile
+                  key={p.id}
+                  name={p.name}
+                  glyph={bottle(p)}
+                  badge={state.pills[p.id]}
+                  title={p.description}
+                  marked={state.battlePillSlots[slotIndex] === p.id ? 'active' : undefined}
+                  disabled={!fireUnlocked}
+                  onClick={() => { if (state.setBattlePill(slotIndex, p.id)) closeSheet(); }}
+                />
+              )) : (
+                <Action tone="secondary" size="compact" verb="尚无战备丹 · 看丹方" onIntent={() => openSheet('alchemy:recipes')} />
+              )}
+            </div>
+            {!fireUnlocked && <DaoGate id="alchemy_sage" tier={2} />}
+          </div>
+        </SilkScroll>
+      )}
+
+      {sheet === 'alchemy:settings' && (
+        <SilkScroll
+          sheetId="alchemy:settings"
+          title="炉务"
+          eyebrow={`下炉 · ${recipe.name} · ${inputs}`}
+          purpose="choice"
+          onClose={closeSheet}
+          actions={<Action tone="secondary" size="compact" verb="收起" onIntent={closeSheet} />}
+        >
+          <div style={{ display: 'grid', gap: 'var(--wd-space-12)' }}>
+            <FlamePicker mode={state.alchemy.fireMode} onChange={turnFire} guide />
+            <FireReading plan={nextPlan} />
+            {batch && <p className="wd-t2" style={{ margin: 0 }}>炉中火候已定，换火只改下一炉。</p>}
+            <div style={{ display: 'flex', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }} role="group" aria-label="丹炉照料">
+              <WarmOrder secondary />
+              <Action tone="secondary" size="compact" verb={`留草 ${reserve} 株`} dataAttrs={{ 'data-kiln': 'reserve' }} onIntent={() => openSheet('alchemy:reserve')} />
+              <Action tone="secondary" size="compact" verb={mark ? '改方' : '题方'} dataAttrs={{ 'data-kiln': 'inscribe' }} onIntent={() => openSheet('alchemy:inscribe')} />
+            </div>
+            <p className="wd-t2" style={{ color: 'var(--wd-quiet)', margin: 0 }}>{autoHint}</p>
+            {state.alchemy.autoCraft && !autoWarmAvailable && (
+              <OneLine kind="risk" value={`续炉暂停 · 请用文火和普通丹方${fire ? '，并收起异火' : ''}。`} />
+            )}
+            <p className="wd-t2 wd-num" style={{ margin: 0 }}>
+              有效丹毒 {formatNumber(effectiveToxicity(state.pillToxicity, stats.lawRules?.toxinThreshold))} · 毒伤 ×{stats.poisonDamageMultiplier.toFixed(2)}
+            </p>
+            <div style={{ display: 'flex', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }}>
+              {canTry && !experiments && <Action tone="secondary" size="compact" verb="两味试药" onIntent={() => openSheet('alchemy:experiment')} />}
+              {fireUnlocked && !advanced && (
+                <>
+                  <Action tone="secondary" size="compact" verb="异火纳炉" onIntent={() => openSheet('alchemy:fires')} />
+                  {state.battlePillSlots.map((_, i) => (
+                    <Action key={i} tone="secondary" size="compact" verb={`战备丹位 ${i + 1}`} onIntent={() => openSheet(`alchemy:battle:${i}`)} />
+                  ))}
+                </>
+              )}
+            </div>
+            <JadeControl kind="disclosure" label="炼丹要诀 · 怎样炼出上品？">
+              <div style={{ display: 'grid', gap: 6 }} className="wd-t2">
+                <p style={{ margin: 0 }}>
+                  炉温达到 {SUPPRESSION_THRESHOLD} 时点炉心压炉，耗 {suppressionCost(nextPlan)} 神识，压成 {2 + (destiny?.bonusPills ?? 0)} 枚。早压未必出上品。
+                </p>
+                <p style={{ margin: 0 }}>温炉不会炸炉。接火手炼后，原药不退，重新计时。</p>
+                {advanced && alchemyTrialUnlocked(state) && <p style={{ margin: 0 }}>遇异变丹劫，改看进度尺；务必在金窗内亲手镇焰。</p>}
+                {nextPlan.corrupted && <p style={{ margin: 0 }}>魔火或水克火会使炸炉留下淬煞废丹。</p>}
+                {hasFurnaceClone(state) && <p style={{ margin: 0 }}>分身代管时消耗本体神识压炉。</p>}
+              </div>
+            </JadeControl>
+          </div>
+        </SilkScroll>
+      )}
+    </section>
   );
 }

@@ -1,0 +1,561 @@
+/* V16 G3-A · 洞府、控火丹房与熟务托付（Delegation）
+   Strictly layered in @layer scenes under :where([data-ui="v16"]), Universe A celadon & parchment. */
+
+@layer scenes {
+  /* === Shared Life Scene Shell (Cave & Alchemy) === */
+  :where([data-ui="v16"][data-scene="cave"]),
+  :where([data-ui="v16"][data-scene="alchemy"]) {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .wd-scene-seal,
+  :where([data-ui="v16"][data-scene="alchemy"]) .wd-scene-seal {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  :where([data-ui="v16"]) .wd-life-backdrop {
+    position: absolute;
+    inset: calc(-1 * var(--wd-hud-h)) 0 calc(-1 * var(--wd-dock-h));
+    z-index: var(--wd-z-view);
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 20% 14%, rgba(243, 233, 200, 0.88), transparent 54%),
+      linear-gradient(180deg, var(--wd-azure) 0%, var(--wd-sky) 48%, var(--wd-mist) 100%);
+  }
+
+  :where([data-ui="v16"]) .wd-life-backdrop-art {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 44%;
+    opacity: 0.34;
+  }
+
+  :where([data-ui="v16"]) .wd-life-backdrop-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(216, 236, 233, 0.6) 0%, rgba(246, 237, 215, 0.22) 55%, rgba(246, 237, 215, 0.78) 100%);
+  }
+
+  :where([data-ui="v16"]) .wd-life-scroll {
+    position: relative;
+    z-index: var(--wd-z-actor);
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    padding: 60px var(--wd-gutter) var(--wd-space-16);
+    overflow-y: auto;
+  }
+
+  :where([data-ui="v16"]) .wd-life-rail-offset {
+    padding-top: 60px;
+  }
+
+  :where([data-ui="v16"]) .wd-life-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    padding: var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(24, 54, 57, 0.16);
+    background: var(--wd-paper-veil);
+    color: var(--wd-ink);
+    box-shadow: var(--wd-shadow);
+  }
+
+  :where([data-ui="v16"]) .wd-life-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wd-space-4);
+    padding: 2px var(--wd-space-8);
+    border-radius: var(--wd-radius-round);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+    font-size: var(--wd-t1);
+    line-height: var(--wd-lh1);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"]) .wd-life-tag[data-tone="jade"] {
+    border-color: rgba(21, 97, 84, 0.42);
+    background: rgba(21, 97, 84, 0.1);
+    color: var(--wd-jade);
+  }
+
+  :where([data-ui="v16"]) .wd-life-tag[data-tone="gold"] {
+    border-color: rgba(122, 76, 23, 0.42);
+    background: rgba(234, 193, 109, 0.24);
+    color: var(--wd-ochre);
+  }
+
+  :where([data-ui="v16"]) .wd-life-tag[data-tone="loss"] {
+    border-color: rgba(152, 61, 50, 0.44);
+    background: rgba(152, 61, 50, 0.1);
+    color: var(--wd-loss);
+  }
+
+  /* === Delegation (传令玉符 · P06 + P09) === */
+  :where([data-ui="v16"]) .wd-duty-paper {
+    display: grid;
+    gap: var(--wd-space-12);
+  }
+
+  :where([data-ui="v16"]) .wd-duty-fields {
+    display: grid;
+    gap: var(--wd-space-12);
+  }
+
+  :where([data-ui="v16"]) .wd-duty-fields[aria-disabled="true"] {
+    opacity: 0.68;
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"]) .wd-duty-quote {
+    padding: var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(21, 97, 84, 0.28);
+    background: var(--wd-silk);
+    font-size: var(--wd-t2);
+    line-height: var(--wd-lh2);
+    color: var(--wd-ink);
+    margin: 0;
+  }
+
+  :where([data-ui="v16"]) .wd-duty-paper[data-eligible="no"] .wd-duty-quote {
+    border-color: rgba(152, 61, 50, 0.36);
+    color: var(--wd-loss);
+  }
+
+  :where([data-ui="v16"]) .wd-duty-rows {
+    display: grid;
+    gap: var(--wd-space-4);
+    padding: var(--wd-space-8) var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    background: var(--wd-paper);
+    font-size: var(--wd-t1);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"]) .wd-duty-rows ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+  }
+
+  /* === Cave Panel (洞府阵盘) === */
+  :where([data-ui="v16"][data-scene="cave"]) .wd-cave-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--wd-space-4);
+    flex-wrap: wrap;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .wd-cave-board-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-board {
+    position: relative;
+    inline-size: min(100%, 460px);
+    aspect-ratio: 1;
+    border-radius: var(--wd-radius-sheet);
+    border: 1.5px solid rgba(21, 97, 84, 0.34);
+    background: rgba(23, 52, 56, 0.88);
+    box-shadow: var(--wd-shadow-lift);
+    overflow: hidden;
+    padding: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-board.has-cycle {
+    border-color: var(--wd-gold);
+    box-shadow: 0 0 0 2px rgba(234, 193, 109, 0.45), var(--wd-shadow-lift);
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 5px;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-tile {
+    position: relative;
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(199, 230, 222, 0.24);
+    background: rgba(246, 237, 215, 0.12);
+    overflow: hidden;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-tile.plot-pinned,
+  :where([data-ui="v16"][data-scene="cave"]) .cave-tile.is-drop-target {
+    border-color: var(--wd-gold);
+    background: rgba(234, 193, 109, 0.24);
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-tile.is-drop-invalid {
+    border-color: var(--wd-cinnabar-light);
+    background: rgba(152, 61, 50, 0.28);
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-tile.in-formation {
+    border-color: rgba(135, 222, 190, 0.54);
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-tile-action {
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    display: grid;
+    place-items: center;
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    color: var(--wd-silk);
+    cursor: pointer;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-empty-mark {
+    opacity: 0.48;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-element {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-level-badge {
+    position: absolute;
+    right: 3px;
+    bottom: 2px;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(23, 52, 56, 0.84);
+    color: var(--wd-gold);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.1;
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-kept,
+  :where([data-ui="v16"][data-scene="cave"]) .cave-placement-hint,
+  :where([data-ui="v16"][data-scene="cave"]) .placement-rate {
+    position: absolute;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.1;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(23, 52, 56, 0.86);
+    color: var(--wd-jade-light);
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-kept { top: 2px; right: 2px; color: var(--wd-gold); }
+  :where([data-ui="v16"][data-scene="cave"]) .cave-placement-hint { bottom: 2px; left: 2px; }
+  :where([data-ui="v16"][data-scene="cave"]) .placement-rate { top: 2px; right: 2px; }
+
+  :where([data-ui="v16"][data-scene="cave"]) .plot-name {
+    position: absolute;
+    bottom: 4px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(23, 52, 56, 0.82);
+    color: var(--wd-silk);
+    font-size: 10px;
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-farm-meter {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 3px;
+    block-size: 4px;
+    border-radius: var(--wd-radius-round);
+    background: rgba(255, 248, 230, 0.24);
+    overflow: hidden;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-farm-meter > span {
+    display: block;
+    block-size: 100%;
+    background: var(--wd-jade-light);
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-links {
+    position: absolute;
+    inset: var(--wd-space-8);
+    inline-size: calc(100% - 16px);
+    block-size: calc(100% - 16px);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-vein-base {
+    fill: none;
+    stroke-width: 0.04;
+    stroke-linecap: round;
+    opacity: 0.72;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-vein-base.generate { stroke: var(--wd-jade-light); }
+  :where([data-ui="v16"][data-scene="cave"]) .cave-vein-base.counter { stroke: var(--wd-cinnabar-light); stroke-dasharray: 0.08 0.06; }
+  :where([data-ui="v16"][data-scene="cave"]) .cave-vein-base.resonate { stroke: var(--wd-gold); }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-cycle-base {
+    fill: rgba(234, 193, 109, 0.08);
+    stroke: var(--wd-gold);
+    stroke-width: 0.045;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-leyline-mark {
+    position: absolute;
+    inset: 4px;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    opacity: 0.74;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-leyline-svg {
+    inline-size: 24px;
+    block-size: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-leyline-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: var(--wd-radius-round);
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-tools-strip {
+    display: flex;
+    align-items: center;
+    gap: var(--wd-space-8);
+    overflow-x: auto;
+    padding-bottom: var(--wd-space-4);
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-drag-ghost {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 90;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-8) var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-plinth-veil);
+    color: var(--wd-silk);
+    border: var(--wd-border) solid var(--wd-gold);
+    box-shadow: var(--wd-shadow-lift);
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-template-marker {
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    border-radius: var(--wd-radius-small);
+    background: rgba(21, 97, 84, 0.84);
+    color: var(--wd-silk);
+    font-size: var(--wd-t1);
+    font-weight: 700;
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"][data-scene="cave"]) .cave-template-marker.is-missing {
+    background: rgba(152, 61, 50, 0.84);
+  }
+
+  :where([data-ui="v16"]) .wd-life-tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: var(--wd-space-8);
+    justify-items: center;
+  }
+
+  :where([data-ui="v16"]) .wd-life-list {
+    display: grid;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"]) .wd-life-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-12);
+    padding: var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    background: var(--wd-silk);
+    flex-wrap: wrap;
+  }
+
+  /* === Alchemy Panel (控火丹房) === */
+  :where([data-ui="v16"][data-scene="alchemy"]) .wd-kiln-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--wd-space-12);
+  }
+
+  :where([data-ui="v16"][data-scene="alchemy"]) .wd-kiln-art-box {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: min(100%, 280px);
+    block-size: 236px;
+    border-radius: var(--wd-radius-sheet);
+    background: radial-gradient(circle at 50% 56%, rgba(23, 52, 56, 0.88) 0%, rgba(23, 52, 56, 0.56) 66%, transparent 100%);
+  }
+
+  :where([data-ui="v16"][data-scene="alchemy"]) .wd-kiln-hearth-btn {
+    position: absolute;
+    inline-size: 88px;
+    block-size: 88px;
+    border-radius: var(--wd-radius-round);
+    border: 2px solid var(--wd-gold);
+    background: linear-gradient(180deg, rgba(23, 52, 56, 0.92), rgba(21, 97, 84, 0.94));
+    color: var(--wd-silk);
+    font-family: var(--wd-face-title);
+    font-size: var(--wd-t3);
+    font-weight: var(--wd-weight-strong);
+    box-shadow: var(--wd-shadow-lift);
+    display: grid;
+    place-items: center;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  :where([data-ui="v16"][data-scene="alchemy"]) .wd-kiln-hearth-btn[data-kiln-step="press"] {
+    background: linear-gradient(180deg, #f3d58e 0%, var(--wd-rite) 100%);
+    border-color: var(--wd-ochre);
+    color: var(--wd-on-rite);
+  }
+
+  :where([data-ui="v16"][data-scene="alchemy"]) .wd-kiln-hearth-btn[aria-disabled="true"] {
+    opacity: 0.68;
+  }
+
+  :where([data-ui="v16"][data-scene="alchemy"]) .wd-kiln-elixir-toast {
+    position: absolute;
+    bottom: 6px;
+    padding: 4px 12px;
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-plinth-veil);
+    color: var(--wd-gold);
+    font-size: var(--wd-t2);
+    font-weight: 700;
+  }
+
+  :where([data-ui="v16"][data-scene="alchemy"]) .wd-heat-scale {
+    display: grid;
+    gap: 4px;
+    inline-size: 100%;
+  }
+
+  :where([data-ui="v16"][data-scene="alchemy"]) .wd-heat-track {
+    position: relative;
+    block-size: 12px;
+    border-radius: var(--wd-radius-round);
+    background: rgba(24, 54, 57, 0.14);
+    overflow: hidden;
+  }
+
+  :where([data-ui="v16"][data-scene="alchemy"]) .wd-heat-window {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgba(234, 193, 109, 0.66);
+  }
+
+  :where([data-ui="v16"][data-scene="alchemy"]) .wd-heat-needle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inline-size: 4px;
+    border-radius: var(--wd-radius-round);
+    background: var(--wd-loss);
+    transform: translateX(-50%);
+  }
+
+  :where([data-ui="v16"][data-scene="alchemy"]) .wd-kiln-votive-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wd-space-8);
+    flex-wrap: wrap;
+  }
+
+  :where([data-ui="v16"]) .wd-experiment-slots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"]) .wd-experiment-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"]) .wd-experiment-slot[aria-pressed="true"] {
+    border-color: var(--wd-jade);
+    background: rgba(21, 97, 84, 0.1);
+  }
+
+  :where([data-ui="v16"]) .wd-herb-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: var(--wd-space-8);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-ui="v16"][data-scene="cave"]) .cave-drop-ripple,
+    :where([data-ui="v16"][data-scene="alchemy"]) .wd-kiln-hearth-btn {
+      animation: none;
+      transition: none;
+    }
+  }
+}

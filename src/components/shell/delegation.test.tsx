@@ -55,7 +55,7 @@ it('文火无手证禁用，预览与取消零写，托付不投药，可收回'
   expect(saveSession.write).not.toHaveBeenCalled();
   await click('duty-alchemy-confirm');
   expect(button('duty-alchemy-result').textContent).toContain('已托付');
-  act(() => document.querySelector<HTMLButtonElement>('.duty-paper .ink-primary')!.click());
+  act(() => document.querySelector<HTMLButtonElement>('[data-duty-done="close"]')!.click());
   expect(store.getState().alchemy.order).toMatchObject({ remaining: 1, reserve: 20, offline: false });
   expect(store.getState().herbs.green_spirit_grass).toBe(26);
   act(() => host.querySelector<HTMLButtonElement>('[data-kiln="revoke"]')!.click());
@@ -91,7 +91,7 @@ it('首领默认一令，主动选全部后才用二令，旧八管按七管逐�
   mount(<DutyButton duty={{ kind: 'boss', bossId: id }} />);
   await click('duty-boss');
   expect(button('duty-boss-cost').textContent).toContain('用 1 令');
-  act(() => document.querySelector<HTMLButtonElement>('fieldset button')!.click());
+  act(() => button('duty-boss-all').click());
   expect(button('duty-boss-cost').textContent).toMatch(/每令扫 7 管.*用 2 令.*4 魂晶、6 器魄、12 凡阶/);
   expect(saveSession.write).not.toHaveBeenCalled();
   await act(async () => { button('duty-boss-confirm').click(); button('duty-boss-confirm').click(); });

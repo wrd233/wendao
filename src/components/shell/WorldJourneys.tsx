@@ -1,9 +1,12 @@
 import { lazy, Suspense, useState } from 'react';
+import { BookOpen, Lock, Map as MapIcon, Swords } from 'lucide-react';
 import { MOUNTAIN_ART_PATHS, type DisclosureNodeId } from '../../data/fiveDomainsContract';
 import { UNIFIED_ART } from '../../data/unifiedArtManifest';
 import { evaluateDisclosureNode } from '../../engine/disclosureEngine';
 import type { GameState, SystemId } from '../../types/game';
 import type { SceneSheet } from '../layout/sceneRouting';
+import { Action, JadeLedger, OneLine, SceneSeal } from '../system';
+import '../../styles/scenes/world.css';
 
 const SwordPractice = lazy(() => import('../swordDeck/SwordDeck'));
 const art = MOUNTAIN_ART_PATHS.worldLandmarks;
@@ -30,38 +33,141 @@ export function WorldJourneys({ state, onEnterScene, onOpenSheet, onOpenWorldScr
   const [hint, explain] = useState('');
   const map = evaluateDisclosureNode(state, 'sect_vein_rts').unlocked || state.unlockedSystems.includes('sect') ||
     state.unlockedSystems.includes('clones') || state.rescueEvent || state.sectInvasion;
-  return <section className="fd-world-hub" data-local-scroll aria-label="山河游历">
-    <div className="fd-world-header">
-      <div><h2>九州山河</h2><p>随时游历，不出战也照常收取山中所得。</p></div>
-      <div>
-        {map && <button type="button" className="im-chip-btn" onClick={onOpenWorldScroll}>
-          九州山河图{state.rescueEvent ? ' · 弟子候援' : state.sectInvasion ? ' · 守山战况' : ''}
-        </button>}
-        <button type="button" className="im-chip-btn" onClick={() => onOpenSheet('shell:future-horizon')}>游历图录</button>
+
+  const visibleEntries = destinations
+    .map((dest) => ({ ...dest, disc: evaluateDisclosureNode(state, dest.node) }))
+    .filter(({ disc }) => disc.state !== 'shrouded');
+
+  const openEntry = (entry: (typeof visibleEntries)[number]) => {
+    if (!entry.disc.unlocked) {
+      explain(`${entry.title} · ${entry.disc.progressHint}`);
+      return;
+    }
+    explain('');
+    if (entry.route === 'deck') play(true);
+    else if (entry.route === 'boss') onOpenSheet('shell:world-boss');
+    else onEnterScene(entry.route);
+  };
+
+  return (
+    <section className="wd-world-scene" data-ui="v16" data-scene="world" aria-label="山河游历">
+      <SceneSeal
+        title="山河"
+        trailing={
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-4)' }}>
+            {map && (
+              <Action
+                tone="secondary"
+                size="compact"
+                icon={<MapIcon size={15} aria-hidden="true" />}
+                verb={state.rescueEvent ? '山河图·援' : state.sectInvasion ? '山河图·战' : '山河图'}
+                ariaLabel="九州山河图"
+                onIntent={onOpenWorldScroll}
+              />
+            )}
+            <Action
+              tone="secondary"
+              size="compact"
+              icon={<BookOpen size={15} aria-hidden="true" />}
+              verb="图录"
+              ariaLabel="游历图录"
+              onIntent={() => onOpenSheet('shell:future-horizon')}
+            />
+          </div>
+        }
+      />
+
+      <div className="wd-scroll-layout">
+        <div className="wd-world-backdrop" aria-hidden="true">
+          <img className="wd-world-backdrop-art" src="/art/scene-sanctuary.webp" alt="" />
+          <div className="wd-world-backdrop-veil" />
+        </div>
+
+        <aside className="wd-scroll-left wd-scene-rail-offset" data-local-scroll="" aria-label="山河直达">
+          <div className="wd-scene-card">
+            <span className="wd-t1" style={{ color: 'var(--wd-ochre)', fontWeight: 700 }}>山外去处</span>
+            <p className="wd-t2" style={{ color: 'var(--wd-quiet)', margin: 0 }}>
+              随时游历，不出战也照常收取山中所得。
+            </p>
+            {visibleEntries.map((entry) => (
+              <Action
+                key={entry.id}
+                tone="secondary"
+                size="compact"
+                fullWidth
+                icon={entry.disc.unlocked ? <Swords size={14} aria-hidden="true" /> : <Lock size={14} aria-hidden="true" />}
+                verb={entry.title.split(' · ')[0]}
+                onIntent={() => openEntry(entry)}
+              />
+            ))}
+          </div>
+        </aside>
+
+        <div className="wd-scroll-center">
+          <div className="wd-scene-scroll-stage" data-local-scroll="">
+            {hint && <OneLine kind="blocker" value={hint} />}
+
+            <div className="wd-world-grid">
+              {visibleEntries.map((entry) => (
+                <button
+                  type="button"
+                  key={entry.id}
+                  data-world-card={entry.id}
+                  data-disclosure-state={entry.disc.state}
+                  className={`wd-world-card${entry.disc.unlocked ? '' : ' is-locked'}`}
+                  onClick={() => openEntry(entry)}
+                >
+                  <div className="wd-world-card-art-wrap">
+                    <img className="wd-world-card-art" src={entry.image} alt="" draggable={false} />
+                  </div>
+                  <span className="wd-world-card-meta">
+                    <span className="wd-world-card-title">
+                      <span>
+                        {!entry.disc.unlocked && <Lock size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} aria-hidden="true" />}
+                        {entry.title}
+                      </span>
+                      <span className="wd-scene-tag" data-tone={entry.disc.unlocked ? 'jade' : 'gold'}>
+                        {entry.disc.unlocked ? '前往' : entry.disc.spec.unlockConditionLabel}
+                      </span>
+                    </span>
+                    <span className="wd-world-card-note">{entry.note}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <aside className="wd-scroll-right wd-scene-rail-offset" data-local-scroll="" aria-label="游历概要">
+          <JadeLedger
+            mode="inline"
+            subject="九州山河"
+            snapshot={`已显 ${visibleEntries.filter((e) => e.disc.unlocked).length}/${visibleEntries.length} 处去处`}
+            sections={[
+              {
+                id: 'world-guide',
+                title: '行止无拘',
+                content: (
+                  <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
+                    <p className="wd-t2" style={{ color: 'var(--wd-quiet)', margin: 0 }}>
+                      论道台、名门与问剑牌局皆为常开去处，随时续玩，离席不扣山中底薪。
+                    </p>
+                    {map && (
+                      <Action tone="battle" size="compact" fullWidth verb="展九州山河图" onIntent={onOpenWorldScroll} />
+                    )}
+                  </div>
+                ),
+              },
+            ]}
+          />
+        </aside>
       </div>
-    </div>
-    {hint && <p role="status" className="im-teaser-box">{hint}</p>}
-    <div className="fd-world-grid">
-      {destinations.map(({ id, node, route, title, note, image }) => {
-        const disc = evaluateDisclosureNode(state, node);
-        if (disc.state === 'shrouded') return null;
-        return <button type="button" key={id} data-world-card={id} data-disclosure-state={disc.state}
-          className={'fd-world-card' + (disc.unlocked ? '' : ' is-locked')} onClick={() => {
-            if (!disc.unlocked) return explain(title + ' · ' + disc.progressHint);
-            explain('');
-            if (route === 'deck') play(true);
-            else if (route === 'boss') onOpenSheet('shell:world-boss');
-            else onEnterScene(route);
-          }}>
-          <img className="fd-world-card-art" src={image} alt="" draggable={false} />
-          <span className="fd-world-card-meta"><strong>{title}</strong><span>{note}</span>
-            <span className="fd-world-card-tag">{disc.unlocked ? '前往' : disc.spec.unlockConditionLabel}</span>
-          </span>
-        </button>;
-      })}
-    </div>
-    {deck && <Suspense fallback={<p role="status">临水拂剑…</p>}>
-      <SwordPractice key={state.reincarnationCount} mode="tomb" onExit={() => play(false)} />
-    </Suspense>}
-  </section>;
+
+      {deck && (
+        <Suspense fallback={<p role="status" className="wd-t2">临水拂剑…</p>}>
+          <SwordPractice key={state.reincarnationCount} mode="tomb" onExit={() => play(false)} />
+        </Suspense>
+      )}
+    </section>
+  );
 }

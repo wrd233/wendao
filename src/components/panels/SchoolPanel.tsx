@@ -1,4 +1,3 @@
-import '../../styles/requirements.css';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Award, Check, Compass, Crown, ScrollText, ShieldCheck, Sparkles, Store, Swords } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
@@ -15,15 +14,14 @@ import { evaluateGameCave } from '../../engine/caveGrid';
 import { nextSchoolDuel, schoolAdmission, schoolDuelStatus, schoolTrialProgress } from '../../engine/schoolEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
-import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { useSceneUi } from '../layout/SceneUi';
 import { horizontalWheelRef } from '../layout/horizontalWheelRef';
-import { InkSheet } from '../modals/InkSheet';
 import { SCHOOL_THEME } from '../visuals/schoolTheme';
 import { InkGlyph } from '../visuals/InkGlyph';
-import '../world/worldPanels.css';
+import { Action, JadeLedger, OneLine, SceneSeal, SilkScroll } from '../system';
+import '../../styles/scenes/world.css';
 
 const GATE_LABELS = { ...ATTRIBUTE_LABELS, formations: '阵法', buildings: '建筑' };
-
 const TIER_NAMES = ['一阶', '二阶', '三阶'] as const;
 
 function pigments(id: SchoolId) {
@@ -35,31 +33,32 @@ function pigments(id: SchoolId) {
   } as CSSProperties;
 }
 
-// The ordinary schools confer 外门 on entry. Hidden schools have one extra
-// admission duel; all five subsequent guardians still come from the real gates.
 function GuardianTrail({ id, rank }: { id: SchoolId; rank?: SchoolRank | 0 }) {
   const guardians = SCHOOL_RANK_DUELS[id];
   return (
-    <ol className="school-rank-ladder guardian-trail" aria-label="职阶与守关者" style={pigments(id)}>
+    <ol className="wd-school-ladder" aria-label="职阶与守关者" style={pigments(id)}>
       {SCHOOL_RANK_TITLES.map((title, idx) => {
         const rankNum = (idx + 1) as SchoolRank;
         const gate = guardians.find((entry) => entry.nextRank === rankNum);
         const reached = rank !== undefined && rank >= rankNum;
-        const next = rank !== undefined && rank + 1 === rankNum;
         const perk = SCHOOL_RANK_PERKS[id].find((p) => p.rank === rankNum);
         return (
-          <li key={title}
+          <li
+            key={title}
             title={[gate?.name, perk?.label].filter(Boolean).join(' · ')}
             aria-current={rank === rankNum ? 'step' : undefined}
-            className={`school-rank-step ${reached ? 'is-reached' : ''} ${rank === rankNum ? 'is-current' : ''} ${next ? 'is-next' : ''}`}>
-            <span className="school-rank-node" aria-hidden="true">
-              {reached ? <Check size={12} /> : rankNum}
-            </span>
-            <strong>{title}</strong>
-            <span className="guardian-name" aria-label={gate?.name}>
+            className={`wd-school-step${reached ? ' is-reached' : ''}${rank === rankNum ? ' is-current' : ''}`}
+          >
+            <strong className="wd-t2">
+              {reached ? <Check size={12} style={{ verticalAlign: '-1px', marginRight: 2 }} aria-hidden="true" /> : `${rankNum}. `}
+              {title}
+            </strong>
+            <span style={{ color: 'var(--wd-quiet)' }} aria-label={gate?.name}>
               {gate ? gate.name.split('·').at(-1) : '拜入即授'}
             </span>
-            <small className="num-tabular">{gate?.isGrandmaster ? '镇派印' : `×${schoolRankScale(rankNum).toFixed(2)}`}</small>
+            <span className="wd-num" style={{ color: 'var(--wd-ochre)' }}>
+              {gate?.isGrandmaster ? '镇派印' : `×${schoolRankScale(rankNum).toFixed(2)}`}
+            </span>
           </li>
         );
       })}
@@ -80,7 +79,7 @@ interface ActiveSchoolDuel {
 
 export function SchoolPanel() {
   const state = useGameStore();
-  const { sheet, openSheet, closeSheet } = useSceneUi();
+  const { sheet, openSheet, closeSheet, returnToHub } = useSceneUi();
   const [justJoined, setJustJoined] = useState(false);
   const [justPromoted, setJustPromoted] = useState(false);
   const [activeDuel, setActiveDuel] = useState<ActiveSchoolDuel | null>(null);
@@ -152,23 +151,70 @@ export function SchoolPanel() {
     setActiveDuel(null);
   }
 
-  const sealsDock = (
-    <div className="school-seals-dock" aria-label="跨世道印">
-      <span className="school-seals-title">
-        <Award size={13} aria-hidden="true" />道印 <b className="num-tabular">{state.earnedSchoolSeals.length}/{SCHOOL_LIST.length}</b>
-      </span>
-      <div ref={horizontalWheelRef} className="school-seals-row" data-local-scroll>
+  if (activeDuel && activeSchool) {
+    const nextRankTitle = SCHOOL_RANK_TITLES[activeDuel.nextRank - 1];
+    return (
+      <section className="wd-school-scene" data-ui="v16" data-scene="school" aria-label="门派大比">
+        <SceneSeal
+          title={`${activeSchool.name} · 大比`}
+          location={`晋升${nextRankTitle}`}
+          back={{ label: '主殿', onBack: handleExitRankDuel }}
+        />
+        <div className="wd-school-duel-host">
+          <DuelStage
+            battleKey={`${activeDuel.gateId}:${activeDuel.runKey}`}
+            createEngine={(options) => useGameStore.getState().createSchoolDuel(options)}
+            opponentName={activeDuel.gateName}
+            opponentTitle={`${activeSchool.name}守关`}
+            opponentTag={`晋升 ${nextRankTitle}`}
+            victoryStamp="晋阶"
+            victoryHeadline={`大比告捷 · 晋升「${nextRankTitle}」`}
+            victorySubline={`本门特权由 ×${activeDuel.prevScale.toFixed(2)} 跃升至 ×${activeDuel.nextScale.toFixed(2)}！`}
+            victoryBadges={[
+              `职阶：${nextRankTitle}`,
+              `特权 ×${activeDuel.nextScale.toFixed(2)}`,
+              `悟道点 +${activeDuel.talentPoints}`,
+              `请星令 +${activeDuel.tokens}`,
+            ]}
+            defeatTip="守关同门招式颇急，可先归山淬体、调洞府剑阵或温养法宝后再来大比。"
+            exitLabel="返回门派主殿"
+            onRematch={handleStartRankDuel}
+            onExit={handleExitRankDuel}
+            onResult={(outcome) => {
+              if (outcome === 'victory') setJustPromoted(true);
+            }}
+          />
+        </div>
+      </section>
+    );
+  }
+
+  const sealsBar = (
+    <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }} aria-label="跨世道印">
+      <div className="wd-scene-card-head">
+        <span className="wd-t2" style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <Award size={14} aria-hidden="true" />跨世道印
+        </span>
+        <span className="wd-scene-tag wd-num" data-tone="gold">{state.earnedSchoolSeals.length}/{SCHOOL_LIST.length}</span>
+      </div>
+      <div ref={horizontalWheelRef} className="wd-school-seals-row" data-local-scroll="">
         {SCHOOL_LIST.map(([id, entry]) => {
           const theme = SCHOOL_THEME[id];
           const earned = state.earnedSchoolSeals.includes(id);
           return (
-            <button type="button" key={id} className={`school-imprint ${earned ? 'is-earned' : ''}`}
+            <button
+              type="button"
+              key={id}
+              className={`wd-school-imprint${earned ? ' is-earned' : ''}`}
               aria-label={`${entry.name}道印 · ${earned ? '已刻' : '待拓'}`}
               title={`${entry.name} · ${entry.seal}`}
-              data-seal={id} style={pigments(id)} onClick={() => openSheet(`school:detail:${id}`)}>
+              data-seal={id}
+              style={pigments(id)}
+              onClick={() => openSheet(`school:detail:${id}`)}
+            >
               <span>{theme.sealChar}</span>
               <small>{theme.short}</small>
-              {earned && <Check size={13} aria-hidden="true"/>}
+              {earned && <Check size={13} aria-hidden="true" />}
             </button>
           );
         })}
@@ -176,286 +222,336 @@ export function SchoolPanel() {
     </div>
   );
 
-  const statusBar = (
-    <>
-      {!activeDuel && <span className={`ink-tag ${activeSchool ? 'ink-tag-gold' : ''}`}>
-        {activeSchool ? `${activeSchool.name} · ${currentRankTitle}` : '未拜师'}
-      </span>}
-      <span className="ink-tag num-tabular school-status-seals">道印 {state.earnedSchoolSeals.length}/{SCHOOL_LIST.length}</span>
-      {pendingPicks > 0 && !activeDuel && (
-        <button
-          type="button"
-          className="ink-action talent-curated-btn num-tabular"
-          onClick={() => openSheet('shell:curated')}
-        >
-          <Sparkles size={13} aria-hidden="true" />择宝 ×{pendingPicks}
-        </button>
-      )}
-    </>
-  );
-
-  if (activeDuel && activeSchool) {
-    const nextRankTitle = SCHOOL_RANK_TITLES[activeDuel.nextRank - 1];
-    return (
-      <SceneFrame variant="school" title={`${activeSchool.name} · 门派大比`} status={statusBar}>
-        <DuelStage
-          battleKey={`${activeDuel.gateId}:${activeDuel.runKey}`}
-          createEngine={(options) => useGameStore.getState().createSchoolDuel(options)}
-          opponentName={activeDuel.gateName}
-          opponentTitle={`${activeSchool.name}守关`}
-          opponentTag={`晋升 ${nextRankTitle}`}
-          victoryStamp="晋阶"
-          victoryHeadline={`大比告捷 · 晋升「${nextRankTitle}」`}
-          victorySubline={`本门特权由 ×${activeDuel.prevScale.toFixed(2)} 跃升至 ×${activeDuel.nextScale.toFixed(2)}！`}
-          victoryBadges={[
-            `职阶：${nextRankTitle}`,
-            `特权 ×${activeDuel.nextScale.toFixed(2)}`,
-            `悟道点 +${activeDuel.talentPoints}`,
-            `寻仙令 +${activeDuel.tokens}`,
-          ]}
-          defeatTip="守关同门招式颇急，可先归山淬体、调洞府剑阵或温养法宝后再来大比。"
-          exitLabel="返回门派主殿"
-          onRematch={handleStartRankDuel}
-          onExit={handleExitRankDuel}
-          onResult={(outcome) => {
-            if (outcome === 'victory') setJustPromoted(true);
-          }}
-        />
-      </SceneFrame>
-    );
-  }
-
   return (
-    <SceneFrame variant="school" title="天下名门" status={statusBar} tools={sealsDock}>
-      {!activeId || !activeSchool || !activeTheme ? (
-        <div className="school-gates-stage" data-local-scroll aria-label="天下名门">
-          {[false, true].map((hidden) => (
-            <section key={String(hidden)} className="school-v5-group school-pavilions">
-              <div className="journey-heading">
-                <h3>{hidden ? '隐世大宗' : '天下名门'}</h3>
-                <p>{hidden ? '先过叩门试，再闯五关' : '此生只拜一门 · 三试齐成拓道印'}</p>
-              </div>
-              <div className="school-gates-grid">
-                {SCHOOL_LIST.filter(([, entry]) => !!entry.minRealm === hidden).map(([id, entry]) => {
-                  const theme = SCHOOL_THEME[id];
-                  const { eligible, gates } = schoolAdmission(state, id, cave, attributes);
-                  const veiled = hidden && state.realmIndex < schoolMinRealm(entry);
-                  const missing = gates.filter(({ current, required }) => current < required).map(({ id }) => GATE_LABELS[id]);
-                  return (
-                    <button key={id} type="button" data-school-id={id}
-                      className={`ink-action school-v5-plaque ${veiled ? 'is-veiled' : ''} ${eligible ? 'is-open' : ''}`}
-                      style={pigments(id)} onClick={() => openSheet(`school:detail:${id}`)}>
-                      <InkGlyph {...theme.glyph} />
-                      <strong>{entry.name}</strong>
-                      <small>{theme.epithet}</small>
-                      <span>{eligible ? '可拜入' : veiled || state.realmIndex < schoolMinRealm(entry)
-                        ? `需${getRealmByIndex(schoolMinRealm(entry)).name}` : `待修${missing.join('、')}`}</span>
-                      {state.earnedSchoolSeals.includes(id) && <i className="school-mark">印</i>}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
+    <section className="wd-school-scene" data-ui="v16" data-scene="school" aria-label="天下名门">
+      <SceneSeal
+        title="天下名门"
+        location={activeSchool ? activeSchool.name : '拜师'}
+        back={{ label: '山河', onBack: returnToHub }}
+        trailing={
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-4)' }}>
+            <Action
+              tone="secondary"
+              size="compact"
+              icon={<Compass size={15} aria-hidden="true" />}
+              verb="八门录"
+              onIntent={() => openSheet('school:directory')}
+            />
+            {pendingPicks > 0 && (
+              <Action
+                tone="rite"
+                size="compact"
+                icon={<Sparkles size={14} aria-hidden="true" />}
+                verb={`择宝 ×${pendingPicks}`}
+                onIntent={() => openSheet('shell:curated')}
+              />
+            )}
+          </div>
+        }
+      />
+
+      <div className="wd-scroll-layout">
+        <div className="wd-world-backdrop" aria-hidden="true">
+          <img className="wd-world-backdrop-art" src="/art/scene-sanctuary.webp" alt="" />
+          <div className="wd-world-backdrop-veil" />
         </div>
-      ) : (
-        <div
-          className="school-hall-stage"
-          data-local-scroll
-          style={pigments(activeId)}
-        >
-          <section className="school-hall-hero" aria-label={`${activeSchool.name}主殿`}>
-            <div className="school-hall-crest">
-              <div className="school-hall-glyph-box">
-                <InkGlyph {...activeTheme.glyph} className="school-hall-glyph" />
-              </div>
-              <div className="school-hall-heading">
-                <div className="school-hall-title-row">
-                  <h3>{activeSchool.name}</h3>
-                  <span className={`school-joined-stamp ${justJoined || justPromoted ? 'is-stamping' : ''}`}>
-                    {currentRankTitle}
-                  </span>
-                  <span className="ink-tag ink-tag-gold num-tabular">特权 ×{currentScale.toFixed(2)}</span>
-                  {state.earnedSchoolSeals.includes(activeId) && (
-                    <span className="ink-tag ink-tag-jade">道印成</span>
-                  )}
-                  {state.schoolGrandmasterCleared?.includes(activeId) && (
-                    <span className="ink-tag ink-tag-gold">镇派圣印</span>
-                  )}
+
+        <aside className="wd-scroll-left wd-scene-rail-offset" data-local-scroll="" aria-label="门派道印与八门录">
+          <div className="wd-scene-card">
+            {sealsBar}
+            <Action tone="secondary" size="compact" fullWidth verb="展开八门录" onIntent={() => openSheet('school:directory')} />
+          </div>
+        </aside>
+
+        <div className="wd-scroll-center">
+          <div className="wd-scene-scroll-stage" data-local-scroll="">
+            {!activeId || !activeSchool || !activeTheme ? (
+              <>
+                <div className="wd-scene-card">
+                  {sealsBar}
                 </div>
-                <p className="school-hall-epithet">{activeTheme.epithet}</p>
-              </div>
-              <button
-                type="button"
-                className="ink-action school-directory-btn"
-                onClick={() => openSheet('school:directory')}
-              >
-                <Compass size={14} aria-hidden="true" />八门录
-              </button>
-            </div>
-          </section>
-
-          <section className="school-rank-section" aria-label="门派六阶考校">
-            <div className="school-rank-head">
-              <h4><Crown size={14} aria-hidden="true" />守关者 · 已胜 {SCHOOL_RANK_DUELS[activeId].filter(gate => gate.nextRank <= currentRank).length}/{SCHOOL_RANK_DUELS[activeId].length}</h4>
-              {examRule && <button type="button" className="ink-action" onClick={() => openSheet('school:exam')}>查看门规</button>}
-            </div>
-
-            {sheet === 'school:exam' && examRule && (
-              <InkSheet id="school:exam" title={examRule.title} eyebrow="考校门规">
-                <p>{examRule.desc}</p>
-                {nextPerk && <p>晋升所得 · {nextPerk.label}</p>}
-              </InkSheet>
-            )}
-
-            <GuardianTrail id={activeId} rank={currentRank} />
-
-            {nextDuel ? (
-              <div className="school-duel-bar">
-                <div className="school-duel-copy">
-                  <div className="school-duel-meta">
-                    <span className="school-duel-next-tag">
-                      晋升 {SCHOOL_RANK_TITLES[nextDuel.nextRank - 1]}
-                    </span>
-                    <strong>守关：{nextDuel.name}</strong>
-                    {nextDuel.isGrandmaster && <span className="ink-tag ink-tag-gold">掌门法相 · 二阶段</span>}
-                  </div>
-                  {duelGate.missingTrialLabel && <p className="v9-depth-note">先领秘试奖励 · {duelGate.missingTrialLabel}</p>}
-                  <div className="school-duel-sub">
-                    <span className="school-duel-rewards num-tabular">
-                      首胜：悟道点 +{nextDuel.talentPoints} · 寻仙令 +{nextDuel.tokens}
-                      {nextDuel.isGrandmaster ? ' · 跨世镇派绝学印记' : ''}
-                    </span>
-                    <div className="school-duel-patterns">
-                      {nextDuel.patterns.map((p) => (
-                        <span key={p} className="school-duel-pattern">{DUEL_PATTERN_LABEL[p]}</span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  disabled={!duelGate.unlocked}
-                  className={`ink-primary school-duel-btn ${duelGate.unlocked ? 'glow-gold-ready' : ''}`}
-                  onClick={handleStartRankDuel}
-                >
-                  <Swords size={15} aria-hidden="true" />
-                  {duelGate.unlocked
-                    ? (nextDuel.isGrandmaster ? '迎战法相' : '登台考校')
-                    : duelGate.missingRealm !== null
-                      ? `需${getRealmByIndex(duelGate.missingRealm).name}`
-                      : '先完前阶秘试'}
-                </button>
-              </div>
-            ) : (
-              <div className="school-duel-bar is-maxed">
-                <span className="school-rank-max-seal">
-                  <Crown size={14} aria-hidden="true" />
-                  已证「{SCHOOL_RANK_TITLES[MAX_SCHOOL_RANK - 1]}」· {activeSchool.grandmasterMark}
-                </span>
-              </div>
-            )}
-          </section>
-
-          <section className="school-trials-section" aria-label="三阶秘试">
-            <div className="school-trials-head">
-              <h4><ScrollText size={14} aria-hidden="true" />师门秘试</h4>
-              <span>{state.earnedSchoolSeals.includes(activeId) ? `${activeTheme.short}印已刻 · ${activeSchool.seal}` : '三试领赏，拓印传世'}</span>
-            </div>
-
-            <div className="school-trials-grid">
-              {trials.map((trial, index) => {
-                const viaTrade = trial.trades !== null && trial.trades / 2 > trial.current / trial.target;
-                const done = viaTrade ? trial.trades ?? 0 : trial.current;
-                const needed = viaTrade ? 2 : trial.target;
-                const pct = Math.min(100, Math.floor(done / needed * 100));
-                const prevDone = index === 0 || trials[index - 1].claimed;
-                const isFinal = index === trials.length - 1;
-
-                return (
-                  <article
-                    key={trial.id}
-                    className={`school-trial-card ${trial.claimed ? 'is-claimed' : trial.claimable ? 'is-claimable' : ''}`}
-                  >
-                    <div className="school-trial-top">
-                      <span className="school-trial-tier">{TIER_NAMES[index]}</span>
-                      <span className="school-trial-reward num-tabular">
-                        {isFinal ? `悟道+1 · 择宝 · ${activeTheme.short}印` : '悟道+1 · 择宝'}
+                {[false, true].map((hidden) => (
+                  <section key={String(hidden)} className="wd-scene-card">
+                    <div className="wd-scene-card-head">
+                      <h3 className="wd-t4" style={{ margin: 0 }}>{hidden ? '隐世大宗' : '天下名门'}</h3>
+                      <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
+                        {hidden ? '先过叩门试，再闯五关' : '此生只拜一门 · 三试齐成拓道印'}
                       </span>
                     </div>
-
-                    <p className="school-trial-desc">{trial.label}</p>
-
-                    {!trial.claimed && <div className="school-trial-progress num-tabular">
-                      <div className="school-trial-meter" role="progressbar" aria-label={viaTrade ? '鉴真与合炼' : trial.label} aria-valuenow={Math.min(needed, Math.floor(done))} aria-valuemax={needed}>
-                        <span style={{ width: `${pct}%` }} />
-                      </div>
-                      <small>{Math.floor(trial.current)}/{trial.target}{trial.trades !== null && ` · 鉴合 ${trial.trades}/2`}</small>
-                    </div>}
-
-                    <div className="school-trial-action">
-                      {trial.claimed ? (
-                        <span className="school-trial-done"><Check size={14} aria-hidden="true" /> 已领赏</span>
-                      ) : (
-                        <button
-                          type="button"
-                          className={trial.claimable ? 'ink-primary' : 'ink-action'}
-                          data-school-trial={trial.id}
-                          disabled={!trial.claimable}
-                          onClick={() => handleClaimTrial(trial.id)}
-                        >
-                          <Sparkles size={14} aria-hidden="true" />
-                          {trial.claimable ? '领赏' : !prevDone ? '先领前阶' : '历练中'}
-                        </button>
-                      )}
+                    <div className="wd-school-grid">
+                      {SCHOOL_LIST.filter(([, entry]) => !!entry.minRealm === hidden).map(([id, entry]) => {
+                        const theme = SCHOOL_THEME[id];
+                        const { eligible, gates } = schoolAdmission(state, id, cave, attributes);
+                        const veiled = hidden && state.realmIndex < schoolMinRealm(entry);
+                        const missing = gates.filter(({ current, required }) => current < required).map(({ id: gid }) => GATE_LABELS[gid]);
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            data-school-id={id}
+                            className={`wd-school-plaque${veiled ? ' is-veiled' : ''}${eligible ? ' is-open' : ''}`}
+                            style={pigments(id)}
+                            onClick={() => openSheet(`school:detail:${id}`)}
+                          >
+                            <InkGlyph {...theme.glyph} />
+                            <strong className="wd-t3">{entry.name}</strong>
+                            <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>{theme.epithet}</span>
+                            <span className="wd-scene-tag" data-tone={eligible ? 'jade' : undefined}>
+                              {eligible ? '可拜入' : veiled || state.realmIndex < schoolMinRealm(entry)
+                                ? `需${getRealmByIndex(schoolMinRealm(entry)).name}` : `待修${missing.join('、')}`}
+                            </span>
+                            {state.earnedSchoolSeals.includes(id) && <i className="wd-school-mark">印</i>}
+                          </button>
+                        );
+                      })}
                     </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
+                  </section>
+                ))}
+              </>
+            ) : (
+              <>
+                <section className="wd-scene-card" style={pigments(activeId)} aria-label={`${activeSchool.name}主殿`}>
+                  <div className="wd-scene-card-head">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--wd-space-12)' }}>
+                      <InkGlyph {...activeTheme.glyph} />
+                      <div style={{ display: 'grid', gap: 4 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <h3 className="wd-t4" style={{ margin: 0 }}>{activeSchool.name}</h3>
+                          <span className="wd-scene-tag" data-tone={justJoined || justPromoted ? 'gold' : 'jade'}>
+                            {currentRankTitle}
+                          </span>
+                          <span className="wd-scene-tag wd-num" data-tone="gold">特权 ×{currentScale.toFixed(2)}</span>
+                          {state.earnedSchoolSeals.includes(activeId) && <span className="wd-scene-tag" data-tone="jade">道印成</span>}
+                          {state.schoolGrandmasterCleared?.includes(activeId) && <span className="wd-scene-tag" data-tone="gold">镇派圣印</span>}
+                        </div>
+                        <span className="wd-t2" style={{ color: 'var(--wd-quiet)' }}>{activeTheme.epithet}</span>
+                      </div>
+                    </div>
+                    {examRule && (
+                      <Action tone="secondary" size="compact" verb="查看门规" onIntent={() => openSheet('school:exam')} />
+                    )}
+                  </div>
+                </section>
+
+                <section className="wd-scene-card" aria-label="门派六阶考校">
+                  <div className="wd-scene-card-head">
+                    <h4 className="wd-t3" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <Crown size={15} aria-hidden="true" />
+                      守关者 · 已胜 {SCHOOL_RANK_DUELS[activeId].filter(gate => gate.nextRank <= currentRank).length}/{SCHOOL_RANK_DUELS[activeId].length}
+                    </h4>
+                  </div>
+
+                  <GuardianTrail id={activeId} rank={currentRank} />
+
+                  {nextDuel ? (
+                    <div style={{ display: 'grid', gap: 'var(--wd-space-8)', padding: 'var(--wd-space-12)', borderRadius: 'var(--wd-radius-small)', background: 'var(--wd-silk)', border: 'var(--wd-border) solid var(--wd-line-soft)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <span className="wd-scene-tag" data-tone="gold">晋升 {SCHOOL_RANK_TITLES[nextDuel.nextRank - 1]}</span>
+                        <strong className="wd-t3">守关：{nextDuel.name}</strong>
+                        {nextDuel.isGrandmaster && <span className="wd-scene-tag" data-tone="gold">掌门法相 · 二阶段</span>}
+                      </div>
+                      {duelGate.missingTrialLabel && <OneLine kind="blocker" value={`先领秘试奖励 · ${duelGate.missingTrialLabel}`} />}
+                      <p className="wd-t2 wd-num" style={{ color: 'var(--wd-quiet)', margin: 0 }}>
+                        首胜：悟道点 +{nextDuel.talentPoints} · 请星令 +{nextDuel.tokens}
+                        {nextDuel.isGrandmaster ? ' · 跨世镇派绝学印记' : ''}
+                      </p>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                        {nextDuel.patterns.map((p) => (
+                          <span key={p} className="wd-scene-tag">{DUEL_PATTERN_LABEL[p]}</span>
+                        ))}
+                      </div>
+                      <Action
+                        tone={duelGate.unlocked ? 'rite' : 'battle'}
+                        fullWidth
+                        icon={<Swords size={16} aria-hidden="true" />}
+                        verb={
+                          duelGate.unlocked
+                            ? (nextDuel.isGrandmaster ? '迎战法相' : '登台考校')
+                            : duelGate.missingRealm !== null
+                              ? `需${getRealmByIndex(duelGate.missingRealm).name}`
+                              : '先完前阶秘试'
+                        }
+                        state={duelGate.unlocked ? 'idle' : 'disabled'}
+                        onIntent={handleStartRankDuel}
+                      />
+                    </div>
+                  ) : (
+                    <OneLine kind="progress" value={`已证「${SCHOOL_RANK_TITLES[MAX_SCHOOL_RANK - 1]}」· ${activeSchool.grandmasterMark}`} />
+                  )}
+                </section>
+
+                <section className="wd-scene-card" aria-label="三阶秘试">
+                  <div className="wd-scene-card-head">
+                    <h4 className="wd-t3" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <ScrollText size={15} aria-hidden="true" />师门秘试
+                    </h4>
+                    <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
+                      {state.earnedSchoolSeals.includes(activeId) ? `${activeTheme.short}印已刻 · ${activeSchool.seal}` : '三试领赏，拓印传世'}
+                    </span>
+                  </div>
+
+                  <div className="wd-school-trials-grid">
+                    {trials.map((trial, index) => {
+                      const viaTrade = trial.trades !== null && trial.trades / 2 > trial.current / trial.target;
+                      const done = viaTrade ? trial.trades ?? 0 : trial.current;
+                      const needed = viaTrade ? 2 : trial.target;
+                      const pct = Math.min(100, Math.floor((done / needed) * 100));
+                      const prevDone = index === 0 || trials[index - 1].claimed;
+                      const isFinal = index === trials.length - 1;
+
+                      return (
+                        <article
+                          key={trial.id}
+                          className={`wd-school-trial-card${trial.claimable ? ' is-claimable' : ''}`}
+                        >
+                          <div className="wd-scene-card-head">
+                            <span className="wd-scene-tag" data-tone="gold">{TIER_NAMES[index]}</span>
+                            <span className="wd-t1 wd-num" style={{ color: 'var(--wd-ochre)' }}>
+                              {isFinal ? `悟道+1 · 择宝 · ${activeTheme.short}印` : '悟道+1 · 择宝'}
+                            </span>
+                          </div>
+                          <p className="wd-t2" style={{ margin: 0 }}>{trial.label}</p>
+                          {!trial.claimed && (
+                            <div style={{ display: 'grid', gap: 4 }} className="wd-num">
+                              <div className="wd-school-meter" role="progressbar" aria-label={viaTrade ? '鉴真与合炼' : trial.label} aria-valuenow={Math.min(needed, Math.floor(done))} aria-valuemax={needed}>
+                                <span style={{ width: `${pct}%` }} />
+                              </div>
+                              <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
+                                {Math.floor(trial.current)}/{trial.target}{trial.trades !== null && ` · 鉴合 ${trial.trades}/2`}
+                              </span>
+                            </div>
+                          )}
+                          {trial.claimed ? (
+                            <span className="wd-scene-tag" data-tone="jade"><Check size={13} aria-hidden="true" /> 已领赏</span>
+                          ) : (
+                            <Action
+                              tone={trial.claimable ? 'rite' : 'secondary'}
+                              size="compact"
+                              fullWidth
+                              icon={<Sparkles size={14} aria-hidden="true" />}
+                              verb={trial.claimable ? '领赏' : !prevDone ? '先领前阶' : '历练中'}
+                              state={trial.claimable ? 'idle' : 'disabled'}
+                              dataAttrs={{ 'data-school-trial': trial.id }}
+                              onIntent={() => handleClaimTrial(trial.id)}
+                            />
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              </>
+            )}
+          </div>
         </div>
+
+        <aside className="wd-scroll-right wd-scene-rail-offset" data-local-scroll="" aria-label="名门概要">
+          <JadeLedger
+            mode="inline"
+            subject={activeSchool ? activeSchool.name : '名门总览'}
+            snapshot={`已刻道印 ${state.earnedSchoolSeals.length}/${SCHOOL_LIST.length}`}
+            sections={[
+              {
+                id: 'school-info',
+                title: activeSchool ? '本门特权' : '拜师须知',
+                content: (
+                  <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
+                    <p className="wd-t2" style={{ color: 'var(--wd-quiet)', margin: 0 }}>
+                      {activeSchool ? activeSchool.privileges : '每世择一门拜入，三试皆成后道印跨世永存。'}
+                    </p>
+                    {nextPerk && (
+                      <p className="wd-t2" style={{ color: 'var(--wd-jade)', margin: 0 }}>
+                        下阶特权：{nextPerk.label}
+                      </p>
+                    )}
+                  </div>
+                ),
+              },
+            ]}
+          />
+        </aside>
+      </div>
+
+      {sheet === 'school:exam' && examRule && (
+        <SilkScroll
+          sheetId="school:exam"
+          title={examRule.title}
+          eyebrow="考校门规"
+          purpose="brief"
+          onClose={closeSheet}
+          actions={<Action tone="secondary" size="compact" verb="收起" onIntent={closeSheet} />}
+        >
+          <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }} className="wd-t2">
+            <p style={{ margin: 0 }}>{examRule.desc}</p>
+            {nextPerk && <p style={{ margin: 0, color: 'var(--wd-jade)' }}>晋升所得 · {nextPerk.label}</p>}
+          </div>
+        </SilkScroll>
       )}
 
       {sheet && detailId && detailSchool && detailAdmission && (
-        <InkSheet
-          id={sheet}
+        <SilkScroll
+          sheetId={sheet}
           title={detailSchool.name}
           eyebrow={`${SCHOOL_THEME[detailId].epithet} · 此生只拜一门`}
+          purpose="choice"
           wide
+          onClose={closeSheet}
+          actions={
+            !activeId ? (
+              <>
+                <Action tone="secondary" size="compact" verb="再看看" onIntent={closeSheet} />
+                <Action
+                  tone={detailAdmission.eligible ? 'rite' : 'battle'}
+                  size="compact"
+                  verb={detailAdmission.eligible ? `拜入 ${detailSchool.name}` : '门槛未达'}
+                  state={detailAdmission.eligible ? 'idle' : 'disabled'}
+                  dataAttrs={{ 'data-school-join': detailId }}
+                  onIntent={() => handleJoin(detailId)}
+                />
+              </>
+            ) : (
+              <Action
+                tone="secondary"
+                size="compact"
+                verb={activeId === detailId ? '本世已拜入' : '下世可改拜'}
+                onIntent={closeSheet}
+              />
+            )
+          }
         >
-          <div
-            className="school-sheet-hero"
-            style={pigments(detailId)}
-          >
-            <div className="school-sheet-glyph-wrap">
-              <InkGlyph {...SCHOOL_THEME[detailId].glyph} className="school-sheet-glyph" />
-            </div>
-            <div className="school-sheet-copy">
-              <div className="ink-tags">
-                <span className="ink-tag ink-tag-gold">{ARCHETYPE_LABEL[detailSchool.archetype]}</span>
-                {activeId === detailId && <span className="ink-tag ink-tag-jade">已拜入</span>}
-                {state.earnedSchoolSeals.includes(detailId) && <span className="ink-tag ink-tag-gold">道印已刻</span>}
+          <div style={{ display: 'grid', gap: 'var(--wd-space-12)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--wd-space-12)' }}>
+              <InkGlyph {...SCHOOL_THEME[detailId].glyph} />
+              <div style={{ display: 'grid', gap: 4 }}>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <span className="wd-scene-tag" data-tone="gold">{ARCHETYPE_LABEL[detailSchool.archetype]}</span>
+                  {activeId === detailId && <span className="wd-scene-tag" data-tone="jade">已拜入</span>}
+                  {state.earnedSchoolSeals.includes(detailId) && <span className="wd-scene-tag" data-tone="gold">道印已刻</span>}
+                </div>
+                <p className="wd-t2" style={{ margin: 0 }}>{detailSchool.privileges}</p>
               </div>
-              <p>{detailSchool.privileges}</p>
             </div>
-          </div>
 
-          <div className="school-sheet-sections">
-            <div className="school-sheet-block">
-              <h4><ShieldCheck size={13} aria-hidden="true" /> 拜师所需</h4>
-              {state.realmIndex < schoolMinRealm(detailSchool) && <p className="school-sheet-warn">需{getRealmByIndex(schoolMinRealm(detailSchool)).name}。</p>}
-              <div className="school-sheet-gates num-tabular">
+            <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
+              <strong className="wd-t2" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <ShieldCheck size={14} aria-hidden="true" />拜师所需
+              </strong>
+              {state.realmIndex < schoolMinRealm(detailSchool) && (
+                <OneLine kind="blocker" value={`需${getRealmByIndex(schoolMinRealm(detailSchool)).name}`} />
+              )}
+              <div style={{ display: 'grid', gap: 6 }} className="wd-num">
                 {detailAdmission.gates.map(({ id: gateId, current, required }) => {
                   const met = current >= required;
                   const pct = Math.min(100, Math.round((current / Math.max(1, required)) * 100));
                   return (
-                    <div key={gateId} className={`school-gate-row ${met ? 'is-met' : ''}`}>
-                      <div className="school-gate-meta">
+                    <div key={gateId} style={{ display: 'grid', gap: 2 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--wd-t2)' }}>
                         <span>{GATE_LABELS[gateId]}</span>
-                        <strong>{Math.floor(current)}/{required} {met ? '✓' : ''}</strong>
+                        <strong style={{ color: met ? 'var(--wd-jade)' : 'var(--wd-loss)' }}>
+                          {Math.floor(current)}/{required} {met ? '✓' : ''}
+                        </strong>
                       </div>
-                      <div className="school-gate-track" aria-hidden="true">
+                      <div className="wd-school-meter" aria-hidden="true">
                         <span style={{ width: `${pct}%` }} />
                       </div>
                     </div>
@@ -464,77 +560,73 @@ export function SchoolPanel() {
               </div>
             </div>
 
-            <div className="school-sheet-block">
-              <h4><Store size={13} aria-hidden="true" /> 仙坊特供</h4>
-              <div className="school-stock-tags">
+            <div style={{ display: 'grid', gap: 6 }}>
+              <strong className="wd-t2" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <Store size={14} aria-hidden="true" />仙坊特供
+              </strong>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {detailSchool.stock.map((stockId) => {
                   const product = BAZAAR_PRODUCT_MAP[stockId];
-                  return <span key={stockId} className="ink-tag">{product ? product.name : stockId}</span>;
+                  return <span key={stockId} className="wd-scene-tag">{product ? product.name : stockId}</span>;
                 })}
               </div>
             </div>
 
-            <div className="school-sheet-block">
-              <h4>三试皆成 · 道印传世</h4>
-              <p className="school-sheet-seal-note">{detailSchool.seal}</p>
-            </div>
-          </div>
+            <p className="wd-t2" style={{ margin: 0, color: 'var(--wd-quiet)' }}>
+              三试皆成 · 道印传世：{detailSchool.seal}
+            </p>
 
-          <GuardianTrail id={detailId} rank={activeId === detailId ? currentRank : undefined} />
-          <div className="sheet-actions school-sheet-actions">
-            {!activeId ? (
-              <button
-                type="button"
-                className={detailAdmission.eligible ? 'ink-primary glow-gold-ready' : 'ink-primary'}
-                data-school-join={detailId}
-                disabled={!detailAdmission.eligible}
-                onClick={() => handleJoin(detailId)}
-              >
-                {detailAdmission.eligible ? `拜入 ${detailSchool.name}` : '门槛未达'}
-              </button>
-            ) : (
-              <button type="button" className="ink-action" onClick={closeSheet}>
-                {activeId === detailId ? '本世已拜入' : '下世可改拜'}
-              </button>
-            )}
+            <GuardianTrail id={detailId} rank={activeId === detailId ? currentRank : undefined} />
           </div>
-        </InkSheet>
+        </SilkScroll>
       )}
 
       {sheet === 'school:directory' && (
-        <InkSheet id="school:directory" title="八大名门" eyebrow="每世一门，八印相承" wide>
-          <ul className="sheet-list school-directory-list">
+        <SilkScroll
+          sheetId="school:directory"
+          title="八大名门"
+          eyebrow="每世一门，八印相承"
+          purpose="directory"
+          wide
+          onClose={closeSheet}
+          actions={<Action tone="secondary" size="compact" verb="收起" onIntent={closeSheet} />}
+        >
+          <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
             {SCHOOL_LIST.map(([id, entry]) => {
               const theme = SCHOOL_THEME[id];
               const earned = state.earnedSchoolSeals.includes(id);
               const isCurrent = activeId === id;
               return (
-                <li key={id} className="school-directory-row">
-                  <span
-                    className="school-directory-seal"
-                    style={{ '--school-pigment': theme.pigment } as CSSProperties}
-                    aria-hidden="true"
-                  >
-                    {theme.sealChar}
-                  </span>
-                  <div className="school-directory-copy">
-                    <div className="school-directory-title">
-                      <strong>{entry.name}</strong>
-                      {isCurrent && <span className="ink-tag ink-tag-jade">归宗</span>}
-                      {earned && <span className="ink-tag ink-tag-gold">已印</span>}
+                <div
+                  key={id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 'var(--wd-space-12)',
+                    padding: 'var(--wd-space-12)',
+                    borderRadius: 'var(--wd-radius-small)',
+                    border: 'var(--wd-border) solid var(--wd-line-soft)',
+                    background: 'var(--wd-silk)',
+                  }}
+                >
+                  <div style={{ display: 'grid', gap: 4, minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <span className="wd-scene-tag">{theme.sealChar}</span>
+                      <strong className="wd-t3">{entry.name}</strong>
+                      {isCurrent && <span className="wd-scene-tag" data-tone="jade">归宗</span>}
+                      {earned && <span className="wd-scene-tag" data-tone="gold">已印</span>}
                     </div>
-                    <p>{entry.privileges}</p>
-                    <small>道印：{entry.seal}</small>
+                    <p className="wd-t2" style={{ margin: 0 }}>{entry.privileges}</p>
+                    <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>道印：{entry.seal}</span>
                   </div>
-                  <button type="button" className="ink-action" onClick={() => openSheet(`school:detail:${id}`)}>
-                    详览
-                  </button>
-                </li>
+                  <Action tone="secondary" size="compact" verb="详览" onIntent={() => openSheet(`school:detail:${id}`)} />
+                </div>
               );
             })}
-          </ul>
-        </InkSheet>
+          </div>
+        </SilkScroll>
       )}
-    </SceneFrame>
+    </section>
   );
 }

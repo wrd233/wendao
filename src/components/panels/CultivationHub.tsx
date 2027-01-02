@@ -297,9 +297,9 @@ export function CultivationHub({
                 <span>破境总览</span>
                 <ChevronRight size={15} aria-hidden="true" />
               </button>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--wd-space-8)' }} data-ui="v15">
-                <DewPreview compact />
-                <SceneResources section="meridian" label="灵资明细" compact />
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--wd-space-8)' }}>
+                <DewPreview v16 />
+                <SceneResources v16 section="meridian" label="灵资明细" />
               </div>
             </div>
           </aside>

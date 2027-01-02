@@ -2,26 +2,28 @@ import { useState } from 'react';
 import { BookOpen, Flame, Lock, Shield, Unlock } from 'lucide-react';
 import { NATAL_FORGE_TIERS } from '../../data/gearDepth';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { resolveUnifiedItemArt } from '../../data/unifiedArtManifest';
 import { originalGrade } from '../../engine/natalCraft/growth';
 import { enhanceCapFor } from '../../engine/natalCraft/growth/training';
 import { useWorldStore } from '../../store/worldStore';
 import * as api from '../../store/natalCraft';
 import { inkSynth } from '../../audio/inkSynth';
 import { formatNumber } from '../../utils/format';
-import { ActionForgeButton, GameSlotGrid } from '../gameUi';
-import { ItemMark } from '../ItemMark';
-import { SceneFrame } from '../layout/SceneUi';
+import { useSceneUi } from '../layout/SceneUi';
 import { Annals } from '../relic/Annals';
 import { Portrait } from '../relic/Portrait';
 import { bodyTrait } from '../relic/Smith';
 import { explain, mark as originalMark, nameOf, source, stateOf, type Piece } from '../relic/reading';
+import { Action, JadeControl, JadeLedger, ObjectSlot, OneLine, SceneSeal, type ObjectGrade } from '../system';
+import '../../styles/scenes/armory.css';
 
 type AnnalsTab = 'history' | 'contract' | 'heirloom';
 
-const grade = (x: Piece) => (['rare', 'epic', 'mythic', 'immortal'] as const)[originalGrade(x)];
+const grade = (x: Piece): ObjectGrade => (['rare', 'epic', 'legendary', 'mythic'] as const)[originalGrade(x)];
 
 export function AnnalsHallPanel() {
   const state = useWorldStore();
+  const { embeddedInDomain, returnToHub } = useSceneUi();
   const book = api.listOriginals23();
   const [tab, setTab] = useState<AnnalsTab>('history');
   const [selectedId, setSelectedId] = useState<string | undefined>(book.contract ?? book.slots.weapon ?? book.items[0]?.id);
@@ -51,9 +53,10 @@ export function AnnalsHallPanel() {
 
   function runRename() {
     if (!o || !titleDraft.trim()) return;
+    const trimmed = titleDraft.trim();
     const q = api.previewOriginalAction23({
       type: 'life',
-      action: { kind: 'rename', id: o.id, name: titleDraft.trim() },
+      action: { kind: 'rename', id: o.id, name: trimmed },
     });
     if (!q.ok) {
       setNote(explain(q.reason));
@@ -66,7 +69,7 @@ export function AnnalsHallPanel() {
     }
     setTitleDraft('');
     inkSynth.play({ kind: 'draw' });
-    setNote(`已亲笔题名：${titleDraft.trim()}`);
+    setNote(`已亲笔题名：${trimmed}`);
   }
 
   function runConsecrate() {
@@ -95,136 +98,128 @@ export function AnnalsHallPanel() {
   const cap = o ? enhanceCapFor(o, state) : 20;
 
   return (
-    <SceneFrame
-      variant="annals"
-      title="器传阁"
-      status={
-        <span className="ink-tag num-tabular">
-          历世器谱 {state.historicalRelics.length} 件 · 护道传承 {state.inheritedRelicIds.length} 件
-        </span>
-      }
-    >
-      <div className="workshop-stage">
-        <div className="workshop-header-bar">
-          <div className="ui-tabs" role="tablist" aria-label="器传阁分卷">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'history'}
-              aria-pressed={tab === 'history'}
-              onClick={() => setTab('history')}
-            >
-              <BookOpen size={14} aria-hidden="true" />
-              兵器履历
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'contract'}
-              aria-pressed={tab === 'contract'}
-              onClick={() => setTab('contract')}
-            >
-              <Flame size={14} aria-hidden="true" />
-              本命绑定
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'heirloom'}
-              aria-pressed={tab === 'heirloom'}
-              onClick={() => setTab('heirloom')}
-            >
-              <Shield size={14} aria-hidden="true" />
-              锁定传承
-            </button>
-          </div>
-          {note && (
-            <p className="workshop-note" role="status">
-              {note}
-            </p>
-          )}
+    <section className="wd-subhall-stage" data-ui="v16" data-scene="armory" data-subhall="annals" aria-label="器传阁">
+      {!embeddedInDomain && (
+        <SceneSeal title="器传阁" back={{ label: '返回', onBack: returnToHub }} />
+      )}
+
+      <div className="wd-scroll-layout">
+        <div className="wd-subhall-backdrop" aria-hidden="true">
+          <picture>
+            <source media="(max-aspect-ratio: 1/1)" srcSet="/art/scene-alchemy-p.webp" />
+            <img className="wd-subhall-backdrop-art" src="/art/scene-alchemy.webp" alt="" />
+          </picture>
+          <div className="wd-subhall-backdrop-veil" />
         </div>
 
-        {!o ? (
-          <p className="scene-empty">阁中尚无录册兵刃。</p>
-        ) : (
-          <div className="workshop-body">
-            <aside className="workshop-centerpiece" aria-label="当前阅卷兵刃">
-              <div style={{ width: 120, height: 150, position: 'relative', display: 'grid', placeItems: 'center' }}>
-                <Portrait o={o} bound={bound} />
+        <aside className="wd-scroll-left wd-subhall-rail-offset" data-local-scroll="" aria-label="当前阅卷兵刃">
+          {o && (
+            <div className="wd-subhall-card">
+              <div className="wd-subhall-hero-box">
+                <div style={{ width: 112, height: 136, position: 'relative', display: 'grid', placeItems: 'center' }}>
+                  <Portrait o={o} bound={bound} />
+                </div>
+                <h3 className="wd-t4" style={{ margin: 0 }}>{nameOf(o)}</h3>
+                <span className="wd-t1 wd-num" style={{ color: 'var(--wd-quiet)' }}>
+                  {o.stars}★ · 强化 {o.enhance ?? 0}/{cap} · {bodyTrait(o.species, o.innate, o.aspect27)}
+                </span>
+                <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
+                  {originalMark(o)} · {source(o)}{o.used > 0 ? ` · 同行 ${o.used} 战` : ''}
+                </span>
               </div>
-              <h3>{nameOf(o)}</h3>
-              <p className="num-tabular">
-                {o.stars}★ · 强化 {o.enhance ?? 0}/{cap} · {bodyTrait(o.species, o.innate, o.aspect27)}
-              </p>
-              <p>
-                {originalMark(o)} · {source(o)}
-                {o.used > 0 ? ` · 同行 ${o.used} 战` : ''}
-              </p>
               {book.items.length > 1 && (
-                <div style={{ width: '100%' }}>
-                  <GameSlotGrid
-                    label="切换阅卷兵刃"
-                    columns={Math.min(4, book.items.length)}
-                    selected={o.id}
-                    onPick={(id) => {
-                      setSelectedId(id);
-                      setNote('');
-                    }}
-                    items={book.items.map((x) => ({
-                      id: x.id,
-                      name: nameOf(x),
-                      icon: <ItemMark id={x.species} name={nameOf(x)} size={32} />,
-                      rank: grade(x),
-                      badge: '+' + (x.enhance ?? 0),
-                      dot: book.contract === x.id ? 'worn' : undefined,
-                    }))}
-                  />
+                <div className="wd-subhall-tile-grid" role="group" aria-label="切换阅卷兵刃">
+                  {book.items.map((x) => (
+                    <ObjectSlot
+                      key={x.id}
+                      id={x.id}
+                      name={nameOf(x)}
+                      shortName={nameOf(x)}
+                      art={resolveUnifiedItemArt('relic', x.species).src}
+                      grade={grade(x)}
+                      size={48}
+                      selected={x.id === o.id}
+                      count={`+${x.enhance ?? 0}`}
+                      state={book.contract === x.id ? 'equipped' : 'owned'}
+                      onSelect={() => { setSelectedId(x.id); setNote(''); }}
+                    />
+                  ))}
                 </div>
               )}
-            </aside>
+            </div>
+          )}
+        </aside>
 
-            <section className="workshop-content" data-local-scroll aria-label="器传阁正文">
-              {tab === 'history' && (
-                <>
-                  <div className="workshop-card">
-                    <div className="workshop-card-head">
-                      <h4>亲笔题名</h4>
-                      {o.name && <span className="ink-tag">已题名</span>}
-                    </div>
-                    <div className="workshop-rename-row">
-                      <input
-                        type="text"
-                        maxLength={12}
-                        aria-label="为兵刃题名"
-                        placeholder="为这柄兵刃题写名号…"
+        <div className="wd-scroll-center">
+          <div className="wd-subhall-scroll" data-local-scroll="">
+            <div className="wd-subhall-card">
+              <JadeControl
+                kind="single"
+                label="器传阁分卷"
+                value={tab}
+                options={[
+                  { value: 'history', label: '兵器履历' },
+                  { value: 'contract', label: '本命绑定' },
+                  { value: 'heirloom', label: '锁定传承' },
+                ]}
+                onDraft={setTab}
+              />
+              {note && <OneLine kind="progress" value={note} />}
+            </div>
+
+            {!o ? (
+              <div className="wd-subhall-card">
+                <p className="wd-t2" style={{ color: 'var(--wd-quiet)', margin: 0 }}>阁中尚无录册兵刃。</p>
+              </div>
+            ) : (
+              <>
+                {tab === 'history' && (
+                  <>
+                    <div className="wd-subhall-card">
+                      <div className="wd-subhall-card-head">
+                        <h4 className="wd-t4" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          <BookOpen size={15} aria-hidden="true" />亲笔题名 · {nameOf(o)}
+                        </h4>
+                        {o.name && <span className="wd-subhall-tag" data-tone="jade">已题名</span>}
+                      </div>
+                      <JadeControl
+                        kind="text"
+                        label="为兵刃题名"
+                        placeholder="为这柄兵刃题写名号（至多十二字）"
                         value={titleDraft}
-                        onChange={(e) => setTitleDraft(e.target.value)}
+                        onDraft={(val) => setTitleDraft(val.slice(0, 12))}
+                        onSubmit={runRename}
                       />
-                      <ActionForgeButton
-                        tone="jade"
-                        disabled={!owned || !titleDraft.trim()}
-                        onClick={runRename}
-                      >
-                        落墨题名
-                      </ActionForgeButton>
+                      <Action
+                        tone="battle"
+                        size="compact"
+                        verb="落墨题名"
+                        state={!owned || !titleDraft.trim() ? 'disabled' : 'idle'}
+                        onIntent={runRename}
+                      />
                     </div>
-                  </div>
-                  <div className="workshop-card">
-                    <div className="workshop-card-head">
-                      <h4>器身纪要与历劫旧影</h4>
-                      <span className="ink-tag num-tabular">留痕 {o.scars.length} 道</span>
-                    </div>
-                    <Annals key={o.id} o={o} replay={() => setNote('旧影已映入识海')} />
-                  </div>
-                </>
-              )}
 
-              {tab === 'contract' && (
-                <>
-                  <div className="workshop-oath-banner">
-                    <strong>以此身 · 伴此器</strong>
-                    <p>
+                    <div className="wd-subhall-card">
+                      <div className="wd-subhall-card-head">
+                        <h4 className="wd-t4" style={{ margin: 0 }}>器身纪要与历劫旧影</h4>
+                        <span className="wd-subhall-tag wd-num">留痕 {o.scars.length} 道</span>
+                      </div>
+                      <Annals key={o.id} o={o} replay={() => setNote('旧影已映入识海')} />
+                    </div>
+                  </>
+                )}
+
+                {tab === 'contract' && (
+                  <div className="wd-subhall-card">
+                    <div className="wd-subhall-card-head">
+                      <h4 className="wd-t4" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        <Flame size={15} aria-hidden="true" />以此身 · 伴此器
+                      </h4>
+                      <span className="wd-subhall-tag" data-tone={bound ? 'gold' : undefined}>
+                        {bound ? NATAL_FORGE_TIERS[o.forge]?.name ?? '本命初契' : '未结契'}
+                      </span>
+                    </div>
+                    <p className="wd-t2" style={{ color: 'var(--wd-quiet)', margin: 0 }}>
                       {bound
                         ? '本命道契已连。卸下仍留契，可在此继续祭炼或解契。'
                         : state.realmIndex < 2
@@ -233,89 +228,104 @@ export function AnnalsHallPanel() {
                             ? '需携此兵亲赴一战，方能感应器心立契。'
                             : '机缘已足，可与此器结下本命道契。'}
                     </p>
-                  </div>
-                  <div className="workshop-card">
-                    <div className="workshop-card-head">
-                      <h4>道契执掌</h4>
-                      <span className="ink-tag">{bound ? NATAL_FORGE_TIERS[o.forge]?.name ?? '本命初契' : '未结契'}</span>
-                    </div>
-                    <div className="ui-bar">
-                      <ActionForgeButton
-                        tone="gold"
-                        disabled={!owned || (!bound && (state.realmIndex < 2 || !o.used))}
-                        onClick={() =>
+                    <div style={{ display: 'flex', gap: 'var(--wd-space-8)', flexWrap: 'wrap' }}>
+                      <Action
+                        tone={bound ? 'secondary' : 'rite'}
+                        size="compact"
+                        verb={bound ? '解除本命' : book.contract ? '改立本命契' : '与此器立契'}
+                        state={!owned || (!bound && (state.realmIndex < 2 || !o.used)) ? 'disabled' : 'idle'}
+                        onIntent={() =>
                           runLifeAction(
                             bound ? '解除本命' : book.contract ? '改立本命契' : '本命立契',
                             bound ? 'release' : book.contract ? 'switch' : o.bonded ? 'renew' : 'bind',
                           )
                         }
-                      >
-                        {bound ? '解除本命' : book.contract ? '改立本命契' : '与此器立契'}
-                      </ActionForgeButton>
+                      />
                       {bound && (
-                        <ActionForgeButton tone="jade" onClick={runConsecrate}>
-                          本命祭炼
-                        </ActionForgeButton>
+                        <Action tone="battle" size="compact" verb="本命祭炼" onIntent={runConsecrate} />
                       )}
                     </div>
                   </div>
-                </>
-              )}
+                )}
 
-              {tab === 'heirloom' && (
-                <>
-                  <div className="workshop-card">
-                    <div className="workshop-card-head">
-                      <h4>珍品锁印</h4>
-                      <span className="ink-tag">{o.locked ? '已锁定' : '未锁定'}</span>
-                    </div>
-                    <p>锁定后的兵刃在铸剑炉中绝不会被误化为器魄。</p>
-                    <div className="ui-bar">
-                      <ActionForgeButton
-                        tone="jade"
-                        disabled={!owned}
-                        onClick={() => runLifeAction(o.locked ? '解除锁定' : '锁定珍品', o.locked ? 'unlock' : 'lock')}
-                      >
-                        {o.locked ? <Unlock size={14} aria-hidden="true" /> : <Lock size={14} aria-hidden="true" />}
-                        {o.locked ? '解除锁定' : '锁定此兵'}
-                      </ActionForgeButton>
-                    </div>
-                  </div>
-
-                  <div className="workshop-card">
-                    <div className="workshop-card-head">
-                      <h4>历世见证与器谱</h4>
-                      <span className="ink-tag num-tabular">第 {state.reincarnationCount + 1} 世</span>
-                    </div>
-                    <p>
-                      已入谱器物 {formatNumber(state.historicalRelics.length)} 件 · 护道传承{' '}
-                      {formatNumber(state.inheritedRelicIds.length)} 件 · 虚影待醒 {formatNumber(state.phantomRelicIds.length)} 件。
-                    </p>
-                    {state.historicalRelics.length > 0 && (
-                      <div className="workshop-list">
-                        {state.historicalRelics.slice(0, 8).map((sp) => (
-                          <div key={sp} className="workshop-row">
-                            <div className="workshop-row-meta">
-                              <strong>{RELIC_MAP[sp]?.name ?? sp}</strong>
-                              <small>
-                                {state.inheritedRelicIds.includes(sp)
-                                  ? '历世护道传承'
-                                  : state.ownedRelics.includes(sp)
-                                    ? '本世在阁'
-                                    : '前世留名'}
-                              </small>
-                            </div>
-                          </div>
-                        ))}
+                {tab === 'heirloom' && (
+                  <>
+                    <div className="wd-subhall-card">
+                      <div className="wd-subhall-card-head">
+                        <h4 className="wd-t4" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          <Shield size={15} aria-hidden="true" />珍品锁印
+                        </h4>
+                        <span className="wd-subhall-tag" data-tone={o.locked ? 'jade' : undefined}>
+                          {o.locked ? '已锁定' : '未锁定'}
+                        </span>
                       </div>
-                    )}
-                  </div>
-                </>
-              )}
-            </section>
+                      <p className="wd-t2" style={{ color: 'var(--wd-quiet)', margin: 0 }}>
+                        锁定后的兵刃在铸剑炉中绝不会被误化为器魄。
+                      </p>
+                      <Action
+                        tone="battle"
+                        size="compact"
+                        icon={o.locked ? <Unlock size={14} aria-hidden="true" /> : <Lock size={14} aria-hidden="true" />}
+                        verb={o.locked ? '解除锁定' : '锁定此兵'}
+                        state={!owned ? 'disabled' : 'idle'}
+                        onIntent={() => runLifeAction(o.locked ? '解除锁定' : '锁定珍品', o.locked ? 'unlock' : 'lock')}
+                      />
+                    </div>
+
+                    <div className="wd-subhall-card">
+                      <div className="wd-subhall-card-head">
+                        <h4 className="wd-t4" style={{ margin: 0 }}>历世见证与器谱</h4>
+                        <span className="wd-subhall-tag wd-num">第 {state.reincarnationCount + 1} 世</span>
+                      </div>
+                      <p className="wd-t2 wd-num" style={{ color: 'var(--wd-quiet)', margin: 0 }}>
+                        已入谱器物 {formatNumber(state.historicalRelics.length)} 件 · 护道传承{' '}
+                        {formatNumber(state.inheritedRelicIds.length)} 件 · 虚影待醒 {formatNumber(state.phantomRelicIds.length)} 件。
+                      </p>
+                      {state.historicalRelics.length > 0 && (
+                        <div className="wd-subhall-list">
+                          {state.historicalRelics.slice(0, 8).map((sp) => (
+                            <div key={sp} className="wd-subhall-row">
+                              <div className="wd-subhall-row-meta">
+                                <strong className="wd-t2">{RELIC_MAP[sp]?.name ?? sp}</strong>
+                                <span className="wd-t1" style={{ color: 'var(--wd-quiet)' }}>
+                                  {state.inheritedRelicIds.includes(sp)
+                                    ? '历世护道传承'
+                                    : state.ownedRelics.includes(sp)
+                                      ? '本世在阁'
+                                      : '前世留名'}
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+              </>
+            )}
           </div>
-        )}
+        </div>
+
+        <aside className="wd-scroll-right wd-subhall-rail-offset" data-local-scroll="" aria-label="历世器谱总览">
+          <JadeLedger
+            mode="inline"
+            subject="器传总览"
+            snapshot={`历世器谱 ${state.historicalRelics.length} 件 · 护道传承 ${state.inheritedRelicIds.length} 件`}
+            sections={[
+              {
+                id: 'annals-meta',
+                title: '录册兵刃',
+                content: (
+                  <p className="wd-t2" style={{ color: 'var(--wd-quiet)', margin: 0 }}>
+                    在左册或藏剑阁选定兵刃后，可亲笔题名、结立本命道契并锁定珍品防误熔。
+                  </p>
+                ),
+              },
+            ]}
+          />
+        </aside>
       </div>
-    </SceneFrame>
+    </section>
   );
 }

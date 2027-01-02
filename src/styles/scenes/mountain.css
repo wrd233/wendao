@@ -1,0 +1,345 @@
+/* V16 G3-A · 仙山全景（三态雾隐披露 + 青绿暖宣铭牌）
+   Strictly layered in @layer scenes under :where([data-ui="v16"][data-scene="mountain"]). */
+
+@layer scenes {
+  :where([data-ui="v16"][data-scene="mountain"]).im-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--wd-azure) 0%, var(--wd-sky) 46%, var(--wd-pine) 100%);
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]).im-viewport.is-dragging {
+    cursor: grabbing;
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1920px;
+    height: 1280px;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-canvas.is-animating {
+    transition: transform 380ms var(--wd-ease-out);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-panorama {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  /* Building interactive nodes (unlocked / teaser / shrouded) */
+  :where([data-ui="v16"][data-scene="mountain"]) .im-building {
+    position: absolute;
+    transform: translate(-50%, -62%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    z-index: var(--wd-z-actor);
+    transition: transform var(--wd-m-release) var(--wd-ease-out), filter var(--wd-m-release) var(--wd-ease-out);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-building:hover:not(.is-shrouded) {
+    transform: translate(-50%, -65%) scale(1.05);
+    z-index: var(--wd-z-float);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-building:focus-visible {
+    outline: var(--wd-focus-ring) solid var(--wd-focus-out);
+    outline-offset: 6px;
+    box-shadow: 0 0 0 4px var(--wd-focus-in);
+    border-radius: var(--wd-radius-sheet);
+    z-index: var(--wd-z-hud);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-building-art-box {
+    position: relative;
+    width: calc(220px * var(--b-scale, 1));
+    height: calc(220px * var(--b-scale, 1));
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-building-art {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 16px rgba(23, 52, 56, 0.44));
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-building.is-highlight .im-building-art {
+    filter:
+      drop-shadow(0 0 18px rgba(234, 193, 109, 0.72))
+      drop-shadow(0 12px 16px rgba(23, 52, 56, 0.48));
+  }
+
+  /* Teaser state: misty ink silhouette + drifting celadon cloud */
+  :where([data-ui="v16"][data-scene="mountain"]) .im-building.is-teaser .im-building-art {
+    filter: grayscale(0.88) sepia(0.18) brightness(0.76) contrast(0.92);
+    opacity: 0.8;
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-mist-overlay {
+    position: absolute;
+    inset: 14% -8% -6%;
+    width: 116%;
+    height: 92%;
+    object-fit: contain;
+    opacity: 0.88;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 12px rgba(23, 52, 56, 0.24));
+  }
+
+  /* Shrouded state: mist only, no text plaque */
+  :where([data-ui="v16"][data-scene="mountain"]) .im-building.is-shrouded {
+    cursor: default;
+    z-index: var(--wd-z-air);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-building.is-shrouded .im-mist-overlay {
+    inset: 0;
+    width: 112%;
+    height: 100%;
+    opacity: 0.94;
+  }
+
+  /* Universe A Celadon & Warm Parchment Building Plaques */
+  :where([data-ui="v16"][data-scene="mountain"]) .im-plaque {
+    margin-top: -18px;
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 14px;
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(21, 97, 84, 0.44);
+    background: var(--wd-paper-veil);
+    color: var(--wd-ink);
+    box-shadow: var(--wd-shadow-lift);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-plaque strong {
+    font-family: var(--wd-face-title);
+    font-size: var(--wd-t3);
+    font-weight: var(--wd-weight-strong);
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wd-space-4);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-plaque small {
+    font-size: var(--wd-t1);
+    line-height: var(--wd-lh1);
+    color: var(--wd-jade);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-building.is-teaser .im-plaque {
+    border-style: dashed;
+    border-color: var(--wd-line);
+    background: rgba(246, 237, 215, 0.88);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-building.is-teaser .im-plaque strong {
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-building.is-teaser .im-plaque small {
+    color: var(--wd-ochre);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-building.is-highlight .im-plaque {
+    border-color: var(--wd-ochre);
+    background: var(--wd-silk);
+    box-shadow: 0 0 0 2px rgba(234, 193, 109, 0.6), var(--wd-shadow-lift);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-plaque-dot {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-plaque-jade {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 10px;
+    height: 10px;
+    border-radius: var(--wd-radius-round);
+    background: var(--wd-jade);
+    border: 2px solid var(--wd-silk);
+    box-shadow: 0 0 6px rgba(21, 97, 84, 0.56);
+  }
+
+  /* Floating Top Altitude & Todo Controls */
+  :where([data-ui="v16"][data-scene="mountain"]) .im-controls-top {
+    position: absolute;
+    top: var(--wd-space-8);
+    left: var(--wd-gutter);
+    right: var(--wd-gutter);
+    z-index: var(--wd-z-float);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-8);
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-altitude-pills,
+  :where([data-ui="v16"][data-scene="mountain"]) .im-todo-cluster {
+    display: flex;
+    align-items: center;
+    gap: var(--wd-space-4);
+    pointer-events: auto;
+    flex-wrap: wrap;
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-chip-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wd-space-4);
+    min-inline-size: var(--wd-target-min);
+    min-block-size: var(--wd-target-min);
+    padding: var(--wd-space-4) var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(24, 54, 57, 0.22);
+    background: var(--wd-paper-veil);
+    color: var(--wd-ink);
+    font-size: var(--wd-t2);
+    font-weight: var(--wd-weight-strong);
+    box-shadow: var(--wd-shadow);
+    transition: transform var(--wd-m-press) var(--wd-ease-out), border-color var(--wd-m-release) var(--wd-ease-out);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-chip-btn:active {
+    transform: scale(var(--wd-press-scale)) translateY(var(--wd-press-y));
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-chip-btn.is-gold {
+    border-color: var(--wd-ochre);
+    background: linear-gradient(180deg, #f3d58e 0%, var(--wd-rite) 100%);
+    color: var(--wd-on-rite);
+  }
+
+  /* Zoom Controls */
+  :where([data-ui="v16"][data-scene="mountain"]) .im-controls-bottom {
+    position: absolute;
+    right: var(--wd-gutter);
+    bottom: var(--wd-space-12);
+    z-index: var(--wd-z-float);
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-4);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-zoom-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--wd-target-min);
+    block-size: var(--wd-target-min);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(24, 54, 57, 0.22);
+    background: var(--wd-paper-veil);
+    color: var(--wd-ink);
+    box-shadow: var(--wd-shadow);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-workshops {
+    position: absolute;
+    left: var(--wd-gutter);
+    bottom: var(--wd-space-12);
+    z-index: var(--wd-z-float);
+    display: flex;
+    align-items: center;
+    gap: var(--wd-space-8);
+    flex-wrap: wrap;
+    max-inline-size: calc(100% - 88px);
+  }
+
+  :where([data-ui="v16"][data-scene="mountain"]) .im-gesture-hint {
+    position: absolute;
+    left: var(--wd-gutter);
+    bottom: var(--wd-space-12);
+    z-index: var(--wd-z-float);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wd-space-4);
+    padding: var(--wd-space-4) var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-paper-veil);
+    border: var(--wd-border) solid rgba(24, 54, 57, 0.16);
+    color: var(--wd-quiet);
+    font-size: var(--wd-t1);
+    pointer-events: none;
+  }
+
+  /* Teaser SilkScroll Content */
+  :where([data-ui="v16"]) .im-teaser-card {
+    display: grid;
+    gap: var(--wd-space-12);
+  }
+
+  :where([data-ui="v16"]) .im-teaser-hero {
+    display: flex;
+    align-items: center;
+    gap: var(--wd-space-12);
+  }
+
+  :where([data-ui="v16"]) .im-teaser-hero img {
+    inline-size: 76px;
+    block-size: 76px;
+    object-fit: contain;
+    flex: none;
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-azure);
+    padding: var(--wd-space-4);
+  }
+
+  :where([data-ui="v16"]) .im-teaser-box {
+    display: grid;
+    gap: var(--wd-space-4);
+    padding: var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    background: var(--wd-silk);
+    font-size: var(--wd-t2);
+    line-height: var(--wd-lh2);
+    color: var(--wd-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-ui="v16"][data-scene="mountain"]) .im-canvas.is-animating,
+    :where([data-ui="v16"][data-scene="mountain"]) .im-building,
+    :where([data-ui="v16"][data-scene="mountain"]) .im-chip-btn {
+      transition: none;
+    }
+  }
+}

@@ -15,8 +15,8 @@ import { evaluateReincarnationGate } from '../../engine/reincarnationArtifactEng
 import { computeUxSignals } from '../../engine/uxSignals';
 import type { GameState, SystemId } from '../../types/game';
 import { RedDotBadge } from '../gameUi';
-import { InkSheet } from '../modals/InkSheet';
-import './immortalMountain.css';
+import { Action, SilkScroll } from '../system';
+import '../../styles/scenes/mountain.css';
 
 // Visually fine-tuned centers against public/art/mountain/panorama.webp paved stone terraces
 const TERRACE_COORDS: Record<MountainBuildingId, { x: number; y: number }> = {
@@ -326,6 +326,8 @@ export function ImmortalMountainMap({
   return (
     <section
       ref={viewportRef}
+      data-ui="v16"
+      data-scene="mountain"
       className={`im-viewport${dragging ? ' is-dragging' : ''}`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -483,54 +485,53 @@ export function ImmortalMountainMap({
       </span>}
 
       {teaserTarget && (
-        <InkSheet
-          id="shell:mountain-teaser"
+        <SilkScroll
+          sheetId="shell:mountain-teaser"
           title={`望山预告 · ${teaserTarget.spec.name}`}
           eyebrow={teaserTarget.disclosure.spec.unlockConditionLabel}
+          purpose="brief"
           onClose={() => setTeaserTarget(null)}
+          actions={
+            <>
+              <Action tone="secondary" size="compact" verb="稍后再来" onIntent={() => setTeaserTarget(null)} />
+              {teaserTarget.disclosure.spec.unlockKind === 'realm' ? (
+                <Action
+                  tone="battle"
+                  size="compact"
+                  verb="去修行破境"
+                  onIntent={() => {
+                    setTeaserTarget(null);
+                    onJumpToCultivation();
+                  }}
+                />
+              ) : (
+                <Action
+                  tone="battle"
+                  size="compact"
+                  verb="去演武推关"
+                  onIntent={() => {
+                    setTeaserTarget(null);
+                    onJumpToTower();
+                  }}
+                />
+              )}
+            </>
+          }
         >
           <div className="im-teaser-card">
             <div className="im-teaser-hero">
               <img src={teaserTarget.spec.assetPath} alt={teaserTarget.spec.name} />
               <div>
-                <h4>{teaserTarget.spec.name} · {teaserTarget.spec.subtitle}</h4>
-                <p>{teaserTarget.spec.teaserHook}</p>
+                <h4 className="wd-t4">{teaserTarget.spec.name} · {teaserTarget.spec.subtitle}</h4>
+                <p className="wd-t2" style={{ color: 'var(--wd-quiet)' }}>{teaserTarget.spec.teaserHook}</p>
               </div>
             </div>
             <div className="im-teaser-box">
               <div><strong>开启条件：</strong>{teaserTarget.disclosure.progressHint}</div>
               <div><strong>筹备建议：</strong>{teaserTarget.spec.hoardHint}</div>
             </div>
-            <div className="ui-bar">
-              {teaserTarget.disclosure.spec.unlockKind === 'realm' ? (
-                <button
-                  type="button"
-                  className="ink-primary"
-                  onClick={() => {
-                    setTeaserTarget(null);
-                    onJumpToCultivation();
-                  }}
-                >
-                  前往修行破境
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="ink-primary"
-                  onClick={() => {
-                    setTeaserTarget(null);
-                    onJumpToTower();
-                  }}
-                >
-                  前往演武推关
-                </button>
-              )}
-              <button type="button" className="ink-action" onClick={() => setTeaserTarget(null)}>
-                稍后再来
-              </button>
-            </div>
           </div>
-        </InkSheet>
+        </SilkScroll>
       )}
     </section>
   );

@@ -19,6 +19,7 @@ import { campaign, hasSectRtsTutorialMark, quietSeal } from './worldCampaign';
 // Travel as one lazy payload, so a failed stylesheet request cannot leave a
 // subsequent retry with the landmarks detached from their map.
 import worldStyles from './worldMap.css?inline';
+import '../../styles/scenes/world.css';
 
 const Painting = memo(WorldPainting);
 const Rehearsal = lazy(() => import('../sect/SectRtsStage').then(({ SectRtsTutorial }) => ({ default: SectRtsTutorial })));
@@ -200,7 +201,7 @@ export function WorldScroll({ onBack, onVisit }: WorldScrollProps) {
     refresh(readWorld());
   }
 
-  return <section data-world-map="" data-world-tier={guide.tier} data-scene="world"
+  return <section data-ui="v16" data-world-map="" data-world-tier={guide.tier} data-scene="world"
     data-practicing={practice} className="wm-stage" aria-label="九州山河图">
     <style href="nine-provinces" precedence="scene">{worldStyles}</style>
     <header className="wm-heading">

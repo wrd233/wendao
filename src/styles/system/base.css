@@ -29,6 +29,10 @@
   color: var(--wd-on-surface);
 }
 
+:where([data-ui="v16"]).wd-shell[data-chrome="scene"] {
+  grid-template-rows: minmax(0, 1fr);
+}
+
 :where([data-ui="v16"]).wd-shell[data-fullscreen="true"] {
   grid-template-rows: minmax(0, 1fr);
   background: #092023;

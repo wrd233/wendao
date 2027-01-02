@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { BookOpen, Sparkles } from 'lucide-react';
 import { HERB_MAP } from '../../data/herbs';
 import { getRealmByIndex } from '../../data/realms';
@@ -9,6 +9,7 @@ import type { GameState } from '../../types/game';
 import { useWorldStore } from '../../store/worldStore';
 import { JadeCard } from '../gameUi/JadePopover';
 import { InkDialog } from '../modals/InkDialog';
+import { Action, JadeControl, JadeLedger, SilkScroll } from '../system';
 import {
   BreakthroughBoltIcon,
   CaveIcon,
@@ -96,14 +97,82 @@ export function accounts(s: GameState) {
 }
 
 type Section = keyof ReturnType<typeof accounts>;
-export function ResourceBook({ section }: { section?: Section }) {
+export function ResourceBook({ section, v16 = false }: { section?: Section; v16?: boolean }) {
   const state = useWorldStore();
   const [expanded, expand] = useState<string>();
   const [query, search] = useState('');
   const book = accounts(state);
   const rows = section ? book[section] : Object.values(book).flat().filter(([, name]) => name.includes(query.trim()));
+  if (v16) {
+    return (
+      <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }}>
+        {!section && (
+          <JadeControl
+            kind="text"
+            label="查找灵资"
+            inputType="search"
+            placeholder="查找灵资"
+            value={query}
+            onDraft={search}
+          />
+        )}
+        {rows.map(([id, name, count, source, usage]) => {
+          const isOpen = expanded === id;
+          return (
+            <div
+              key={id}
+              data-account={id}
+              style={{
+                border: 'var(--wd-border) solid var(--wd-line-soft)',
+                borderRadius: 'var(--wd-radius-small)',
+                background: 'var(--wd-silk)',
+                padding: 'var(--wd-space-4) var(--wd-space-8)',
+              }}
+            >
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => expand(isOpen ? undefined : id)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 'var(--wd-space-8)',
+                  inlineSize: '100%',
+                  minBlockSize: 'var(--wd-target-min)',
+                  textAlign: 'left',
+                  color: 'var(--wd-ink)',
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--wd-space-8)' }} className="wd-t2">
+                  <RowGlyph id={id} />
+                  <span>{name}</span>
+                </span>
+                <strong className="wd-t2 wd-num">{exact(count)}</strong>
+              </button>
+              {isOpen && (
+                <p className="wd-t1" style={{ color: 'var(--wd-quiet)', paddingBottom: 'var(--wd-space-4)' }}>
+                  来源：{source} · 用途：{usage}
+                </p>
+              )}
+            </div>
+          );
+        })}
+        {!rows.length && <p className="wd-t2" style={{ color: 'var(--wd-quiet)' }}>没有找到这件灵资。</p>}
+      </div>
+    );
+  }
   return <div className="resource-book">
-    {!section && <input type="search" aria-label="查找灵资" placeholder="查找灵资" value={query} onChange={e => search(e.target.value)} />}
+    {!section && (
+      <JadeControl
+        kind="text"
+        label="查找灵资"
+        inputType="search"
+        placeholder="查找灵资"
+        value={query}
+        onDraft={search}
+      />
+    )}
     {rows.map(([id, name, count, source, usage]) => <div key={id} data-account={id} className="rb-row">
       <button type="button" aria-expanded={expanded === id} onClick={() => expand(expanded === id ? undefined : id)}>
         <span className="rb-name"><RowGlyph id={id} /><span>{name}</span></span>
@@ -115,8 +184,36 @@ export function ResourceBook({ section }: { section?: Section }) {
   </div>;
 }
 
-export function SceneResources({ section, label = '灵资明细', compact = false }: { section?: Section; label?: string; compact?: boolean }) {
+export function SceneResources({ section, label = '灵资明细', compact = false, v16 = false }: {
+  section?: Section; label?: string; compact?: boolean; v16?: boolean;
+}) {
   const [open, show] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  if (v16) {
+    return (
+      <>
+        <Action
+          buttonRef={triggerRef}
+          tone="secondary"
+          size="compact"
+          icon={<BookOpen size={15} aria-hidden="true" />}
+          verb={label}
+          onIntent={() => show(true)}
+        />
+        {open && (
+          <JadeLedger
+            mode="dialog"
+            subject={label}
+            origin={triggerRef.current}
+            onClose={() => show(false)}
+            footer={<Action tone="secondary" size="compact" verb="收起" onIntent={() => show(false)} />}
+          >
+            <ResourceBook section={section} v16 />
+          </JadeLedger>
+        )}
+      </>
+    );
+  }
   return <>
     <button
       className={compact ? 'fd-util-pill resource-trigger' : 'ink-action resource-trigger'}
@@ -132,12 +229,60 @@ export function SceneResources({ section, label = '灵资明细', compact = fals
   </>;
 }
 
-export function DewPreview({ compact = false }: { compact?: boolean }) {
+export function DewPreview({ compact = false, v16 = false }: { compact?: boolean; v16?: boolean }) {
   const [open, show] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const dew = useWorldStore(s => s.timeDew);
   const seconds = useWorldStore(s => s.timeWarpRemainingSec);
   if (!open && dew < 1 && seconds <= 0) return null;
   const label = seconds > 0 ? `凝露 ${Math.ceil(seconds)}秒` : compact ? `凝露 ×${Math.floor(dew)}` : '用凝露加速';
+  const disabled = dew < 1 || seconds + DEW_SECONDS > MAX_WARP_SECONDS;
+  if (v16) {
+    return (
+      <>
+        <Action
+          buttonRef={triggerRef}
+          tone="secondary"
+          size="compact"
+          icon={<TimeDewIcon size={15} />}
+          verb={seconds > 0 ? `凝露 ${Math.ceil(seconds)}秒` : `凝露 ×${Math.floor(dew)}`}
+          ariaLabel="用凝露加速"
+          onIntent={() => show(true)}
+        />
+        {open && (
+          <SilkScroll
+            title="岁月凝露"
+            eyebrow="修行加速"
+            purpose="confirm"
+            origin={triggerRef.current}
+            onClose={() => show(false)}
+            actions={
+              <>
+                <Action tone="secondary" size="compact" verb="先不用" onIntent={() => show(false)} />
+                <Action
+                  tone="battle"
+                  size="compact"
+                  verb="用一滴"
+                  state={disabled ? 'disabled' : 'idle'}
+                  onIntent={() => { useWorldStore.getState().useTimeDewWarp(); show(false); }}
+                />
+              </>
+            }
+          >
+            <div style={{ display: 'grid', gap: 'var(--wd-space-8)' }} className="wd-t2 wd-num">
+              <p>持有 {exact(dew)} 滴 · 剩余加速 {Math.ceil(seconds)} 秒</p>
+              <p style={{ color: 'var(--wd-quiet)' }}>
+                每滴续 {DEW_SECONDS / 60} 分钟，最多同时积存 {MAX_WARP_SECONDS / 60} 分钟。
+              </p>
+              {seconds + DEW_SECONDS > MAX_WARP_SECONDS && (
+                <p style={{ color: 'var(--wd-loss)' }}>当前加速余时接近上限，暂不可再续。</p>
+              )}
+            </div>
+          </SilkScroll>
+        )}
+      </>
+    );
+  }
   return <>
     <button
       type="button"
@@ -152,7 +297,7 @@ export function DewPreview({ compact = false }: { compact?: boolean }) {
       <div className="resource-book">
         <p>持有 {exact(dew)} 滴 · 剩余加速 {Math.ceil(seconds)} 秒</p>
         <p>每滴续 {DEW_SECONDS / 60} 分钟，最多同时积存 {MAX_WARP_SECONDS / 60} 分钟。</p>
-        <button type="button" className="ink-primary" disabled={dew < 1 || seconds + DEW_SECONDS > MAX_WARP_SECONDS}
+        <button type="button" className="ink-primary" disabled={disabled}
           onClick={() => { useWorldStore.getState().useTimeDewWarp(); show(false); }}>用一滴</button>
       </div>
     </InkDialog>}
