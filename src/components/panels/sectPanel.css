@@ -907,9 +907,10 @@ dialog:is([data-sheet^="sect:"], [data-sheet="prestige:sect-legacy"]) .ink-actio
   padding: .12rem .42rem;
   font-size: .72rem;
 }
+.sect-outer-btns .ink-action.sect-danger-btn,
 .sect-danger-btn {
-  border-color: var(--sf-divider) !important;
-  color: var(--sf-accent-red) !important;
+  border-color: var(--sf-divider);
+  color: var(--sf-accent-red);
 }
 
 /* Recruit Board */
@@ -1594,10 +1595,14 @@ dialog[data-sheet^="sect:"] .sect-battle-orders {
 .sect-atlas[data-near=true] :is(.vein-tier-headers,.vein-routes,.vein-node:not([data-guide="sect-node-jade_spring"])) {
   display: none;
 }
+.sect-atlas[data-near=true] .vein-map {
+  display: grid;
+  place-items: center;
+}
 .sect-atlas[data-near=true] .vein-node[data-guide="sect-node-jade_spring"] {
-  /* Full-map coordinates are inline. The first view is a portrait, not a second map. */
-  left: 50% !important;
-  top: 42% !important;
+  /* Full-map coordinates are inline. Static positioning neutralizes left/top cleanly. */
+  position: static;
+  transform: none;
   gap: 1.25rem;
 }
 .sect-atlas[data-near=true] .vein-crest {
@@ -1645,8 +1650,6 @@ dialog[data-sheet^="sect:"] .sect-battle-orders {
   background: linear-gradient(95deg,transparent,color-mix(in srgb, var(--sf-bg-elevated) 73%, transparent) 14%,color-mix(in srgb, var(--sf-bg-elevated) 90%, transparent) 50%,color-mix(in srgb, var(--sf-bg-elevated) 73%, transparent) 86%,transparent);
 }
 .sect-foundation::before { content: '开山'; }
-.sect-foundation form { gap: .94rem; width: min(80cqw,19rem); }
-.sect-foundation form .ink-primary { min-width: 0; width: 100%; }
 .sect-foundation > .ink-glyph { width: min(48cqw,29cqh,12rem); }
 .sect-foundation :is(.sheet-field,.ink-select,.ink-primary) {
   text-align: center;

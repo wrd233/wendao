@@ -66,7 +66,7 @@ export function TutorialDraft({ onComplete }: { onComplete: () => void }) {
       : choice ? '点别的路也能比一比。真闯剑冢时，落子就不能反悔了。'
       : '想添古器就挑强敌，气血不足就先去营火。试着选一条路。';
 
-  return <section className="sd-lesson" data-testid="sword-tutorial-draft" aria-label="战后组牌演练">
+  return <section className="sd-lesson" data-ui="v16" data-scene="swordDeck" data-testid="sword-tutorial-draft" aria-label="战后组牌演练">
     <div className="sd-lesson-scroll" data-local-scroll>
       <div className="sd-lesson-paper" data-draft-spot={phase} ref={area}>
         {phase === 'cards' && <>

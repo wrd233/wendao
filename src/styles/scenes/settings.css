@@ -1,0 +1,175 @@
+/* V16 Scene Stylesheet · 藏经玉匣（存档、云阁道印、山中声息与画质设置） */
+@layer scenes {
+  :where([data-ui="v16"][data-scene="settings"]) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-mute-row {
+    padding-bottom: var(--wd-space-8);
+    border-bottom: var(--wd-border) solid var(--wd-line-soft);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--wd-space-4);
+    padding: var(--wd-space-4);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    background: var(--wd-paper);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-tab {
+    min-block-size: var(--wd-target-min);
+    padding: var(--wd-space-4) var(--wd-space-8);
+    border: var(--wd-border) solid transparent;
+    border-radius: var(--wd-radius-small);
+    background: transparent;
+    color: var(--wd-quiet);
+    font-size: var(--wd-t2);
+    font-weight: var(--wd-weight-strong);
+    text-align: center;
+    cursor: pointer;
+    transition: background-color var(--wd-m-release) var(--wd-ease-out),
+      color var(--wd-m-release) var(--wd-ease-out),
+      border-color var(--wd-m-release) var(--wd-ease-out);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-tab[aria-selected="true"] {
+    border-color: var(--wd-jade);
+    background: var(--wd-silk);
+    color: var(--wd-jade);
+    box-shadow: var(--wd-shadow);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-tab:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-pane {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    min-width: 0;
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-pane[hidden] {
+    display: none;
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    padding: var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-8);
+    flex-wrap: wrap;
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-card-head h3 {
+    font-family: var(--wd-face-title);
+    font-size: var(--wd-t3);
+    font-weight: var(--wd-weight-strong);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-sub {
+    font-size: var(--wd-t1);
+    line-height: var(--wd-lh1);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-group[aria-disabled="true"] {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-cloud-banner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-4);
+    padding: var(--wd-space-12);
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid rgba(21, 97, 84, 0.24);
+    background: linear-gradient(135deg, rgba(199, 230, 222, 0.56), rgba(246, 237, 215, 0.85));
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-cloud-banner h3 {
+    font-family: var(--wd-face-title);
+    font-size: var(--wd-t4);
+    font-weight: var(--wd-weight-strong);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-cloud-compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-cloud-record {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-4);
+    padding: var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-paper);
+    font-size: var(--wd-t2);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-cloud-record h4 {
+    font-size: var(--wd-t1);
+    color: var(--wd-ochre);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-cloud-record strong {
+    font-family: var(--wd-face-title);
+    font-size: var(--wd-t3);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-cloud-record small {
+    font-size: var(--wd-t1);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-danger {
+    border-color: rgba(152, 61, 50, 0.36);
+    background: rgba(152, 61, 50, 0.05);
+  }
+
+  :where([data-ui="v16"][data-scene="settings"]) .wd-settings-status {
+    font-size: var(--wd-t2);
+    line-height: var(--wd-lh2);
+    color: var(--wd-ochre);
+    min-block-size: 1.25rem;
+  }
+
+  @media (max-width: 420px) {
+    :where([data-ui="v16"][data-scene="settings"]) .wd-cloud-compare {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

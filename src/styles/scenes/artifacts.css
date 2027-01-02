@@ -1,0 +1,69 @@
+/* V16 Scene Stylesheet · 太古轮回神器殿与轮回四印天门（暖宣纸晨曦配色，零黑底与零越权覆盖） */
+@layer scenes {
+  :where([data-ui="v16"][data-scene="artifacts"]).art-ceremony,
+  :where([data-ui="v16"][data-scene="artifacts"]).art-codex,
+  :where([data-ui="v16"][data-scene="artifacts"]).rg-card {
+    color: var(--wd-ink);
+    background: var(--wd-paper);
+    border-color: var(--wd-line-soft);
+  }
+
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-ceremony-hero,
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-codex-header,
+  :where([data-ui="v16"][data-scene="artifacts"]) .rg-card-header {
+    background: linear-gradient(135deg, var(--wd-plinth) 0%, var(--wd-grotto) 100%);
+    color: var(--wd-silk);
+    border-radius: var(--wd-radius-small);
+  }
+
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-ceremony-hero h3,
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-ceremony-hero p,
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-codex-header h3,
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-codex-header p,
+  :where([data-ui="v16"][data-scene="artifacts"]) .rg-card-header h3 {
+    color: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-ceremony-hero .art-eyebrow,
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-codex-header .art-eyebrow,
+  :where([data-ui="v16"][data-scene="artifacts"]) .rg-card-header .rg-eyebrow {
+    color: var(--wd-gold);
+  }
+
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-choice-card,
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-grid-tile,
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-detail-card,
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-bond-pill,
+  :where([data-ui="v16"][data-scene="artifacts"]) .rg-seal-tile {
+    background: var(--wd-silk);
+    border-color: var(--wd-line-soft);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-choice-card.is-selected,
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-grid-tile.is-selected,
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-bond-pill.is-active,
+  :where([data-ui="v16"][data-scene="artifacts"]) .rg-seal-tile.is-met {
+    border-color: var(--wd-jade);
+    box-shadow: var(--wd-shadow);
+  }
+
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-choice-quote,
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-detail-quote,
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-best-for,
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-unowned-note,
+  :where([data-ui="v16"][data-scene="artifacts"]) .rg-seal-body small,
+  :where([data-ui="v16"][data-scene="artifacts"]) .rg-keep-note {
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-star-box {
+    background: var(--wd-paper);
+    border-color: var(--wd-line-soft);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="artifacts"]) .art-star-box span {
+    color: var(--wd-ochre);
+  }
+}

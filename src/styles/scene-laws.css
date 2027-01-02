@@ -9,7 +9,7 @@
 .game-scene[data-scene="laws"] button,
 .ink-dialog[data-sheet^="laws:"] button { min-height: 44px; min-width: 44px; }
 .game-scene[data-scene="laws"] :is(.scene-back-btn,.scene-info-btn,.scene-tools button,.scene-guide-banner button) { min-height: 44px; }
-.law-essence { display:inline-flex; align-items:center; gap:.35rem; font-size:.92rem; color:var(--law-gilt); margin-right:.5rem; }
+.law-essence { display:inline-flex; align-items:center; gap:.35rem; font-size:.92rem; color:var(--law-gilt); margin-right:.5rem; white-space:nowrap; }
 .v5-shell [data-scene="laws"] .scene-tools { border:0; background:linear-gradient(transparent,#040913aa); gap:1.5rem; }
 .v5-shell [data-scene="laws"] .scene-tools .ink-action { border:0; background:none; box-shadow:none; color:#bed3d7; font-weight:500; }
 .v5-shell [data-scene="laws"] .scene-tools .ink-action:hover { color:#ffe2a2; }

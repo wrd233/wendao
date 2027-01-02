@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { clearPwaCache, installPwa, usePwa } from '../../pwa';
 import { getPowerMode, getPowerPreference, setPowerMode, subscribePower, type PowerMode } from '../../utils/powerProfile';
+import { Action, JadeControl } from '../system';
 
 const modes = [
   ['rich', '雅韵', '云动山明，保留完整剑光与墨色。'],
@@ -39,34 +40,68 @@ export function PowerPwaSection({ children }: { children: ReactNode }) {
     }
   }
 
-  return <>
-    <section className="jade-power" aria-label="画质与省电">
-      <header>
-        <h3>画质与省电</h3>
-        <button type="button" data-power="auto" aria-pressed={preference === null} onClick={() => choose(null)}>
-          {preference === null ? '正随系统' : '随系统'}
-        </button>
-      </header>
-      <div className="jade-modes" role="group" aria-label="画质">
-        {modes.map(([key, title]) => <button key={key} type="button" data-power={key}
-          aria-pressed={mode === key} onClick={() => choose(key)}>{title}</button>)}
-      </div>
-      <p role="status">{description}{temporary && ' 暂只在此页生效。'}</p>
-    </section>
-    {children}
-    <section className="jade-pwa" aria-label="主屏与离线画卷">
-      <header>
-        <h3>主屏与离线画卷</h3>
-        <span data-pwa="status">{enabled ? '已启用' : '未启用'}</span>
-      </header>
-      <p>{installed ? '已收于主屏。' : canInstall ? '收在主屏，往后轻点即可归山。' : installHint}</p>
-      <div className="jade-actions">
-        {!installed && canInstall && <button className="ink-action" data-pwa="install" type="button"
-          disabled={working} onClick={() => void prompt('install')}>收于主屏</button>}
-        <button className="ink-action" data-pwa="clear" type="button"
-          disabled={working} onClick={() => void prompt('clear')}>清理画卷缓存</button>
-      </div>
-      <p role="status">{message || (working ? '请稍候…' : '只清图画，不动存档。联网后自会补齐。')}</p>
-    </section>
-  </>;
+  return (
+    <>
+      {children}
+      <section className="wd-settings-card" aria-label="画质与省电">
+        <div className="wd-settings-card-head">
+          <h3>画质与省电</h3>
+          <Action
+            tone="secondary"
+            size="compact"
+            verb={preference === null ? '正随系统' : '随系统'}
+            pressed={preference === null}
+            dataAttrs={{ 'data-power': 'auto' }}
+            onIntent={() => choose(null)}
+          />
+        </div>
+        <JadeControl
+          kind="single"
+          label="画质档位"
+          ariaLabel="画质"
+          value={mode}
+          options={modes.map(([key, title]) => ({
+            value: key,
+            label: title,
+            dataAttrs: { 'data-power': key },
+          }))}
+          onDraft={(next) => choose(next)}
+        />
+        <p className="wd-settings-sub" role="status">
+          {description}{temporary && ' 暂只在此页生效。'}
+        </p>
+      </section>
+
+      <section className="wd-settings-card" aria-label="主屏与离线画卷">
+        <div className="wd-settings-card-head">
+          <h3>主屏与离线画卷</h3>
+          <span className="wd-settings-sub" data-pwa="status">{enabled ? '已启用' : '未启用'}</span>
+        </div>
+        <p className="wd-t2">{installed ? '已收于主屏。' : canInstall ? '收在主屏，往后轻点即可归山。' : installHint}</p>
+        <div className="wd-settings-row">
+          {!installed && canInstall && (
+            <Action
+              tone="battle"
+              size="compact"
+              verb="收于主屏"
+              state={working ? 'disabled' : 'idle'}
+              dataAttrs={{ 'data-pwa': 'install' }}
+              onIntent={() => void prompt('install')}
+            />
+          )}
+          <Action
+            tone="secondary"
+            size="compact"
+            verb="清理画卷缓存"
+            state={working ? 'disabled' : 'idle'}
+            dataAttrs={{ 'data-pwa': 'clear' }}
+            onIntent={() => void prompt('clear')}
+          />
+        </div>
+        <p className="wd-settings-sub" role="status">
+          {message || (working ? '请稍候…' : '只清图画，不动存档。联网后自会补齐。')}
+        </p>
+      </section>
+    </>
+  );
 }

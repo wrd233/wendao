@@ -1,8 +1,9 @@
 import '../../styles/requirements.css';
+import '../../styles/scenes/codex.css';
 import { DaoGate } from '../layout/SingularityEntry';
 import { curioRackUnlocked, curioSynthesisUnlocked } from '../../engine/progressionUnlocks';
 import { useEffect, useState } from 'react';
-import { Award, BookMarked, Eye, Flame, Link2, Lock, Plus, Sparkles } from 'lucide-react';
+import { Award, BookMarked, Eye, Flame, Link2, Lock, Plus, RotateCw, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { CAVE_BUILDING_MAP } from '../../data/buildings';
 import { CODEX_ENTRIES, CODEX_MAP, CODEX_SYNERGIES, getActiveSynergies } from '../../data/codex';
@@ -36,7 +37,7 @@ import { formatNumber } from '../../utils/format';
 import { horizontalWheelRef } from '../layout/horizontalWheelRef';
 import { SceneFrame, useViewSelection, useSceneUi } from '../layout/SceneUi';
 import { RedDotBadge } from '../gameUi';
-import { InkSheet } from '../modals/InkSheet';
+import { Action, JadeControl, OneLine, SilkScroll } from '../system';
 import { archetypeTones, herbGlyph, relicGlyph, type GlyphSpec } from '../visuals/InkGlyph';
 import { ItemTile, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
 
@@ -182,34 +183,74 @@ function recipeAlreadyOwned(state: GameState, output: (typeof SYNTHESIS_RECIPES)
   return false;
 }
 
-function TowerChronicles() {
+const CODEX_ALIAS_MAP: Partial<Record<string, readonly string[]>> = {
+  codex_herb_green: ['青灵', '灵草', '入门草'],
+  codex_herb_jade_orchid: ['玉兰', '露兰', '凝露'],
+  codex_relic_bamboo: ['青竹剑', '木剑', '本命初剑', 'relic_wooden_sword'],
+};
+
+const CODEX_TRIVIA_NOTES: Partial<Record<string, string>> = {
+  codex_herb_green: '药圃里最早醒的那株，叶背还挂着昨夜的月亮。',
+  codex_herb_jade_orchid: '花瓣上的小水珠总向泉眼那边偏。山里人说，它开花以前，先学会了听水。',
+  codex_relic_bamboo: '剑柄内侧有道极浅的指甲印，是头一回握紧时留下的。',
+};
+
+function codexTriviaFor(entry: CodexEntryConfig): string {
+  if (CODEX_TRIVIA_NOTES[entry.id]) return CODEX_TRIVIA_NOTES[entry.id]!;
+  switch (entry.category) {
+    case 'herb': return '采药人记在页角的批注：露水未干时采摘，叶脉气色最明。';
+    case 'relic': return '器底留有一道极细的旧刻痕，似曾易过几任山中故主。';
+    case 'technique': return '卷尾墨色比开头略淡，可见前人抄到此处时灯油将尽。';
+    case 'recipe': return '炉边手札批着「宁慢半息，莫急一分」，旁画了一小朵青火。';
+    case 'law': return '星图边缘标了三处空点，待后来者亲证补全。';
+    default: return '守卷人曾在此页折过一角，旁注「物在人在，留待后观」。';
+  }
+}
+
+function matchesCodexQuery(entry: CodexEntryConfig, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  if (entry.name.toLowerCase().includes(q)) return true;
+  if (entry.id.toLowerCase().includes(q)) return true;
+  if (VOLUMES[entry.category].toLowerCase().includes(q)) return true;
+  if (entry.description.toLowerCase().includes(q)) return true;
+  if (entry.acquisition?.toLowerCase().includes(q)) return true;
+  const aliases = CODEX_ALIAS_MAP[entry.id];
+  return Boolean(aliases?.some((a) => a.toLowerCase().includes(q)));
+}
+
+function TowerChronicles({ onClose }: { onClose: () => void }) {
   const count = useGameStore((state) => towerChronicleCount(achievedTowerMilestone(state)));
   const [offset, setOffset] = useState(0);
   const pageSize = 6;
   const end = Math.max(0, count - offset);
   const entries = Array.from({ length: Math.min(pageSize, end) }, (_, i) => towerChronicleWave(end - i - 1));
   return (
-    <InkSheet id="codex:tower-kings" title="妖王录" eyebrow={`镇妖碑 · ${count} 尊`}>
-      {entries.length === 0 && <p>首破第 50 层妖王后开卷。</p>}
-      <ul className="sheet-list">
-        {entries.map((wave) => {
-          const king = towerKingAt(wave);
-          return (
-            <li key={wave}>
-              <span className="ink-tag ink-tag-gold">第 {wave} 层</span>
-              <strong> {king.name}</strong>
-              <p>{king.verse}</p>
-            </li>
-          );
-        })}
-      </ul>
-      {count > pageSize && (
-        <div className="sheet-actions">
-          <button type="button" className="ink-action" disabled={offset === 0} onClick={() => setOffset(offset - pageSize)}>较近</button>
-          <button type="button" className="ink-action" disabled={end <= pageSize} onClick={() => setOffset(offset + pageSize)}>更早</button>
-        </div>
-      )}
-    </InkSheet>
+    <SilkScroll sheetId="codex:tower-kings" title="妖王录" eyebrow={`镇妖碑 · ${count} 尊`} onClose={onClose}>
+      <div data-ui="v16" data-scene="codex" className="wd-codex-list">
+        {entries.length === 0 && <OneLine kind="info" value="首破第 50 层妖王后开卷。" />}
+        <ul className="wd-codex-list">
+          {entries.map((wave) => {
+            const king = towerKingAt(wave);
+            return (
+              <li key={wave}>
+                <div className="wd-codex-row">
+                  <strong>{king.name}</strong>
+                  <span className="wd-t1 wd-num">第 {wave} 层</span>
+                </div>
+                <p className="wd-t2">{king.verse}</p>
+              </li>
+            );
+          })}
+        </ul>
+        {count > pageSize && (
+          <div className="wd-codex-row">
+            <Action tone="secondary" size="compact" verb="较近" state={offset === 0 ? 'disabled' : 'idle'} onIntent={() => setOffset(offset - pageSize)} />
+            <Action tone="secondary" size="compact" verb="更早" state={end <= pageSize ? 'disabled' : 'idle'} onIntent={() => setOffset(offset + pageSize)} />
+          </div>
+        )}
+      </div>
+    </SilkScroll>
   );
 }
 
@@ -219,6 +260,12 @@ export function CodexPanel() {
   const [mode, setMode] = useViewSelection<CodexMode>('codex-mode', 'encyclopedia');
   const [volume, setVolume] = useViewSelection<CodexEntryConfig['category']>('codex-volume', 'herb');
   const [showMissing, setShowMissing] = useViewSelection('codex-missing', true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [flippedCard, setFlippedCard] = useState(false);
+
+  useEffect(() => {
+    setFlippedCard(false);
+  }, [sheet]);
 
   useEffect(() => {
     if (guide?.anchor === 'codex-curios' && curioRackUnlocked(state)) setMode('cabinet');
@@ -230,7 +277,14 @@ export function CodexPanel() {
   const showLaws = state.realmIndex >= CONCORD_REALM_INDEX || state.learnedLaws.length > 0;
   const volumes = Object.entries(VOLUMES).filter(([id]) => (id !== 'law' || showLaws) && (id !== 'upper' || showUpper));
 
-  const allEntries = CODEX_ENTRIES.filter((entry) => entry.category === volume);
+  const trimmedQuery = searchQuery.trim();
+  const allEntries = trimmedQuery
+    ? CODEX_ENTRIES.filter((entry) =>
+        (entry.category !== 'law' || showLaws) &&
+        (entry.category !== 'upper' || showUpper) &&
+        matchesCodexQuery(entry, trimmedQuery),
+      )
+    : CODEX_ENTRIES.filter((entry) => entry.category === volume);
   const discoveredEntries = allEntries.filter((entry) => discoveredSet.has(entry.id));
   const missingEntries = allEntries.filter((entry) => !discoveredSet.has(entry.id));
   const entries = showMissing || discoveredEntries.length === 0 ? [...discoveredEntries, ...missingEntries] : discoveredEntries;
@@ -296,7 +350,7 @@ export function CodexPanel() {
         </>
       }
     >
-      <div className="codex-stage" data-guide="codex-collection">
+      <div className="codex-stage wd-codex-root" data-ui="v16" data-scene="codex" data-guide="codex-collection">
         <div className="codex-topbar">
           <div className="codex-mode-bar" role="tablist" aria-label="图鉴分页">
             <button type="button" role="tab" className="codex-mode-pill" aria-selected={mode === 'encyclopedia'} onClick={() => setMode('encyclopedia')}>
@@ -328,20 +382,40 @@ export function CodexPanel() {
 
         {mode === 'encyclopedia' && (
           <>
+            <div className="wd-codex-search-bar">
+              <JadeControl
+                kind="text"
+                inputType="search"
+                label="查图鉴"
+                placeholder="输入本名、别名或出处检索"
+                value={searchQuery}
+                testId="codex-search-input"
+                onDraft={setSearchQuery}
+              />
+              {trimmedQuery && (
+                <Action tone="link" size="compact" verb="清空" onIntent={() => setSearchQuery('')} />
+              )}
+            </div>
             <div ref={horizontalWheelRef} className="codex-volumes" role="group" aria-label="图鉴分卷" data-local-scroll>
               {volumes.map(([id, title]) => (
                 <button
                   key={id}
                   type="button"
                   className="codex-volume-pill"
-                  aria-pressed={id === volume}
-                  onClick={() => setVolume(id as CodexEntryConfig['category'])}
+                  aria-pressed={!trimmedQuery && id === volume}
+                  onClick={() => {
+                    setSearchQuery('');
+                    setVolume(id as CodexEntryConfig['category']);
+                  }}
                 >
-                  {title}{id === volume && ' ' + discoveredEntries.length + '/' + allEntries.length}
+                  {title}{!trimmedQuery && id === volume && ' ' + discoveredEntries.length + '/' + allEntries.length}
                 </button>
               ))}
             </div>
-            <div key={volume} className="tile-grid scene-library" data-local-scroll aria-label={VOLUMES[volume]}>
+            <div key={trimmedQuery || volume} className="tile-grid scene-library" data-local-scroll aria-label={trimmedQuery ? '检索结果' : VOLUMES[volume]}>
+              {entries.length === 0 && (
+                <OneLine kind="info" value={`未找到与「${trimmedQuery}」相符的条目`} />
+              )}
               {entries.map((entry) => {
                 const unlocked = discoveredSet.has(entry.id);
                 return (
@@ -435,180 +509,257 @@ export function CodexPanel() {
         )}
       </div>
 
-      {/* 图鉴词条详情 */}
+      {/* 图鉴词条详情（支持已收录条目冷知识翻面，见闻与用处分列，零消耗无额外领奖） */}
       {sheet && selectedEntry && (
-        <InkSheet
-          id={sheet}
+        <SilkScroll
+          sheetId={sheet}
           title={selectedEntry.name}
           eyebrow={`${RANK_NAMES[selectedEntry.rarity]} · ${discoveredSet.has(selectedEntry.id) ? '已收录' : '未收录'}`}
+          onClose={closeSheet}
         >
-          <SheetItem glyph={codexGlyph(selectedEntry)}>
-            <p>{discoveredSet.has(selectedEntry.id) ? selectedEntry.description : selectedEntry.acquisition ?? '有缘可遇。'}</p>
-          </SheetItem>
-          {ART_BY_CODEX[selectedEntry.id]?.item?.kind==='relic' && <p>
-            {holdsTrueRelic(state, ART_BY_CODEX[selectedEntry.id].item!.id) ? '本世持有真器' : '本世未持有真器'}
-          </p>}
-          {discoveredSet.has(selectedEntry.id) && selectedEntry.acquisition && <p>出处 · {selectedEntry.acquisition}</p>}
-          {destination && state.unlockedSystems.includes(destination) && <button className="ink-action"
-            onClick={() => navigateTo(destination)}>前往{{ cave: '洞府', alchemy: '丹房', laws: '法则星盘', gear: '藏剑阁', prestige: '轮回飞升', clones: '分身' }[destination]}</button>}
-        </InkSheet>
+          <div data-ui="v16" data-scene="codex" className="wd-codex-flip-card" data-flipped={flippedCard ? 'true' : 'false'}>
+            {!flippedCard ? (
+              <>
+                <SheetItem glyph={codexGlyph(selectedEntry)}>
+                  <p className="wd-t2">{discoveredSet.has(selectedEntry.id) ? selectedEntry.description : selectedEntry.acquisition ?? '有缘可遇。'}</p>
+                </SheetItem>
+                {ART_BY_CODEX[selectedEntry.id]?.item?.kind === 'relic' && (
+                  <OneLine
+                    kind="info"
+                    value={holdsTrueRelic(state, ART_BY_CODEX[selectedEntry.id].item!.id) ? '本世持有真器' : '本世未持有真器'}
+                  />
+                )}
+                {discoveredSet.has(selectedEntry.id) && selectedEntry.acquisition && (
+                  <p className="wd-t1">出处 · {selectedEntry.acquisition}</p>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="wd-codex-trivia-block" data-codex-trivia="note">
+                  <span className="wd-codex-trivia-label">山中见闻</span>
+                  <p className="wd-t2">{codexTriviaFor(selectedEntry)}</p>
+                </div>
+                <div className="wd-codex-trivia-block" data-codex-trivia="use">
+                  <span className="wd-codex-trivia-label">实处用场</span>
+                  <p className="wd-t2">{selectedEntry.description}</p>
+                </div>
+              </>
+            )}
+
+            <div className="wd-codex-row">
+              {discoveredSet.has(selectedEntry.id) && (
+                <Action
+                  tone="secondary"
+                  size="compact"
+                  icon={<RotateCw size={14} aria-hidden="true" />}
+                  verb={flippedCard ? '翻回本纪' : '翻面看冷知识'}
+                  pressed={flippedCard}
+                  dataAttrs={{ 'data-codex-flip': selectedEntry.id }}
+                  onIntent={() => setFlippedCard((prev) => !prev)}
+                />
+              )}
+              {destination && state.unlockedSystems.includes(destination) && (
+                <Action
+                  tone="battle"
+                  size="compact"
+                  verb={`前往${{ cave: '洞府', alchemy: '丹房', laws: '法则星盘', gear: '藏剑阁', prestige: '轮回飞升', clones: '分身' }[destination]}`}
+                  onIntent={() => navigateTo(destination)}
+                />
+              )}
+            </div>
+          </div>
+        </SilkScroll>
       )}
 
       {/* 图鉴里程碑阶梯领奖 */}
       {sheet === 'codex:milestones' && (
-        <InkSheet id="codex:milestones" title="仙录里程碑" eyebrow={`已录 ${state.discoveredCodex.length} 条 · 博古架 ${rackLimit}/6 格`}>
-          <p>收录达标可领永久道果，并随境界开启更多洞天博古展格。</p>
-          <ul className="sheet-list" data-guide="codex-milestones">
-            {milestones.map((goal) => (
-              <li key={goal.entries} className="milestone-row">
-                <div>
-                  <strong>收录满 {goal.entries} 条</strong>
-                  <p>永久道果 +{goal.daoFruits}{goal.entries <= 80 ? ' · 可启博古展格' : ''}</p>
-                </div>
-                {goal.claimed ? (
-                  <span className="ink-tag ink-tag-jade">已领</span>
-                ) : goal.reached ? (
-                  <button
-                    type="button"
-                    className="ink-primary"
-                    onClick={() => {
-                      if (state.claimCodexMilestone(goal.entries)) inkSynth.playBreakthrough();
-                    }}
-                  >
-                    领赏
-                  </button>
-                ) : (
-                  <span className="ink-tag num-tabular">{state.discoveredCodex.length}/{goal.entries}</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </InkSheet>
+        <SilkScroll sheetId="codex:milestones" title="仙录里程碑" eyebrow={`已录 ${state.discoveredCodex.length} 条 · 博古架 ${rackLimit}/6 格`} onClose={closeSheet}>
+          <div data-ui="v16" data-scene="codex" className="wd-codex-list">
+            <p className="wd-t2">收录达标可领永久道果，并随境界开启更多洞天博古展格。</p>
+            <ul className="wd-codex-list" data-guide="codex-milestones">
+              {milestones.map((goal) => (
+                <li key={goal.entries} className="milestone-row">
+                  <div className="wd-codex-row">
+                    <div>
+                      <strong>收录满 {goal.entries} 条</strong>
+                      <p className="wd-t1">永久道果 +{goal.daoFruits}{goal.entries <= 80 ? ' · 可启博古展格' : ''}</p>
+                    </div>
+                    {goal.claimed ? (
+                      <span className="wd-t1">已领</span>
+                    ) : goal.reached ? (
+                      <Action
+                        tone="rite"
+                        size="compact"
+                        verb="领赏"
+                        onIntent={() => {
+                          if (state.claimCodexMilestone(goal.entries)) inkSynth.playBreakthrough();
+                        }}
+                      />
+                    ) : (
+                      <span className="wd-t1 wd-num">{state.discoveredCodex.length}/{goal.entries}</span>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </SilkScroll>
       )}
 
       {/* 图鉴羁绊 */}
       {sheet === 'codex:synergies' && (
-        <InkSheet id="codex:synergies" title="图鉴羁绊" eyebrow={`已激活 ${synergies}/${CODEX_SYNERGIES.length} 组`}>
-          <p>每条仙录圆满时增加 0.04 暴伤。当世境界已唤醒 {Math.round(100 * legacyUnsealScale(state.realmIndex))}% 底蕴。</p>
-          <ul className="sheet-list" data-guide="codex-synergies">
-            {CODEX_SYNERGIES.map((link) => (
-              <li key={link.id}>
-                <strong>{link.name}</strong>
-                {link.minRealm !== undefined && state.realmIndex < link.minRealm && <span className="ink-tag">元婴唤醒</span>}
-                <p>{link.description}</p>
-                <div className="ink-tags mt-1">
-                  {link.requiredCodexIds.map((id) => (
-                    <span className={`ink-tag ${discoveredSet.has(id) ? 'ink-tag-jade' : ''}`} key={id}>
-                      {discoveredSet.has(id) ? '✓' : '○'} {CODEX_MAP[id]?.name}
-                    </span>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </InkSheet>
+        <SilkScroll sheetId="codex:synergies" title="图鉴羁绊" eyebrow={`已激活 ${synergies}/${CODEX_SYNERGIES.length} 组`} onClose={closeSheet}>
+          <div data-ui="v16" data-scene="codex" className="wd-codex-list">
+            <p className="wd-t2">每条仙录圆满时增加 0.04 暴伤。当世境界已唤醒 {Math.round(100 * legacyUnsealScale(state.realmIndex))}% 底蕴。</p>
+            <ul className="wd-codex-list" data-guide="codex-synergies">
+              {CODEX_SYNERGIES.map((link) => (
+                <li key={link.id}>
+                  <div className="wd-codex-row">
+                    <strong>{link.name}</strong>
+                    {link.minRealm !== undefined && state.realmIndex < link.minRealm && <span className="wd-t1">元婴唤醒</span>}
+                  </div>
+                  <p className="wd-t2">{link.description}</p>
+                  <div className="wd-codex-row">
+                    {link.requiredCodexIds.map((id) => (
+                      <span className="wd-t1" key={id}>
+                        {discoveredSet.has(id) ? '✓' : '○'} {CODEX_MAP[id]?.name}
+                      </span>
+                    ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </SilkScroll>
       )}
 
-      {/* 奇珍详情抽屉 */}
+      {/* 奇珍详情抽屉（支持器底冷知识翻面） */}
       {sheet && selectedCurio && (() => {
         const has = state.ownedCurios.includes(selectedCurio.id);
         const displayed = state.equippedCurios.includes(selectedCurio.id);
         const relatedResonances = CURIO_RESONANCES.filter((r) => (r.members as readonly CurioId[]).includes(selectedCurio.id));
         return (
-          <InkSheet id={sheet} title={selectedCurio.name} eyebrow={`稀世奇珍 · ${CURIO_SOURCES[selectedCurio.source]}`}>
-            <SheetItem glyph={curioGlyph(selectedCurio.source)}>
-              <p>陈列效用：{formatStatEffect(selectedCurio.modifier.stat, selectedCurio.modifier.bucket, selectedCurio.modifier.value)}</p>
-              <p>出处：{CURIO_SOURCES[selectedCurio.source]}{selectedCurio.threshold > 0 ? `（历练达 ${selectedCurio.threshold}）` : '（奇货偶遇或合炼）'}</p>
-            </SheetItem>
-            {relatedResonances.length > 0 && (
-              <ul className="sheet-list">
-                {relatedResonances.map((r) => (
-                  <li key={r.id}>
-                    <strong>共鸣 · {r.name} {resonanceIdSet.has(r.id) ? '（已启）' : ''}</strong>
-                    <p>同陈：{r.members.map((m) => CURIO_MAP[m].name).join(' + ')} → {formatStatEffect(r.stat, 'more', r.value)}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div className="sheet-actions">
-              {!has ? (
-                <span className="ink-tag">尚未藏得</span>
-              ) : displayed ? (
-                <button
-                  type="button"
-                  className="ink-action"
-                  onClick={() => {
-                    if (state.displayCurio(selectedCurio.id, false)) {
-                      inkSynth.playChime(2);
-                      closeSheet();
-                    }
-                  }}
-                >
-                  撤下展柜
-                </button>
+          <SilkScroll sheetId={sheet} title={selectedCurio.name} eyebrow={`稀世奇珍 · ${CURIO_SOURCES[selectedCurio.source]}`} onClose={closeSheet}>
+            <div data-ui="v16" data-scene="codex" className="wd-codex-flip-card" data-flipped={flippedCard ? 'true' : 'false'}>
+              {!flippedCard ? (
+                <>
+                  <SheetItem glyph={curioGlyph(selectedCurio.source)}>
+                    <p className="wd-t2">陈列效用：{formatStatEffect(selectedCurio.modifier.stat, selectedCurio.modifier.bucket, selectedCurio.modifier.value)}</p>
+                    <p className="wd-t1">出处：{CURIO_SOURCES[selectedCurio.source]}{selectedCurio.threshold > 0 ? `（历练达 ${selectedCurio.threshold}）` : '（奇货偶遇或合炼）'}</p>
+                  </SheetItem>
+                  {relatedResonances.length > 0 && (
+                    <ul className="wd-codex-list">
+                      {relatedResonances.map((r) => (
+                        <li key={r.id}>
+                          <strong>共鸣 · {r.name} {resonanceIdSet.has(r.id) ? '（已启）' : ''}</strong>
+                          <p className="wd-t1">同陈：{r.members.map((m) => CURIO_MAP[m].name).join(' + ')} → {formatStatEffect(r.stat, 'more', r.value)}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
               ) : (
-                <button
-                  type="button"
-                  className="ink-primary"
-                  disabled={state.equippedCurios.length >= rackLimit}
-                  onClick={() => {
-                    if (state.displayCurio(selectedCurio.id, true)) {
-                      inkSynth.playChime(4);
-                      closeSheet();
-                    }
-                  }}
-                >
-                  {state.equippedCurios.length >= rackLimit ? `展柜已满 (${rackLimit}格)` : '移入博古架'}
-                </button>
+                <>
+                  <div className="wd-codex-trivia-block" data-codex-trivia="note">
+                    <span className="wd-codex-trivia-label">器底见闻</span>
+                    <p className="wd-t2">翻过器底，看见极小的刻字：前一位藏主写着「勿借」。下面另有三个人签了名。</p>
+                  </div>
+                  <div className="wd-codex-trivia-block" data-codex-trivia="use">
+                    <span className="wd-codex-trivia-label">实处用场</span>
+                    <p className="wd-t2">{formatStatEffect(selectedCurio.modifier.stat, selectedCurio.modifier.bucket, selectedCurio.modifier.value)}</p>
+                  </div>
+                </>
               )}
+
+              <div className="wd-codex-row">
+                {has && (
+                  <Action
+                    tone="secondary"
+                    size="compact"
+                    icon={<RotateCw size={14} aria-hidden="true" />}
+                    verb={flippedCard ? '翻回器面' : '翻看器底冷知识'}
+                    pressed={flippedCard}
+                    dataAttrs={{ 'data-codex-flip': selectedCurio.id }}
+                    onIntent={() => setFlippedCard((prev) => !prev)}
+                  />
+                )}
+                {!has ? (
+                  <span className="wd-t2">尚未藏得</span>
+                ) : displayed ? (
+                  <Action
+                    tone="secondary"
+                    size="compact"
+                    verb="撤下展柜"
+                    onIntent={() => {
+                      if (state.displayCurio(selectedCurio.id, false)) {
+                        inkSynth.playChime(2);
+                        closeSheet();
+                      }
+                    }}
+                  />
+                ) : (
+                  <Action
+                    tone="battle"
+                    size="compact"
+                    verb={state.equippedCurios.length >= rackLimit ? `展柜已满 (${rackLimit}格)` : '移入博古架'}
+                    state={state.equippedCurios.length >= rackLimit ? 'disabled' : 'idle'}
+                    onIntent={() => {
+                      if (state.displayCurio(selectedCurio.id, true)) {
+                        inkSynth.playChime(4);
+                        closeSheet();
+                      }
+                    }}
+                  />
+                )}
+              </div>
             </div>
-          </InkSheet>
+          </SilkScroll>
         );
       })()}
 
       {/* 全套古董共鸣总览抽屉 */}
       {sheet === 'codex:resonances' && (
-        <InkSheet
-          id="codex:resonances"
+        <SilkScroll
+          sheetId="codex:resonances"
           title="古董共鸣"
           eyebrow={`已激活 ${resonances.length} / ${CURIO_RESONANCES.length} 组`}
           wide
+          onClose={closeSheet}
         >
-          <p>同时陈列同组奇珍于洞天博古架，立即触发永久独立乘区增益。</p>
-          <ul className="sheet-list resonance-sheet-list" data-guide="codex-resonances">
-            {CURIO_RESONANCES.map((res) => {
-              const lit = resonanceIdSet.has(res.id);
-              return (
-                <li key={res.id} className={lit ? 'is-lit' : undefined}>
-                  <div className="resonance-sheet-head">
-                    <strong><Sparkles size={13} aria-hidden="true" />{res.name}</strong>
-                    <span className={`ink-tag ${lit ? 'ink-tag-jade' : ''}`}>
-                      {lit ? '已激活' : formatStatEffect(res.stat, 'more', res.value)}
-                    </span>
-                  </div>
-                  {lit && <p className="resonance-sheet-effect">{formatStatEffect(res.stat, 'more', res.value)}</p>}
-                  <div className="ink-tags mt-1">
-                    {res.members.map((id) => {
-                      const item = CURIO_MAP[id];
-                      const onRack = state.equippedCurios.includes(id);
-                      const has = state.ownedCurios.includes(id);
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          className={`ink-tag resonance-member-chip ${onRack ? 'ink-tag-jade' : has ? 'ink-tag-gold' : ''}`}
-                          onClick={() => openSheet(`codex:curio:${id}`)}
-                        >
-                          {onRack ? '✓ ' : has ? '◎ ' : '○ '}{item.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </InkSheet>
+          <div data-ui="v16" data-scene="codex" className="wd-codex-list">
+            <p className="wd-t2">同时陈列同组奇珍于洞天博古架，立即触发永久独立乘区增益。</p>
+            <ul className="wd-codex-list" data-guide="codex-resonances">
+              {CURIO_RESONANCES.map((res) => {
+                const lit = resonanceIdSet.has(res.id);
+                return (
+                  <li key={res.id}>
+                    <div className="wd-codex-row">
+                      <strong><Sparkles size={13} aria-hidden="true" /> {res.name}</strong>
+                      <span className="wd-t1">{lit ? '已激活' : formatStatEffect(res.stat, 'more', res.value)}</span>
+                    </div>
+                    {lit && <p className="wd-t2">{formatStatEffect(res.stat, 'more', res.value)}</p>}
+                    <div className="wd-codex-row">
+                      {res.members.map((id) => {
+                        const item = CURIO_MAP[id];
+                        const onRack = state.equippedCurios.includes(id);
+                        const has = state.ownedCurios.includes(id);
+                        return (
+                          <Action
+                            key={id}
+                            tone={onRack ? 'battle' : 'secondary'}
+                            size="compact"
+                            verb={`${onRack ? '✓ ' : has ? '◎ ' : '○ '}${item.name}`}
+                            onIntent={() => openSheet(`codex:curio:${id}`)}
+                          />
+                        );
+                      })}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </SilkScroll>
       )}
 
       {/* 奇珍合炼配方抽屉 */}
@@ -618,56 +769,58 @@ export function CodexPanel() {
         const mats = selectedRecipe.materials.map((m) => materialStatus(state, m));
         const canCraft = !owned && realmOk && mats.every((m) => m.met);
         return (
-          <InkSheet
-            id={sheet}
+          <SilkScroll
+            sheetId={sheet}
             title={selectedRecipe.name}
             eyebrow={`奇珍合炼 · 需${getRealmByIndex(selectedRecipe.realm).name}`}
+            onClose={closeSheet}
           >
-            <SheetItem glyph={recipeGlyph(selectedRecipe.output[0])}>
-              <strong>成物：{recipeOutputLabel(selectedRecipe.output)}</strong>
-              {selectedRecipe.output[0] === 'curio' && !owned && state.ownedCurios.includes(selectedRecipe.output[1]) &&
-                <p>已入藏。再炼要用材料，算在这一世的证道里。</p>}
-              {selectedRecipe.output[0] === 'core' && (
-                <p>{STAR_CORE_MAP[selectedRecipe.output[1] as StarCoreId]?.description}</p>
-              )}
-            </SheetItem>
-            <ul className="talent-req-list num-tabular">
-              <li className={realmOk ? 'is-met' : 'is-short'}>
-                <span>境界</span>
-                <strong>{getRealmByIndex(selectedRecipe.realm).name}</strong>
-              </li>
-              {mats.map((m, idx) => (
-                <li key={idx} className={m.met ? 'is-met' : 'is-short'}>
-                  <span>{m.label}</span>
-                  <strong>{formatNumber(m.have)} / {formatNumber(m.need)}</strong>
+            <div data-ui="v16" data-scene="codex" className="wd-codex-list">
+              <SheetItem glyph={recipeGlyph(selectedRecipe.output[0])}>
+                <strong>成物：{recipeOutputLabel(selectedRecipe.output)}</strong>
+                {selectedRecipe.output[0] === 'curio' && !owned && state.ownedCurios.includes(selectedRecipe.output[1]) &&
+                  <p className="wd-t2">已入藏。再炼要用材料，算在这一世的证道里。</p>}
+                {selectedRecipe.output[0] === 'core' && (
+                  <p className="wd-t2">{STAR_CORE_MAP[selectedRecipe.output[1] as StarCoreId]?.description}</p>
+                )}
+              </SheetItem>
+              <ul className="talent-req-list wd-num">
+                <li className={realmOk ? 'is-met' : 'is-short'}>
+                  <span>境界</span>
+                  <strong>{getRealmByIndex(selectedRecipe.realm).name}</strong>
                 </li>
-              ))}
-            </ul>
-            <div className="sheet-actions">
-              {owned ? (
-                <button type="button" className="ink-action" disabled>已炼成入库</button>
-              ) : (
-                <button
-                  type="button"
-                  className={canCraft ? 'ink-primary glow-gold-ready' : 'ink-primary'}
-                  disabled={!canCraft}
-                  onClick={() => {
-                    if (state.synthesizeRecipe(selectedRecipe.id)) {
-                      inkSynth.playBreakthrough();
-                      closeSheet();
-                    }
-                  }}
-                >
-                  <Flame size={14} aria-hidden="true" />
-                  {canCraft ? '开炉合炼' : !realmOk ? `需${getRealmByIndex(selectedRecipe.realm).name}` : '材料不足'}
-                </button>
-              )}
+                {mats.map((m, idx) => (
+                  <li key={idx} className={m.met ? 'is-met' : 'is-short'}>
+                    <span>{m.label}</span>
+                    <strong>{formatNumber(m.have)} / {formatNumber(m.need)}</strong>
+                  </li>
+                ))}
+              </ul>
+              <div className="wd-codex-row">
+                {owned ? (
+                  <Action tone="secondary" size="compact" verb="已炼成入库" state="disabled" />
+                ) : (
+                  <Action
+                    tone={canCraft ? 'rite' : 'battle'}
+                    size="compact"
+                    icon={<Flame size={14} aria-hidden="true" />}
+                    verb={canCraft ? '开炉合炼' : !realmOk ? `需${getRealmByIndex(selectedRecipe.realm).name}` : '材料不足'}
+                    state={canCraft ? 'idle' : 'disabled'}
+                    onIntent={() => {
+                      if (state.synthesizeRecipe(selectedRecipe.id)) {
+                        inkSynth.playBreakthrough();
+                        closeSheet();
+                      }
+                    }}
+                  />
+                )}
+              </div>
             </div>
-          </InkSheet>
+          </SilkScroll>
         );
       })()}
 
-      {sheet === 'codex:tower-kings' && <TowerChronicles />}
+      {sheet === 'codex:tower-kings' && <TowerChronicles onClose={closeSheet} />}
     </SceneFrame>
   );
 }

@@ -3,7 +3,7 @@ import { ASCENSION_RITE } from '../../data/ascension';
 import { ascensionSpiritCost } from '../../engine/ascensionEngine';
 import { TRIBULATION_GUARD_WINDOW } from '../../engine/tribulationEngine';
 import { useWorldStore } from '../../store/worldStore';
-import { InkDialog } from './InkDialog';
+import { Action, RiteStamp } from '../system';
 import { LightningRitual } from './LightningRitual';
 
 // The normal path arrives here with PrestigePanel already loaded. A reload
@@ -38,10 +38,15 @@ function ImmediateRite() {
       ascension={{ phases: ASCENSION_RITE.phases, lawCharges: t.lawCharges, onLawGuard: () => guard('law') }} />
   );
   const result = s.ascensionResult;
-  return result && <InkDialog title={result.success ? '太初真仙' : '仙门暂闭'} onClose={s.dismissAscensionResult}>
-    <div className="ink-dialog-body">
-      <p>{result.success ? `仙源 +${result.source}` : '灵气折损。调息后再来。'}</p>
-      <button className="ink-primary" onClick={s.dismissAscensionResult}>收卷</button>
-    </div>
-  </InkDialog>;
+  return result && (
+    <RiteStamp
+      modal
+      outcome={result.success ? 'breakthrough' : 'loss'}
+      sealText={result.success ? '飞升' : '未成'}
+      title={result.success ? '太初真仙' : '仙门暂闭'}
+      evidence={result.success ? `仙源 +${result.source}` : '灵气折损。调息后再来。'}
+      onClose={s.dismissAscensionResult}
+      next={<Action tone="rite" size="compact" verb="收卷" onIntent={s.dismissAscensionResult} />}
+    />
+  );
 }

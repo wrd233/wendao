@@ -1,0 +1,105 @@
+/* V16 Scene Stylesheet · 问剑牌局（寒潭主殿、行装兵形与组牌演练） */
+@layer scenes {
+  :where([data-ui="v16"][data-scene="swordDeck"]).sd-desk {
+    background:
+      radial-gradient(ellipse at 50% 10%, rgba(243, 233, 200, 0.24), transparent 56%),
+      linear-gradient(180deg, var(--wd-grotto) 0%, var(--wd-plinth) 100%);
+    color: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-set {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-kit-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--wd-space-8);
+    padding-bottom: var(--wd-space-8);
+    border-bottom: var(--wd-border) solid var(--wd-line-soft);
+  }
+
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-kit-title h3 {
+    font-family: var(--wd-face-title);
+    font-size: var(--wd-t4);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-kit-title span {
+    font-size: var(--wd-t2);
+    color: var(--wd-ochre);
+  }
+
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-forms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-forms button {
+    min-inline-size: 56px;
+    min-block-size: var(--wd-target-min);
+    padding: var(--wd-space-4) var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+    font-size: var(--wd-t2);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-forms button[aria-pressed="true"] {
+    border-color: var(--wd-jade);
+    background: var(--wd-jade);
+    color: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-form-line,
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-impressions p,
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-seed,
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-kit p {
+    font-size: var(--wd-t2);
+    line-height: var(--wd-lh2);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-impressions b {
+    margin-right: var(--wd-space-4);
+    color: var(--wd-ochre);
+  }
+
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-kit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-pages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-pages > button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-block-size: var(--wd-target-main);
+    padding: var(--wd-space-8) var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+    text-align: left;
+  }
+
+  :where([data-ui="v16"][data-scene="swordDeck"]) .sd-pages > button span {
+    font-size: var(--wd-t1);
+    color: var(--wd-quiet);
+  }
+}

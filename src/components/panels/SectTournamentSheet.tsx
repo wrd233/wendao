@@ -29,7 +29,8 @@ import {
 } from '../../engine/sectTournamentEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { Disciple, SectExchangeBreakdown, SectRoot, SectTactic, SectTournament } from '../../types/longLife';
-import { InkSheet } from '../modals/InkSheet';
+import { useSceneUi } from '../layout/SceneUi';
+import { SilkScroll } from '../system';
 
 const TACTIC_KEYS: readonly SectTactic[] = ['press', 'guard', 'feint'];
 const pct = (v: number) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
@@ -117,6 +118,7 @@ function ExchangeBreakdownBar({ breakdown }: { breakdown: SectExchangeBreakdown 
 
 export function SectTournamentSheet({ id }: { id: 'sect:tournament' }) {
   const state = useGameStore();
+  const { closeSheet } = useSceneUi();
   const meet = state.sectTournament;
   const [stake, setStake] = useState<string | null>(null);
   const [tierView, setTierView] = useState<'regular' | 'champion'>('regular');
@@ -131,13 +133,16 @@ export function SectTournamentSheet({ id }: { id: 'sect:tournament' }) {
   const powers = TOURNAMENT_ROUND_POWER[bracketKind];
 
   return (
-    <InkSheet
-      id={id}
+    <SilkScroll
+      sheetId={id}
       title={title}
       eyebrow={active
         ? `${active.kind === 'challenge' ? '单挑夺脉' : SECT_TOURNAMENT_ROUNDS[active.round]} · ${state.sect.name ?? '本宗'}`
         : '八强淘汰 · 三局两胜（首席单挑 → 三人合击 → 决胜换将）'}
+      wide
+      onClose={closeSheet}
     >
+      <div data-ui="v16" data-scene="sect">
       {active ? (
         <MeetFight key={`${active.kind}:${active.round}:${active.results.length}`} meet={active} />
       ) : (
@@ -236,7 +241,8 @@ export function SectTournamentSheet({ id }: { id: 'sect:tournament' }) {
           </div>
         </div>
       )}
-    </InkSheet>
+      </div>
+    </SilkScroll>
   );
 }
 

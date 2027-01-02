@@ -198,7 +198,7 @@ export function SectMuster({
     return () => window.clearTimeout(timer);
   }, [launching, stage]);
 
-  return <dialog className="sect-muster-scene" data-sheet={id} ref={dialog} aria-label={vein.name}
+  return <dialog data-ui="v16" data-scene="sect" className="sect-muster-scene" data-sheet={id} ref={dialog} aria-label={vein.name}
     data-depart={!!launching} aria-busy={!!launching && !stage} onCancel={event => {
       event.preventDefault();
       if (drawer) show(null);

@@ -11,7 +11,7 @@ import type { LessonChapter } from '../../engine/swordDeck/tutorial';
 import { useWorldStore } from '../../store/worldStore';
 import { plainText } from '../../data/swordDeck/plainText';
 import { swordForms } from '../../engine/swordDeck/equipment';
-import { InkDialog } from '../modals/InkDialog';
+import { SilkScroll } from '../system';
 import { BattleStage } from './BattleStage';
 import { chapterBook, revealArts, swordPhase } from './disclosure';
 import { ArtsGlimpse, GateStory, ReplayMenu, SidePaths, SwordGate } from './SwordGate';
@@ -26,6 +26,7 @@ import { openPage, stamp } from './checkpoint';
 import { advance, currentBattle, finished, forms, recordOutcome, settlement, startJourney,
   type Journey, type JourneyStep, type Mode } from './journey';
 import { boonRelic, exam, commitSwordVictory, takeBoon, worldReady } from './world';
+import '../../styles/scenes/swordDeck.css';
 import './desk.css';
 import './entry.css';
 
@@ -243,13 +244,13 @@ export default function SwordDeck({ mode: entry, onExit, startTutorial = false }
   function sheets() {
     if (drawer === 'replay') return <ReplayMenu close={closeDrawer} start={rehearse} />;
     if (drawer === 'more') return <SidePaths close={closeDrawer} scrolls={profile.scrolls} phase={phase} />;
-    if (drawer === 'loadout') return <InkDialog title={phase === 3 ? '行装与兵形' : '此行所携'} onClose={closeDrawer}>
+    if (drawer === 'loadout') return <SilkScroll title={phase === 3 ? '行装与兵形' : '此行所携'} onClose={closeDrawer}>
       <Loadout world={world} phase={phase} tomb={mode === 'tomb'} form={form} secondary={secondary}
         scrolls={profile.scrolls} onSecond={setSecond} onForm={id => {
           if (secondary === id) setSecond(form);
           setForm(id);
         }} />
-    </InkDialog>;
+    </SilkScroll>;
   }
 
   function menu() {
@@ -350,7 +351,7 @@ export default function SwordDeck({ mode: entry, onExit, startTutorial = false }
     return <TombMap run={j.run} act={act} />;
   }
 
-  return <dialog data-sword-surface={mode} className="sd-desk" ref={dialog} aria-label={tutorial ? '问剑初演' : titles[mode]}
+  return <dialog data-ui="v16" data-scene="swordDeck" data-sword-surface={mode} className="sd-desk" ref={dialog} aria-label={tutorial ? '问剑初演' : titles[mode]}
     onCancel={e => {
       e.stopPropagation();
       e.preventDefault();

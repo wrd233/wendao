@@ -1,0 +1,517 @@
+/* V16 Scene Stylesheet · 镇世碑（五尊世界首领、75s日常/120s真身、单扫与批扫、魂晶珍宝阁与战报） */
+@layer scenes {
+  :where([data-ui="v16"][data-scene="worldBoss"]).wb-stage-root {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(243, 233, 200, 0.72), transparent 55%),
+      linear-gradient(180deg, var(--wd-azure) 0%, var(--wd-sky) 46%, var(--wd-paper) 100%);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]).wb-hall {
+    position: relative;
+    inset: auto;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: 100%;
+    max-block-size: 100%;
+    margin: 0;
+    padding: var(--wd-space-12);
+    border: 0;
+    background: transparent;
+    color: var(--wd-ink);
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-hall-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-8) var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-paper-veil);
+    box-shadow: var(--wd-shadow);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-ticket-head,
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-ticket-bottom,
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-bar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-ticket-head strong {
+    color: var(--wd-ink);
+    font-size: var(--wd-t2);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-ticket-hint,
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-ticket-regen {
+    font-size: var(--wd-t1);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-ticket-slots {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-ticket-pip {
+    inline-size: 14px;
+    block-size: 6px;
+    border-radius: var(--wd-radius-round);
+    background: rgba(138, 128, 103, 0.28);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-ticket-pip.is-filled {
+    background: var(--wd-jade);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-crystal-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wd-space-4);
+    min-block-size: var(--wd-target-min);
+    padding: var(--wd-space-4) var(--wd-space-12);
+    border: var(--wd-border) solid rgba(122, 76, 23, 0.28);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+    color: var(--wd-ochre);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-shop-trigger,
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-close-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wd-space-4);
+    min-block-size: var(--wd-target-min);
+    padding: var(--wd-space-4) var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+    font-size: var(--wd-t2);
+    font-weight: var(--wd-weight-strong);
+    cursor: pointer;
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-seal-counter {
+    font-style: normal;
+    font-size: var(--wd-t1);
+    color: var(--wd-ochre);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-boss-rail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+    gap: var(--wd-space-8);
+    min-width: 0;
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-boss-pill {
+    display: flex;
+    align-items: center;
+    gap: var(--wd-space-8);
+    min-block-size: var(--wd-target-main);
+    padding: var(--wd-space-8);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-paper-veil);
+    color: var(--wd-ink);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--wd-m-release) var(--wd-ease-out),
+      background-color var(--wd-m-release) var(--wd-ease-out);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-boss-pill.is-active {
+    border-color: var(--wd-jade);
+    background: var(--wd-silk);
+    box-shadow: var(--wd-shadow);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-boss-pill.is-locked {
+    opacity: 0.72;
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-boss-mini-portrait {
+    flex: none;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--wd-radius-small);
+    overflow: hidden;
+    border: var(--wd-border) solid var(--wd-line-soft);
+    background: var(--wd-plinth);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-boss-pill-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-boss-card-name {
+    font-family: var(--wd-face-title);
+    font-size: var(--wd-t2);
+    color: var(--wd-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-boss-card-meta {
+    font-size: var(--wd-t1);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-pill-slain {
+    font-style: normal;
+    color: var(--wd-jade);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-pill-lock {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-style: normal;
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-altar-stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+    padding: var(--wd-space-16);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-sheet);
+    background: var(--wd-paper-veil);
+    box-shadow: var(--wd-shadow);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-altar-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wd-space-16);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-altar-portrait-box {
+    position: relative;
+    flex: none;
+    inline-size: 96px;
+    block-size: 96px;
+    border-radius: var(--wd-radius-small);
+    overflow: hidden;
+    border: 2px solid var(--wd-gold);
+    background: var(--wd-plinth);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-portrait-img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-altar-order-tag {
+    position: absolute;
+    inset: auto 4px 4px auto;
+    padding: 1px 6px;
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-plinth-veil);
+    color: var(--wd-silk);
+    font-size: var(--wd-t1);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-altar-info {
+    flex: 1 1 220px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-4);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-stage-kicker-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wd-space-8);
+    font-size: var(--wd-t1);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-stage-kicker {
+    color: var(--wd-ochre);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-mechanic-chip,
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-slain-seal,
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-history-seal {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--wd-radius-round);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    background: var(--wd-silk);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-slain-seal {
+    border-color: var(--wd-jade);
+    color: var(--wd-jade);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-altar-name {
+    font-family: var(--wd-face-title);
+    font-size: var(--wd-t5);
+    line-height: var(--wd-lh5);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-entrance-quote {
+    font-size: var(--wd-t2);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-altar-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--wd-space-8);
+    margin-top: var(--wd-space-4);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-stat-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--wd-space-8);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-stat-chip span {
+    font-size: var(--wd-t1);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-stat-chip strong {
+    font-size: var(--wd-t3);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wd-wb-mantra {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-8) var(--wd-space-12);
+    border: var(--wd-border) solid rgba(152, 61, 50, 0.34);
+    border-radius: var(--wd-radius-small);
+    background: rgba(255, 248, 230, 0.92);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wd-wb-mantra-icon {
+    flex: none;
+    margin-top: 2px;
+    color: var(--wd-loss);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wd-wb-mantra-text {
+    margin: 0;
+    font-size: var(--wd-t2);
+    line-height: var(--wd-lh2);
+    color: var(--wd-ink);
+    white-space: normal;
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wd-wb-mantra-text strong {
+    color: var(--wd-loss);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-milestone-strip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-milestone-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--wd-t2);
+    color: var(--wd-ink);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-milestone-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wd-space-4);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-ms-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: var(--wd-radius-small);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    background: var(--wd-paper);
+    color: var(--wd-quiet);
+    font-size: var(--wd-t1);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-ms-chip.is-claimed {
+    border-color: var(--wd-jade);
+    background: rgba(21, 97, 84, 0.12);
+    color: var(--wd-jade);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-forge-dock {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-forge-primary-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-shop-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-8);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-shop-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wd-space-12);
+    padding: var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-shop-item.is-highlight {
+    border-color: var(--wd-gold);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-shop-info {
+    flex: 1 1 200px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-4);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-shop-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wd-space-8);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-shop-tag {
+    padding: 2px 6px;
+    border-radius: var(--wd-radius-small);
+    background: rgba(21, 97, 84, 0.12);
+    color: var(--wd-jade);
+    font-size: var(--wd-t1);
+    font-weight: var(--wd-weight-strong);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-shop-limit {
+    font-size: var(--wd-t1);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-report-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wd-space-12);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-report-compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wd-space-8);
+    padding: var(--wd-space-12);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-silk);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-report-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wd-space-8);
+    margin: 0;
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-report-stats > div {
+    padding: var(--wd-space-8);
+    border: var(--wd-border) solid var(--wd-line-soft);
+    border-radius: var(--wd-radius-small);
+    background: var(--wd-paper);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-report-stats dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--wd-t1);
+    color: var(--wd-quiet);
+  }
+
+  :where([data-ui="v16"][data-scene="worldBoss"]) .wb-report-stats dd {
+    margin: 2px 0 0;
+    font-size: var(--wd-t2);
+    font-weight: var(--wd-weight-strong);
+    color: var(--wd-ink);
+  }
+
+  @media (max-width: 520px) {
+    :where([data-ui="v16"][data-scene="worldBoss"]) .wb-forge-primary-row,
+    :where([data-ui="v16"][data-scene="worldBoss"]) .wb-altar-stats {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

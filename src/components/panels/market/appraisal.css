@@ -388,7 +388,7 @@ dialog.ad-stage button:disabled { cursor: default; }
 .ad-stage[data-power=still] .ad-print { transition:none; }
 @media (prefers-reduced-motion:reduce) {
   .ad-stage :is(.ad-print,.ad-lot,.ad-relic,.ad-zing,.ad-abacus b,.ad-abacus .ad-note) {
-    transition:none !important; animation:none !important;
+    transition:none; animation:none;
   }
-  .ad-stage .ad-sparks { display:none !important; }
+  .ad-stage .ad-sparks { display:none; }
 }

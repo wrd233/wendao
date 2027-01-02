@@ -818,6 +818,15 @@ body { min-height: 0; }
   box-shadow: none;
 }
 
+.game-scene > picture,
+.scene-opening > picture {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  user-select: none;
+}
+
 .scene-art-bg {
   position: absolute;
   inset: 0;
@@ -934,6 +943,7 @@ body { min-height: 0; }
   width: min(100%, 76rem);
   margin-inline: auto;
   padding: .2rem clamp(.6rem, 2vw, 1.4rem) .4rem;
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .v5-shell .scene-tools {

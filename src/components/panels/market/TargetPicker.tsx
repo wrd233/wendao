@@ -7,8 +7,8 @@ import { treasureUpStatus } from '../../../engine/gachaEngine';
 import { useWorldStore } from '../../../store/worldStore';
 import type { TreasureKind } from '../../../types/market';
 import { useSceneUi } from '../../layout/SceneUi';
+import { Action, JadeControl, SilkScroll } from '../../system';
 import { CraftCueText } from '../crafts/CraftCueText';
-import { InkSheet } from '../../modals/InkSheet';
 import { archetypeTones, relicGlyph } from '../../visuals/InkGlyph';
 import { ItemTile, RANK_NAMES } from '../../visuals/ItemTile';
 
@@ -52,80 +52,82 @@ export function TargetPicker({ upKind }: { upKind: TreasureKind }) {
     );
 
   return (
-    <InkSheet id={`market:up:${upKind}`} title={`${UP_LABEL[upKind]} · 天命定轨`} eyebrow={`前世器谱 · 共 ${rawIds.length} 录`} wide>
-      <p className="up-picker-rule">
-        同阶 <CraftCueText kind="number">{Math.round(TREASURE_UP_RATE * 100)}%</CraftCueText> 应召。若错过，<CraftCueText kind="benefit">下次同阶必得</CraftCueText>。
-        <CraftCueText kind="risk">更换或清空后重计</CraftCueText>。旧物保留星阶与淬锋。
-      </p>
+    <SilkScroll
+      sheetId={`market:up:${upKind}`}
+      title={`${UP_LABEL[upKind]} · 天命定轨`}
+      eyebrow={`前世器谱 · 共 ${rawIds.length} 录`}
+      wide
+      onClose={closeSheet}
+    >
+      <div data-ui="v16" data-scene="market" className="wd-t2" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wd-space-12)' }}>
+        <p className="up-picker-rule">
+          同阶 <CraftCueText kind="number">{Math.round(TREASURE_UP_RATE * 100)}%</CraftCueText> 应召。若错过，<CraftCueText kind="benefit">下次同阶必得</CraftCueText>。
+          <CraftCueText kind="risk">更换或清空后重计</CraftCueText>。旧物保留星阶与淬锋。
+        </p>
 
-      {upTarget && (
-        <div className="up-current-bar">
-          <div className="up-current-info">
-            <span className="ink-tag ink-tag-gold">{RANK_NAMES[upTarget.rarity]}</span>
-            <strong>当前定轨：{upTarget.name}</strong>
-            <small>{upTarget.missed ? '下次同阶必中' : '同阶至多两次'}</small>
+        {upTarget && (
+          <div className="up-current-bar">
+            <div className="up-current-info">
+              <span className="ink-tag ink-tag-gold">{RANK_NAMES[upTarget.rarity]}</span>
+              <strong>当前定轨：{upTarget.name}</strong>
+              <small>{upTarget.missed ? '下次同阶必中' : '同阶至多两次'}</small>
+            </div>
+            <Action
+              tone="secondary"
+              size="compact"
+              icon={<X size={14} aria-hidden="true" />}
+              verb="清空定轨"
+              onIntent={() => { if (state.setTreasureUp(upKind, null)) closeSheet(); }}
+            />
           </div>
-          <button
-            type="button"
-            className="ink-action"
-            onClick={() => { if (state.setTreasureUp(upKind, null)) closeSheet(); }}
-          >
-            <X size={14} aria-hidden="true" />清空定轨
-          </button>
-        </div>
-      )}
+        )}
 
-      <div className="up-filter-bar">
-        <div className="up-rarity-pills" role="group" aria-label="按品阶筛选">
-          {UP_RARITY_FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              className="ink-action gear-filter-pill"
-              aria-pressed={upRarityFilter === f.id}
-              onClick={() => setUpRarityFilter(f.id)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-        <input
-          type="search"
-          className="ink-input up-search-input"
-          value={upQuery}
-          placeholder={`搜${UP_LABEL[upKind]}名…`}
-          aria-label={`按名称筛选${UP_LABEL[upKind]}`}
-          onChange={(event) => setUpQuery(event.target.value)}
+        <JadeControl
+          kind="single"
+          label="按品阶筛选"
+          value={upRarityFilter}
+          options={UP_RARITY_FILTERS.map((f) => ({ value: f.id, label: f.label }))}
+          onDraft={setUpRarityFilter}
         />
-      </div>
 
-      {rawIds.length === 0 ? (
-        <p className="bag-empty">前世器谱尚空，历练所得{UP_LABEL[upKind]}将永久入谱并可在此定轨。</p>
-      ) : entries.length === 0 ? (
-        <p className="bag-empty">此间未见所寻{UP_LABEL[upKind]}。</p>
-      ) : (
-        <div className="tile-grid">
-          {entries.map(({ id, relic, item, rarity }) => {
-            const picked = upTarget?.itemId === id;
-            const training = equipmentTraining(state, upKind, id);
-            const inCurrentLife = ownedSet.has(id);
-            const isPhantom = upKind === 'relic' && state.phantomRelicIds.includes(id);
-            return (
-              <ItemTile
-                key={id} data-market-target={id}
-                name={item.name}
-                rank={rarity}
-                stars={training.stars}
-                phantom={isPhantom}
-                glyph={relic ? relicGlyph(relic) : { kind: 'book', tone: archetypeTones[item.archetype] }}
-                aria-pressed={picked}
-                badge={picked ? '定轨中' : isPhantom ? '可破影' : !inCurrentLife ? '可召回' : training.refinement > 0 ? `+${training.refinement}` : undefined}
-                onClick={() => { if (state.setTreasureUp(upKind, id)) closeSheet(); }}
-              />
-            );
-          })}
-        </div>
-      )}
-    </InkSheet>
+        <JadeControl
+          kind="text"
+          inputType="search"
+          label={`按名称筛选${UP_LABEL[upKind]}`}
+          placeholder={`搜${UP_LABEL[upKind]}名…`}
+          value={upQuery}
+          onDraft={setUpQuery}
+        />
+
+        {rawIds.length === 0 ? (
+          <p className="bag-empty">前世器谱尚空，历练所得{UP_LABEL[upKind]}将永久入谱并可在此定轨。</p>
+        ) : entries.length === 0 ? (
+          <p className="bag-empty">此间未见所寻{UP_LABEL[upKind]}。</p>
+        ) : (
+          <div className="tile-grid">
+            {entries.map(({ id, relic, item, rarity }) => {
+              const picked = upTarget?.itemId === id;
+              const training = equipmentTraining(state, upKind, id);
+              const inCurrentLife = ownedSet.has(id);
+              const isPhantom = upKind === 'relic' && state.phantomRelicIds.includes(id);
+              return (
+                <ItemTile
+                  key={id}
+                  data-market-target={id}
+                  name={item.name}
+                  rank={rarity}
+                  stars={training.stars}
+                  phantom={isPhantom}
+                  glyph={relic ? relicGlyph(relic) : { kind: 'book', tone: archetypeTones[item.archetype] }}
+                  aria-pressed={picked}
+                  badge={picked ? '定轨中' : isPhantom ? '可破影' : !inCurrentLife ? '可召回' : training.refinement > 0 ? `+${training.refinement}` : undefined}
+                  onClick={() => { if (state.setTreasureUp(upKind, id)) closeSheet(); }}
+                />
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </SilkScroll>
   );
 }

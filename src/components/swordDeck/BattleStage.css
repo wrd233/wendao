@@ -188,7 +188,7 @@
   box-shadow: inset 0 0 0 1px #d1f7df26; clip-path: polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%);
 }
 .wj-foe-ward .wj-track { height: 4px; margin-top: 2px; }
-@starting-style { .wj-foe-ward[data-active=true] [data-fill] { transform: scaleX(0) !important; } }
+@starting-style { .wj-stage .wj-foe-ward[data-active=true] .wj-track [data-fill] { transform: scaleX(0); } }
 .wj-track [data-fill] {
   position: absolute; inset: 0; transform-origin: left center;
   transition: transform var(--wj-sweep) ease-out;
@@ -508,9 +508,9 @@
    measure change is the only transition kept; no afterimage or flashing. */
 .wj-stage[data-fx-power=still] .wj-track [data-fill=trail] { display: none; }
 .wj-stage[data-fx-power=still] .wj-track [data-fill=main] {
-  transition: transform 95ms ease-out !important;
+  transition: transform 95ms ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
   .wj-stage .wj-track [data-fill=trail] { display: none; }
-  .wj-stage[data-fx-power] .wj-track [data-fill=main] { transition: none !important; }
+  .wj-stage[data-fx-power] .wj-track [data-fill=main] { transition: none; }
 }

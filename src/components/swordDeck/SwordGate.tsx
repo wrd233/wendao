@@ -3,7 +3,7 @@ import { SCROLLS } from '../../data/swordDeck/relics';
 import { COMBAT_FORMS, type CombatFormId } from '../../engine/combat/combatForm';
 import type { Battle } from '../../engine/swordDeck';
 import type { LessonChapter } from '../../engine/swordDeck/tutorial';
-import { InkDialog } from '../modals/InkDialog';
+import { SilkScroll } from '../system';
 import { swordIntentSummary } from '../../engine/swordDaoEngine';
 import type { GameState } from '../../types/game';
 import { artsLesson, type ChapterBook, type Phase } from './disclosure';
@@ -101,20 +101,20 @@ export function SwordGate({ phase, world, book, form, start, duel, loadout, more
 }
 
 export function ReplayMenu({ close, start }: { close: () => void; start: (at: LessonChapter) => void }) {
-  return <InkDialog title="重温演练" eyebrow="陆青松 · 随时可退" onClose={close}>
-    <div className="sd-pages" data-sword="replay-menu">
+  return <SilkScroll title="重温演练" eyebrow="陆青松 · 随时可退" onClose={close}>
+    <div data-ui="v16" data-scene="swordDeck" className="sd-pages" data-sword="replay-menu">
       <SwordChoice data-sword="read" onClick={() => start('read')}><b>从头全练</b><span>认盘面、试两合、学组牌</span></SwordChoice>
       <SwordChoice data-sword="duel" onClick={() => start('duel')}><b>两合对练</b><span>横舟挡剑，叩石破定</span></SwordChoice>
       <SwordChoice data-sword="draft" onClick={() => start('draft')}><b>战后组牌</b><span>选牌、古器与岔路</span></SwordChoice>
     </div>
-  </InkDialog>;
+  </SilkScroll>;
 }
 
 export function SidePaths({ close, scrolls, phase }: {
   close: () => void; scrolls: CombatFormId[]; phase: Phase;
 }) {
-  return <InkDialog title="兵形残卷" eyebrow="溪上别径" onClose={close}>
-    <div className="sd-pages" data-sword="paths">
+  return <SilkScroll title="兵形残卷" eyebrow="溪上别径" onClose={close}>
+    <div data-ui="v16" data-scene="swordDeck" className="sd-pages" data-sword="paths">
       <div className="sd-remnants">
         <h3>历次兵形残卷 · {scrolls.length} 种</h3>
         {phase < 3 && !scrolls.length && <p>再进一步，方能拓下兵形残卷。</p>}
@@ -122,5 +122,5 @@ export function SidePaths({ close, scrolls, phase }: {
         {scrolls.map(id => <p key={id}><b>{SCROLLS[id].name}</b>　{SCROLLS[id].description}</p>)}
       </div>
     </div>
-  </InkDialog>;
+  </SilkScroll>;
 }

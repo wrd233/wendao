@@ -5,7 +5,6 @@ import {
   Home,
   RotateCcw,
   Skull,
-  Sparkles,
   Swords,
   TrendingUp,
 } from 'lucide-react';
@@ -16,8 +15,8 @@ import {
 } from '../../data/playerLoopContract';
 import { WORLD_BOSS_COPY } from '../../data/v11StoryCopy';
 import { formatDuration, formatNumber } from '../../utils/format';
-import { InkDialog } from '../modals/InkDialog';
-import { WorldBossPortrait } from './WorldBossHall';
+import { Action, LootTray, OneLine, RiteStamp, SilkScroll, type LootTrayEntry } from '../system';
+import '../../styles/scenes/worldBoss.css';
 import './worldBoss.css';
 
 export interface WorldBossLootEntry {
@@ -39,13 +38,13 @@ export interface WorldBossReportProps {
   firstKillSealLit?: boolean;
   /** 额外战利品（仙蛊精粹、器魄、星陨玉等） */
   extraLoot?: readonly WorldBossLootEntry[];
-  /** 是否为一键扫荡回执 */
+  /** 是否为一键扫荡结果 */
   isSweep?: boolean;
   /** 剩余讨伐令（控制「再来一战」是否可用；真身战免费不消耗） */
   remainingTickets?: number;
   onRetry: () => void;
   onReturnHome: () => void;
-  /** 默认以 InkDialog 模态卷轴展示；演播台内可设 false 内联渲染 */
+  /** 默认以 P06 SilkScroll 模态卷轴展示；演播台内可设 false 内联渲染 */
   asDialog?: boolean;
 }
 
@@ -80,7 +79,7 @@ export function WorldBossReport({
         : '真身未破';
 
   const summaryLine = isSweep
-    ? `按历史纪录 90% 瞬结 ${outcome.barsBroken} 管战果，镇世魂晶已入囊。`
+    ? `按历史纪录 90% 瞬结 ${outcome.barsBroken} 管战果，镇世魂晶已收好。`
     : isRaid
       ? copy.raidVictoryLine
       : outcome.victory
@@ -89,148 +88,145 @@ export function WorldBossReport({
 
   const canRetry = !isRaid || remainingTickets > 0;
 
+  const lootEntries: LootTrayEntry[] = [
+    {
+      id: 'crystals',
+      label: '镇世魂晶',
+      amount: `+${crystalsEarned}`,
+      bucket: 'settled',
+    },
+    ...(milestonesUnlocked.length > 0
+      ? [{
+          id: 'milestones',
+          label: '新破阶梯箱',
+          amount: milestonesUnlocked.map((m) => `${m}管`).join(' · '),
+          bucket: 'settled' as const,
+        }]
+      : []),
+    ...extraLoot.map((item) => ({
+      id: item.id,
+      label: item.label,
+      amount: item.amountText,
+      bucket: 'settled' as const,
+    })),
+  ];
+
   const content = (
-    <div className="wb-report-scroll">
-      {/* 顶栏朱砂印章 + 巨兽头像 */}
-      <div className={`wb-report-hero ${outcome.victory || isRaid ? 'is-win' : 'is-defeat'}`} data-surface="lacquer">
-        <span className="wb-report-crest">
-          <WorldBossPortrait bossId={outcome.bossId} />
-        </span>
-        <div className="wb-report-head-text">
-          <span className="wb-report-eyebrow">
-            {isSweep ? '一键护肝扫荡结算' : isRaid ? '日常 75 秒割草讨伐结算' : '真身斩杀战结算'}
-          </span>
-          <h3>{spec.name}</h3>
-          <p>{summaryLine}</p>
-        </div>
-        <span className={`wb-report-stamp ${outcome.victory || isRaid ? 'is-crimson' : 'is-muted'}`}>
-          {stampText}
-        </span>
-      </div>
-
-      {/* 核心战绩对比区：碎管数对比原纪录 */}
-      {isRaid && (
-        <div className="wb-report-record-compare">
-          <div className="wb-compare-col">
-            <small>{isSweep ? '扫荡折算碎管' : '本场打碎血管'}</small>
-            <strong className="wb-compare-big num-tabular">{outcome.barsBroken} 管</strong>
-          </div>
-          <div className="wb-compare-divider" aria-hidden="true" />
-          <div className="wb-compare-col">
-            <small>原历史纪录</small>
-            <strong className="num-tabular">{previousBestBars} 管</strong>
-          </div>
-          <div className="wb-compare-delta">
-            {isNewRecord ? (
-              <span className="wb-delta-pill is-up num-tabular">
-                <TrendingUp size={14} aria-hidden="true" />
-                刷新新高 +{barGain} 管 · 扫荡保底升至 {newSweepFloor} 管
-              </span>
-            ) : (
-              <span className="wb-delta-pill num-tabular">
-                当前扫荡基准：{newSweepFloor} 管
-              </span>
-            )}
-          </div>
-        </div>
-      )}
-
-      {!isRaid && firstKillSealLit && (
-        <div className="wb-firstkill-banner">
-          <Award size={18} aria-hidden="true" />
-          <div>
-            <strong>本世轮回「镇世印」正式点亮！</strong>
-            <span>已刻入《镇世碑》，日常讨伐魂晶基础产率永久抬升。</span>
-          </div>
-        </div>
-      )}
-
-      {/* 战利品明细托盘 */}
-      <div className="wb-report-loot">
-        <h4>本战落袋战利品</h4>
-        <div className="wb-loot-grid">
-          <div className="wb-loot-tile is-primary">
-            <Sparkles size={16} aria-hidden="true" />
-            <span>镇世魂晶</span>
-            <strong className="num-tabular">+{crystalsEarned}</strong>
-          </div>
-
-          {milestonesUnlocked.length > 0 && (
-            <div className="wb-loot-tile is-gold">
-              <Award size={16} aria-hidden="true" />
-              <span>新破阶梯箱</span>
-              <strong className="num-tabular">{milestonesUnlocked.map((m) => `${m}管`).join(' · ')}</strong>
+    <div data-ui="v16" data-scene="worldBoss" className="wb-report-scroll">
+      <RiteStamp
+        outcome={outcome.victory || isRaid ? 'win' : 'loss'}
+        sealText={stampText}
+        title={spec.name}
+        evidence={
+          <>
+            <span>{isSweep ? '一键护肝扫荡结算' : isRaid ? '日常 75 秒割草讨伐结算' : '真身斩杀战结算'}</span>
+            <span> · {summaryLine}</span>
+          </>
+        }
+        gains={
+          <LootTray
+            receiptKey={`wb-${outcome.bossId}-${outcome.barsBroken}-${crystalsEarned}-${isSweep ? 's' : 'r'}`}
+            title="本战落袋战利品"
+            settled={lootEntries}
+          />
+        }
+        next={
+          <>
+            <Action
+              tone="secondary"
+              size="compact"
+              icon={<Home size={16} aria-hidden="true" />}
+              verb="归山整备"
+              dataAttrs={{ 'data-wb-report-home': '' }}
+              onIntent={onReturnHome}
+            />
+            <Action
+              tone="rite"
+              size="compact"
+              icon={<RotateCcw size={16} aria-hidden="true" />}
+              verb={
+                isRaid
+                  ? remainingTickets > 0
+                    ? `再来一战（余 ${remainingTickets} 令）`
+                    : '今日讨伐令已用尽'
+                  : '再战真身（免费）'
+              }
+              state={canRetry ? 'idle' : 'disabled'}
+              dataAttrs={{ 'data-wb-report-retry': '' }}
+              onIntent={onRetry}
+            />
+          </>
+        }
+      >
+        {isRaid && (
+          <div className="wb-report-compare wd-num">
+            <div>
+              <span className="wd-t1">{isSweep ? '扫荡折算碎管' : '本场打碎血管'}</span>
+              <strong className="wd-t4" style={{ display: 'block' }}>{outcome.barsBroken} 管</strong>
             </div>
-          )}
-
-          {extraLoot.map((item) => (
-            <div key={item.id} className={`wb-loot-tile ${item.highlight ? 'is-gold' : ''}`}>
-              <span>{item.label}</span>
-              <strong className="num-tabular">{item.amountText}</strong>
+            <div>
+              <span className="wd-t1">原历史纪录</span>
+              <strong className="wd-t4" style={{ display: 'block' }}>{previousBestBars} 管</strong>
             </div>
-          ))}
-        </div>
-      </div>
+            <div style={{ gridColumn: '1 / -1' }}>
+              <OneLine
+                kind={isNewRecord ? 'progress' : 'info'}
+                value={
+                  isNewRecord ? (
+                    <><TrendingUp size={14} aria-hidden="true" /> 刷新新高 +{barGain} 管 · 扫荡保底升至 {newSweepFloor} 管</>
+                  ) : (
+                    `当前扫荡基准：${newSweepFloor} 管`
+                  )
+                }
+              />
+            </div>
+          </div>
+        )}
 
-      {/* 割草实战亮点统计 */}
-      {!isSweep && (
-        <dl className="wb-report-stats num-tabular">
-          <div>
-            <dt><Swords size={13} aria-hidden="true" />累计伤害</dt>
-            <dd>{formatNumber(outcome.totalDamage)}</dd>
-          </div>
-          <div>
-            <dt><Skull size={13} aria-hidden="true" />割草斩怪</dt>
-            <dd>{outcome.hordeKills} 只</dd>
-          </div>
-          <div>
-            <dt><Flame size={13} aria-hidden="true" />机制破局</dt>
-            <dd>
-              {outcome.shieldBreaks > 0
-                ? `炸盾 ${outcome.shieldBreaks} 次`
-                : outcome.pillarsBroken > 0
-                  ? `拆柱 ${outcome.pillarsBroken} 座`
-                  : outcome.starCoreBlasts > 0
-                    ? `星核反炸 ${outcome.starCoreBlasts} 次`
-                    : '全程满压'}
-            </dd>
-          </div>
-          <div>
-            <dt><Gamepad2 size={13} aria-hidden="true" />操作与耗时</dt>
-            <dd>{outcome.usedManual ? '手操' : '全托管'} · {formatDuration(outcome.durationSec)}</dd>
-          </div>
-        </dl>
-      )}
+        {!isRaid && firstKillSealLit && (
+          <OneLine
+            kind="progress"
+            value={<><Award size={14} aria-hidden="true" /> 本世轮回「镇世印」正式点亮，日常讨伐魂晶基础产率永久抬升。</>}
+          />
+        )}
 
-      {/* 底部双键：再来一战 / 归山 */}
-      <footer className="wb-report-actions">
-        <button type="button" className="wb-cta-btn is-jade" data-wb-report-home onClick={onReturnHome}>
-          <Home size={16} aria-hidden="true" />
-          归山整备
-        </button>
-        <button
-          type="button"
-          className="wb-cta-btn is-gold"
-          data-wb-report-retry
-          disabled={!canRetry}
-          onClick={onRetry}
-        >
-          <RotateCcw size={16} aria-hidden="true" />
-          {isRaid
-            ? remainingTickets > 0
-              ? `再来一战（余 ${remainingTickets} 令）`
-              : '今日讨伐令已用尽'
-            : '再战真身（免费）'}
-        </button>
-      </footer>
+        {!isSweep && (
+          <dl className="wb-report-stats wd-num">
+            <div>
+              <dt><Swords size={13} aria-hidden="true" /> 累计伤害</dt>
+              <dd>{formatNumber(outcome.totalDamage)}</dd>
+            </div>
+            <div>
+              <dt><Skull size={13} aria-hidden="true" /> 割草斩怪</dt>
+              <dd>{outcome.hordeKills} 只</dd>
+            </div>
+            <div>
+              <dt><Flame size={13} aria-hidden="true" /> 机制破局</dt>
+              <dd>
+                {outcome.shieldBreaks > 0
+                  ? `炸盾 ${outcome.shieldBreaks} 次`
+                  : outcome.pillarsBroken > 0
+                    ? `拆柱 ${outcome.pillarsBroken} 座`
+                    : outcome.starCoreBlasts > 0
+                      ? `星核反炸 ${outcome.starCoreBlasts} 次`
+                      : '全程满压'}
+              </dd>
+            </div>
+            <div>
+              <dt><Gamepad2 size={13} aria-hidden="true" /> 操作与耗时</dt>
+              <dd>{outcome.usedManual ? '手操' : '全托管'} · {formatDuration(outcome.durationSec)}</dd>
+            </div>
+          </dl>
+        )}
+      </RiteStamp>
     </div>
   );
 
   if (!asDialog) return content;
 
   return (
-    <InkDialog title={`${spec.name} · 战果卷轴`} eyebrow="镇世碑战报" wide onClose={onReturnHome}>
-      <div className="ink-dialog-body">{content}</div>
-    </InkDialog>
+    <SilkScroll title={`${spec.name} · 战果卷轴`} eyebrow="镇世碑战报" wide onClose={onReturnHome}>
+      {content}
+    </SilkScroll>
   );
 }
